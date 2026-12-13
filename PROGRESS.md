@@ -4,8 +4,63 @@ This file is the hand-over between sessions. If a session ends mid-way, read thi
 then pick up at the first unchecked item under **Next steps**. Keep it updated as work lands.
 
 Statement chosen: **Multi-Supplier Optimization** (see `research/02-multi-supplier-optimization.md`).
-**Round 1 (idea round) closes 20 Nov 2026, 11:59 PM IST**: a two-slide deck (cover and thank-you not counted) plus a video.
-The Round 1 package is built: see `submission/round1/README.md`.
+Round 1 (idea round) was submitted on 20 Nov and **cleared**; its package is in `submission/round1/` (see its README).
+**Round 2 (prototype) closes 24 Dec 2026, 11:59 PM IST**: a 10-slide deck, code, supporting documents and/or a video pitch.
+Finale 8 Jan 2027. **Start with "Round 2" below**: it holds the mentor's brief and the plan.
+
+## Round 2 — prototype (2–24 Dec 2026)
+
+### What the TBO mentor asked for (briefing call, 4 Dec)
+
+- Be clear about the problem statement.
+- Judging, in the mentor's words: the **algorithms and technology** used (the major criterion); a **working demo is required**;
+  **scalability matters most** (millions of hotels and sightseeing products); **a way to validate** every result; **business impact**.
+  Performance matters. There is no fixed metric: judging is subjective.
+- **"Focus on one feature and do your best in it."** Hotels or sightseeing, not both.
+- Display format: copy what B2C travel sites show (one card per hotel, offers and rooms underneath); do not restrict it to TBO's format.
+- **TBO will share its API** for testing and comparison (the user is asking for access in the mentor group, 13 Dec).
+- External APIs for entity resolution are allowed; what counts is scalability and cost.
+- Two business phrases from the call: **"RPM hits for all suppliers"** (our reading, to be confirmed with the mentor: every search
+  queries every supplier, and cutting those calls is worth money) and **loss when a different name is shown and then booked**
+  (a wrong hotel or room mapping turns into a dispute or a refund, so precision at the auto-merge threshold is a money number).
+
+### Decision: one vertical — PENDING (user and teammate, 13–14 Dec)
+
+Recommended: **hotels** (property + room mapping). Reasons: every judging signal above points at what is already strongest
+(algorithms level with the Foursquare 1st place; open data at millions of records exists today for a scale test; labelled benchmarks
+and label sheets ready), and both business phrases are hotel-shaped. Sightseeing has the better market story
+(`research/06-market-gap.md`) but its evidence today is a simulated second supplier over 192 Klook products, and 11 days is short
+for real data + validation + a scale proof. Main risk with hotels: TBO already buys hotel mapping (Vervotech); the answer is
+in-house, open models, cheap on CPU, room level, and fewer supplier calls. Record the decision here once made.
+
+### Plan (hotels; adjust if the decision goes the other way)
+
+Bottleneck found on 13 Dec: blocking in `canon/match.py: block()` works one city at a time and compares every name in a city
+against every name of the other source (a sparse matrix product, quadratic in city size), then aggregates with Python lambdas.
+That is fine for 12 cities and will not reach millions. The Foursquare v2 kernel already has a scalable retriever (fine-tuned e5 +
+nearest-neighbour search) to borrow from.
+
+- [ ] **A. Scale (the top criterion).** Partition by geo tiles (H3 or similar) instead of cities; nearest-neighbour name retrieval
+      (FAISS or hnswlib) instead of the per-city product; vectorised aggregation; an incremental mode (a new supplier feed is matched
+      against the existing index, not re-run from scratch). Benchmark on Overture lodging well beyond the 12 city boxes (country or
+      global extracts, a few million records) plus Foursquare 1.14 M. Report: records per minute, peak memory, cost per million
+      records on one CPU machine, runtime from 100 k to 1 M to 5 M, share of pairs that reach an expensive model.
+- [ ] **B. Validation.** (1) Public labelled benchmark: Foursquare IoU 0.917 (done). (2) Human labels: the 400-pair city sheet and the
+      280-pair OTA sheet (split between the two team members), then precision and recall against people, not weak keys.
+      (3) TBO API data: run on TBO's hotel list for 2–3 cities, hand-check a sample of flagged duplicates and room mappings.
+- [ ] **C. Rooms on real strings.** Run the room/rate parser + e5 on real TBO room names; label about 300 room pairs; report
+      precision at the auto-merge threshold (the "different name shown, then booked" loss).
+- [ ] **D. Business impact.** Duplicate cards removed per search page; expected wrong merges per million at the chosen threshold;
+      if the mentor confirms the RPM reading, supplier calls saved by querying only the suppliers that carry a hotel and usually
+      win on it (simulated where TBO data is missing, and labelled so).
+- [ ] **E. Working demo.** Reuse the website workbench, hotels only: city or TBO API pull → B2C-style canonical hotel cards → evidence
+      for each merge → room matrix → scale dashboard. Host it so judges can click it (static site on Vercel exists; the API needs a
+      host or precomputed runs).
+- [ ] **F. Deliverables.** 10-slide deck, video, README (run steps, licences, AI assistants used), architecture and validation docs.
+      Freeze numbers by 20 Dec; deck and demo 21–22 Dec; record and submit 23 Dec; 24 Dec is buffer only.
+
+Dropped for Round 2 (one-feature rule): sightseeing, ranking (Expedia data), image enrichment, the full offer simulator.
+They stay on a roadmap slide as designed, not built.
 
 ## Ground rules for whoever continues
 
@@ -226,6 +281,9 @@ train/test leak, so CV is the comparable figure. (Source: 1st-place write-up, vi
       (the video should match the deck). Rebuild v2 after the Foursquare cross-encoder lands if its IoU rounds differently.
 
 ## Next steps
+
+Round 2 work is the checklist under "Round 2" at the top of this file; start there. The items below are from Round 1 and are kept
+for reference; the ones that still matter (labels, blocking) are folded into the Round 2 plan.
 
 - [ ] User: look at `Canon_Round1_v3.pptx` (renders in `submission/round1/qa_v3/`) and pick v3 or the first deck. Once v3 is chosen,
       it may replace `Canon_Round1.pptx` (not done: the user asked to see it first).
