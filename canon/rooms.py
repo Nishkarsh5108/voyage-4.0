@@ -40,6 +40,8 @@ def normalise(text: str) -> str:
     s = s.replace("a/c", "ac").replace("w/", "with ").replace("&", " and ").replace("+", " and ")
     s = re.sub(r"non[\s-]*a\s*c\b", "nonac", s)
     s = re.sub(r"[^a-z0-9 ]+", " ", s)
+    # occupancy codes glued to their number, as in TBO room lists: "2ad", "2pax", "3adt" -> "2 adults"
+    s = re.sub(r"\b(\d)\s?(ad|adt|adts|adults?|pax)\b", r"\1 adults", s)
     return " ".join(ABBREV.get(t, t) for t in s.split())
 
 
@@ -61,18 +63,20 @@ CLASS = ["super deluxe", "semi deluxe", "junior", "economy", "budget", "basic", 
          "cosy", "cozy", "small", "compact", "large", "regular", "master", "honeymoon", "heritage"]
 BED = [(r"double or twin|twin or double|double twin|twin double", ("double", "twin")), (r"king or twin|twin or king", ("king", "twin")),
        (r"queen or twin|twin or queen", ("queen", "twin")), (r"king", ("king",)), (r"queen", ("queen",)), (r"double", ("double",)),
-       (r"twin", ("twin",)), (r"single", ("single",)), (r"triple", ("triple",)), (r"quadruple", ("quadruple",)), (r"quintuple", ("quintuple",)),
+       (r"twin", ("twin",)), (r"single", ("single",)), (r"triple", ("triple",)), (r"quadruple", ("quadruple",)), (r"quintuple", ("quintuple",)), (r"sextuple", ("sextuple",)),
        (r"bunk", ("bunk",)), (r"sofa ?bed", ("sofa",))]
-VIEW = r"(sea|ocean|city|garden|pool|mountain|lake|river|canal|park|courtyard|street|harbou?r|bay|beach|golf|valley|hill|lagoon|skyline|landmark|partial sea|partial ocean)"
+VIEW = (r"(sea|ocean|city|garden|pool|mountain|lake|river|canal|park|courtyard|street|harbou?r|bay|beach|golf|valley|hill|lagoon|skyline|"
+        r"landmark|partial sea|partial ocean|palm|marina|creek|fountain|burj|desert|island|panoramic)")
 FEATURES = [(r"(private|plunge) pool", "private_pool"), (r"balcony", "balcony"), (r"terrace", "terrace"), (r"patio", "patio"),
             (r"kitchenette|kitchen", "kitchen"), (r"jacuzzi|hot tub|spa bath|whirlpool", "jacuzzi"), (r"fireplace", "fireplace"), (r"sauna", "sauna"),
             (r"(inter)?connecting|adjoining|adjacent", "connecting"), (r"accessible|disabled|mobility access|wheelchair", "accessible"),
-            (r"non air conditioned", "non_ac"), (r"air conditioned|air conditioning", "ac"), (r"non smoking", "non_smoking"), (r"smoking", "smoking"),
+            (r"non air conditioned", "non_ac"), (r"air conditioned|air conditioning", "ac"),
+            (r"(non|no) smoking|smoke free", "non_smoking"), (r"smoking", "smoking"), (r"corner( location)?", "corner"),
             (r"annexe?", "annex"), (r"ground floor", "ground_floor"), (r"(high|upper|top) floor", "high_floor"), (r"attic", "attic"),
             (r"basement|lower ground", "basement"), (r"shared bathroom", "shared_bathroom"), (r"(private|ensuite|en suite) bathroom", "private_bathroom"),
             (r"(sea|ocean|beach|lake|river) ?front", "waterfront"), (r"extra bed", "extra_bed"), (r"garden", "garden"), (r"courtyard", "courtyard")]
 STOP = {"room", "rooms", "with", "and", "the", "a", "an", "of", "in", "bed", "beds", "for", "or", "at", "to", "included", "use", "occupancy",
-        "type", "accommodation", "guest", "guestroom", "only", "access", "view", "views", "non", "is", "on", "rate", "plan", "1", "one"}
+        "type", "accommodation", "guest", "guestroom", "only", "access", "view", "views", "non", "is", "on", "rate", "plan", "1", "one", "multiple", "location"}
 
 
 @dataclass
@@ -126,7 +130,8 @@ SIZE_PAT = r"(\d{2,3}) ?(sqm|sq m|m2|square met(er|re)s?)"
 OCC_PAT = r"(\d) (adults?|persons?|people|guests?|pax)( (and )?\d (child(ren)?|kids?))?"
 OCC_USE_PAT = r"(single|double|triple) (use|occupancy)"
 BEDROOMS_PAT = r"(\d|one|two|three|four|five|six) bedrooms?"
-VIEW_PAT = rf"{VIEW} (and {VIEW} )?views?"
+# two views may be named with or without "and" ("sea and palm view", "sea palm view"); both are kept, sorted
+VIEW_PAT = rf"{VIEW} ((and )?{VIEW} )?views?"
 VIEW_ANY_PAT = r"(with |partial |side )?views?"
 BED_COUNT_PAT = r"(\d|one|two|three|four) (king|queen|double|twin|single|bunk)( size)? beds?"
 CLASS_MAP = {"cozy": "cosy", "premier": "premium", "compact": "small", "budget": "economy", "basic": "economy"}
@@ -200,7 +205,8 @@ def parse_room(text: str, trace: list | None = None) -> ParsedRoom:
     # ---- view (before features, so "garden view" is a view and "garden" alone a feature)
     m, s = _take(s, VIEW_PAT)
     if m:
-        p.view = m.group(1).replace("harbor", "harbour")  # "partial sea" stays distinct from "sea": hotels sell both
+        views = sorted({v.replace("harbor", "harbour") for v in (m.group(1), m.group(4)) if v})
+        p.view = "+".join(views)  # "partial sea" stays distinct from "sea": hotels sell both
         if tr is not None:
             tr.hit(m, "VIEW", "view", p.view, VIEW_PAT)
     else:
