@@ -18,11 +18,14 @@ Finale 8 Jan 2027. **Start with "Round 2" below**: it holds the mentor's brief a
   Performance matters. There is no fixed metric: judging is subjective.
 - **"Focus on one feature and do your best in it."** Hotels or sightseeing, not both.
 - Display format: copy what B2C travel sites show (one card per hotel, offers and rooms underneath); do not restrict it to TBO's format.
-- **TBO will share its API** for testing and comparison (the user is asking for access in the mentor group, 13 Dec).
+- **TBO will share its API** for testing and comparison. Access is requested by email to the TBO contact, naming which API
+  is needed (asked for on 14 Dec).
 - External APIs for entity resolution are allowed; what counts is scalability and cost.
-- Two business phrases from the call: **"RPM hits for all suppliers"** (our reading, to be confirmed with the mentor: every search
-  queries every supplier, and cutting those calls is worth money) and **loss when a different name is shown and then booked**
-  (a wrong hotel or room mapping turns into a dispute or a refund, so precision at the auto-merge threshold is a money number).
+- **"RPM hits for all suppliers", clarified by the mentor on 14 Dec:** every search queries all suppliers, so requests per minute
+  are high and **our code must be fast enough for that load**. Caching to avoid querying suppliers on similar searches is
+  **out of scope**: do not pitch fewer supplier calls. The design answer is "heavy offline, light online" (item A).
+- **Loss when a different name is shown and then booked**: a wrong hotel or room mapping turns into a dispute or a refund, so
+  precision at the auto-merge threshold is a money number.
 
 ### Decision: one vertical — PENDING (user and teammate, 13–14 Dec)
 
@@ -45,14 +48,20 @@ nearest-neighbour search) to borrow from.
       against the existing index, not re-run from scratch). Benchmark on Overture lodging well beyond the 12 city boxes (country or
       global extracts, a few million records) plus Foursquare 1.14 M. Report: records per minute, peak memory, cost per million
       records on one CPU machine, runtime from 100 k to 1 M to 5 M, share of pairs that reach an expensive model.
+      **Search-time path (from the 14 Dec clarification).** Every search returns every supplier's results, so the merge has to run
+      at high RPM. Heavy matching (models, cross-encoder) runs offline on static content and produces lookup tables: supplier hotel
+      ID → canonical hotel, and per canonical hotel a room dictionary. At search time: table lookups, group offers per canonical
+      hotel and room, the rule-based room parser only for unseen room names, no model calls on the hot path; unknown hotels go to
+      the offline queue. Measure p50 / p99 latency per search (e.g. 5 suppliers × 2,000 hotels) and searches per second per core.
+      In the pitch, call these precomputed mappings of static content, never "caching" (caching search results is out of scope).
 - [ ] **B. Validation.** (1) Public labelled benchmark: Foursquare IoU 0.917 (done). (2) Human labels: the 400-pair city sheet and the
       280-pair OTA sheet (split between the two team members), then precision and recall against people, not weak keys.
       (3) TBO API data: run on TBO's hotel list for 2–3 cities, hand-check a sample of flagged duplicates and room mappings.
 - [ ] **C. Rooms on real strings.** Run the room/rate parser + e5 on real TBO room names; label about 300 room pairs; report
       precision at the auto-merge threshold (the "different name shown, then booked" loss).
-- [ ] **D. Business impact.** Duplicate cards removed per search page; expected wrong merges per million at the chosen threshold;
-      if the mentor confirms the RPM reading, supplier calls saved by querying only the suppliers that carry a hotel and usually
-      win on it (simulated where TBO data is missing, and labelled so).
+- [ ] **D. Business impact.** Duplicate cards removed per search page; expected wrong merges per million at the chosen threshold
+      (the "different name shown, then booked" loss); the search load one machine can carry at the measured latency.
+      (Supplier calls saved is out of scope: the mentor ruled out reducing supplier queries.)
 - [ ] **E. Working demo.** Reuse the website workbench, hotels only: city or TBO API pull → B2C-style canonical hotel cards → evidence
       for each merge → room matrix → scale dashboard. Host it so judges can click it (static site on Vercel exists; the API needs a
       host or precomputed runs).
