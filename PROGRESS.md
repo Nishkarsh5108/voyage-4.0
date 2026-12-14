@@ -27,9 +27,54 @@ Finale 8 Jan 2027. **Start with "Round 2" below**: it holds the mentor's brief a
 - **Loss when a different name is shown and then booked**: a wrong hotel or room mapping turns into a dispute or a refund, so
   precision at the auto-merge threshold is a money number.
 
-### Decision: one vertical — PENDING (user and teammate, 13–14 Dec)
+### TBO staging API (access since 14 Dec)
 
-Recommended: **hotels** (property + room mapping). Reasons: every judging signal above points at what is already strongest
+- **Credentials** are in `C:\Users\nishk\.tbo\hackathon.env` (outside the repo; `TBO_ENV_FILE` overrides the path). Never print,
+  log or commit them; `.gitignore` also blocks `*.env`. The air API credentials in that file are not used (hotels only).
+- **Client:** `canon/tbo.py`, read-only on purpose: CountryList, CityList, TBOHotelCodeList, HotelCodeList, HotelDetails, Search.
+  PreBook / Book / voucher / cancel are not wrapped: they hold or create bookings. Basic auth over HTTPS (the http URL from the
+  email is upgraded; HTTPS works). Quirk: TBOHotelCodeList wants `CityCode` as a string and rejects a JSON boolean flag (400).
+- **Docs** (read 14 Dec): https://apidoc.tektravels.com/hotelnew/ . What matters for us:
+  - Static data flow CountryList → CityList → TBOHotelCodeList → HotelDetails; meant to be downloaded and **refreshed every 15 days**
+    (supports the offline-mapping design). **Staging serves static data for Dubai (city 115936) and Delhi (130443) only.**
+  - Search takes **at most 100 hotel codes per request; a city search is sent as parallel chunks of 100**: this is the RPM load.
+  - TBO's own guide: *"Now it is mandatory to implement the de-dupe functionality at your end for the certification process."*
+    TBO asks every API client to de-duplicate. Quote it in the deck.
+  - HotelDetails with `IsRoomDetailRequired` returns each hotel's room list (RoomId, RoomName, RoomSize, description, images);
+    search rooms carry a RoomID that maps to it.
+  - International destinations accept Indian nationality only on this account (`GuestNationality: IN`).
+- **Findings** (`reports/eda/tbo_staging.md`, aggregates only, from `scripts/eda/eda_tbo.py`; full-city search probe from
+  `scripts/download/tbo_search_probe.py`: Dubai, 5,323 codes in 54 parallel requests, 29 s wall, 636 hotels with rooms):
+  - Search results show **no supplier**: room fields are Name, BookingCode, Inclusion, DayRates, TotalFare, TotalTax,
+    CancelPolicies, MealType, IsRefundable, Supplements, WithTransfers, RoomPromotion; every booking code ends `N!AFF!`.
+    TBO's API is already the merged view, so cross-supplier matching cannot be tested on live search.
+  - But **TBO's own static catalogue still holds both dedup problems**: Dubai's list has 5,338 codes and about 1,600 naive
+    duplicate candidate pairs (some real, some hotel vs residences; Delhi: 5,647 codes, 583 pairs); and **room lists run to hundreds
+    or thousands of entries per hotel**: Dubai has 213,115 room entries over 2,788 hotels, 134 hotels list over 500 and the
+    largest 3,017 (one Palm Jumeirah resort: 2,131 entries, 1,849 distinct names). Today's exact-signature parser only gets
+    that to 1,554 groups. **Grouping room names inside a hotel is the core algorithm problem for Round 2.**
+  - Dubai and Delhi are both in the 12-city open-data benchmark, so TBO becomes a fifth source there and Wikidata / OSM / Overture
+    give independent evidence for TBO's own duplicates.
+- Raw data: `data/raw/tbo/` (gitignored). Rebuild: `scripts\download\tbo_static.py --details` (~20 min, one request at a time).
+
+**Room grouping inside a hotel: first experiments (14 Dec, on the 4 largest Dubai room lists, 972–2,131 entries each).**
+- Exact parser signature: 2,131 → 1,554 groups. Dropping leftover name tokens: → 864. Only type + class + bedrooms + view: → 239
+  (still several times the real number of room types, and too coarse to be safe). So rules alone will not do it.
+- Parser vocabulary gaps seen in the leftovers: "sea palm view" (palm as a view), occupancy codes `2ad`, `2pax`, `3pax`, `4ad`,
+  `sextuple`, `multiple` bed, `corner location`, `no smoking`, and the hotel's own brand words ("fairmont", "gold" as a club tier).
+- Weak-label idea: 15–25% of room entries carry images; entries that share an image URL are often the same room, but some images
+  are shared by 150–200 entries (hotel-wide photos), like the hub phones in the city data. Use only rare images as evidence.
+- **Lexicon update done (14 Dec, `canon/rooms.py`):** occupancy codes (`2pax`, `2ad`), "no smoking" (was read as smoking),
+  corner rooms, landmark views (palm, marina, creek, fountain, burj, ...), two views with or without "and" (kept as a sorted
+  pair), sextuple beds, "multiple" / "location" as stop words. Round 1 room benchmark re-run: precision unchanged (99.99%),
+  parser coverage 95.69% -> 95.69% (2 of 50,310 rewrites), real-string coverage slightly up; numbers.json left as it was.
+- Next: (1) strip the hotel's own brand words from room names; (2) group within each hotel by constrained clustering (bed type, bedrooms and view must
+  agree; embedding similarity of name + description for the rest); (3) hand-label the room groups of ~10 hotels as truth
+  (the teammate's labelling task alongside the 400-pair sheet); (4) report entries → room types per hotel and precision.
+
+### Decision: one vertical — HOTELS (the hotel API was requested on 14 Dec and work started on it)
+
+Chosen: **hotels** (property + room mapping). Reasons: every judging signal above points at what is already strongest
 (algorithms level with the Foursquare 1st place; open data at millions of records exists today for a scale test; labelled benchmarks
 and label sheets ready), and both business phrases are hotel-shaped. Sightseeing has the better market story
 (`research/06-market-gap.md`) but its evidence today is a simulated second supplier over 192 Klook products, and 11 days is short
@@ -57,8 +102,10 @@ nearest-neighbour search) to borrow from.
 - [ ] **B. Validation.** (1) Public labelled benchmark: Foursquare IoU 0.917 (done). (2) Human labels: the 400-pair city sheet and the
       280-pair OTA sheet (split between the two team members), then precision and recall against people, not weak keys.
       (3) TBO API data: run on TBO's hotel list for 2–3 cities, hand-check a sample of flagged duplicates and room mappings.
-- [ ] **C. Rooms on real strings.** Run the room/rate parser + e5 on real TBO room names; label about 300 room pairs; report
-      precision at the auto-merge threshold (the "different name shown, then booked" loss).
+- [ ] **C. Rooms on real strings (now the core algorithm item).** TBO's own room lists run to thousands of entries per hotel
+      (see "TBO staging API" above). Group them into the hotel's real room types: parser lexicon, constrained clustering, embeddings;
+      hand-label ~10 hotels' room groups; report entries → room types and precision at the auto-merge threshold (the "different
+      name shown, then booked" loss). Then map search-result rooms (RoomID) onto the groups at search time.
 - [ ] **D. Business impact.** Duplicate cards removed per search page; expected wrong merges per million at the chosen threshold
       (the "different name shown, then booked" loss); the search load one machine can carry at the measured latency.
       (Supplier calls saved is out of scope: the mentor ruled out reducing supplier queries.)
