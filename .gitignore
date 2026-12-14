@@ -1,5 +1,10 @@
 # data is never committed; only the download scripts are
 data/
+
+# credentials live outside the repo (C:\Users\nishk\.tbo\hackathon.env); these patterns are a second guard
+.env
+*.env
+secrets/
 .venv/
 __pycache__/
 *.pyc
