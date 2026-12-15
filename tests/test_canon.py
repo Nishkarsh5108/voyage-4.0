@@ -60,7 +60,7 @@ def test_merges_the_model_may_never_make(a, b):
 
 
 @pytest.mark.parametrize("raw,title", [("Superior Room with Private Beach Access", "Superior Room"), ("Golf Course Room", "Golf Course Room"), ("Deluxe Room, Daily Lunch", "Deluxe Room"),
-                                       ("Infinity Pool Suite", "Infinity Pool Suite"), ("Club Horizon Club Suite", "Club Horizon Suite")])
+                                       ("Infinity Pool Suite", "Infinity Pool Suite"), ("Standard Twin Room,2 Large Twin Beds", "Standard Room"), ("Large Double Room", "Large Room"), ("Club Horizon Club Suite", "Club Horizon Suite")])
 def test_titles_read_like_the_supplier_wrote_them(raw, title):
     b = build_book("Any Hotel", [raw], lambda F: np.zeros(len(F)), 0.8)
     assert b.family_titles == [title]

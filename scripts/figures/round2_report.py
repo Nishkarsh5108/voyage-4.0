@@ -81,6 +81,11 @@ if V := J.get("serve"):
     table(["Search", "Offers", "Hotels", "Median (ms)", "Slowest 1 % (ms)", "Searches per second"],
           [[k, n(v["offers"]), n(v["cards"]), f"{v['p50_ms']:.1f}", f"{v['p99_ms']:.1f}", f"{v['searches_per_second_per_core']:.1f}"] for k, v in
            [("TBO, all of Dubai", V["real_search"]), ("5 suppliers, 2,000 hotel answers", V["typical_2000_hotel_answers"])] + [(f"{x['suppliers']} suppliers, whole city", x) for x in V["simulated"]]])
+    if L := V.get("where_live_offers_land"):
+        kinds = ["known room, known wording", "known room, new wording", "new room", "no room type stated", "hotel without a room list"]
+        o += ["**Where do live offers land?** The dictionaries are built from static content before any search. One saved live search per city; "
+              "\"known room\" means the name states the same room facts as a room in the dictionary.", ""]
+        table(["City", "Offers", *[k[0].upper() + k[1:] for k in kinds]], [[c.title(), n(v["offers"]), *[pc(v.get(k, 0)) for k in kinds]] for c, v in L.items()])
 
 if H := J.get("human_labels"):
     o += ["## 6. What people say", "", f"{H['people']} people judged Canon's decisions without seeing scores.", ""]

@@ -8,12 +8,12 @@
  "test_positive_share": 0.1876339149066422,
  "pairwise": {
   "ours, rules and hotel context only": {
-   "average_precision": 0.8679838699015581,
-   "ap_hard_pairs": 0.8756977584818909,
-   "threshold": 0.4410067683035198,
-   "precision": 0.7959360138348465,
-   "recall": 0.7508156606851549,
-   "f1": 0.7727177334732424
+   "average_precision": 0.8703474917350573,
+   "ap_hard_pairs": 0.8779213797624134,
+   "threshold": 0.3868115495316134,
+   "precision": 0.7728006456820016,
+   "recall": 0.7809951060358891,
+   "f1": 0.7768762677484787
   },
   "our encoder alone": {
    "average_precision": 0.872583879856449,
@@ -24,40 +24,40 @@
    "f1": 0.791544579321892
   },
   "ours, with our encoder": {
-   "average_precision": 0.8940013471590864,
-   "ap_hard_pairs": 0.9009443175557257,
-   "threshold": 0.3893344242122294,
-   "precision": 0.8093080724876441,
-   "recall": 0.8013866231647635,
-   "f1": 0.805327868852459
+   "average_precision": 0.8950932282910824,
+   "ap_hard_pairs": 0.901471311289231,
+   "threshold": 0.3679769582508194,
+   "precision": 0.802563075690829,
+   "recall": 0.8172920065252854,
+   "f1": 0.8098605778945241
   },
   "fuzzy ratio": {
-   "average_precision": 0.5015801643590128,
-   "ap_hard_pairs": 0.5213537053128163,
+   "average_precision": 0.5021000107712799,
+   "ap_hard_pairs": 0.5218524967144827,
    "threshold": 75.40983606557377,
-   "precision": 0.507420778178901,
-   "recall": 0.515905383360522,
-   "f1": 0.5116279069767442
+   "precision": 0.5080128205128205,
+   "recall": 0.5171288743882545,
+   "f1": 0.5125303152789006
   },
   "fuzzy token set": {
-   "average_precision": 0.5585250669550151,
-   "ap_hard_pairs": 0.5696782911526121,
+   "average_precision": 0.5586900534903957,
+   "ap_hard_pairs": 0.5698271060958695,
    "threshold": 90.74074074074073,
-   "precision": 0.5446090251464003,
+   "precision": 0.5442340791738383,
    "recall": 0.6447797716150081,
-   "f1": 0.5904761904761905
+   "f1": 0.5902557401530707
   },
   "Jaro-Winkler": {
-   "average_precision": 0.6809130847181266,
-   "ap_hard_pairs": 0.6982006030154191,
+   "average_precision": 0.6817580692222582,
+   "ap_hard_pairs": 0.6989631753280883,
    "threshold": 0.8573626373626373,
-   "precision": 0.6788048552754435,
-   "recall": 0.5929853181076672,
-   "f1": 0.6329995646495429
+   "precision": 0.678937558247903,
+   "recall": 0.5942088091353996,
+   "f1": 0.6337538060026099
   },
   "Round 1 parser, equal signature": {
-   "precision": 0.6226415094339622,
-   "recall": 0.026916802610114192
+   "precision": 0.6261682242990654,
+   "recall": 0.02732463295269168
   },
   "encoder e5-small, as downloaded": {
    "average_precision": 0.48198197030778756,
@@ -81,165 +81,165 @@
   "chosen_by": "F0.5 on the threshold hotels",
   "threshold_hotels": {
    "0.3": {
-    "precision": 0.8,
-    "recall": 0.7286673058485139,
-    "different_pairs_joined": 0.03749753305703572,
+    "precision": 0.8027426160337553,
+    "recall": 0.7296260786193672,
+    "different_pairs_joined": 0.03690546674560884,
     "names": 22287,
-    "families": 3132,
-    "unspecified_names": 3073
+    "families": 3163,
+    "unspecified_names": 3075
    },
    "0.4": {
-    "precision": 0.8151815181518152,
-    "recall": 0.710450623202301,
-    "different_pairs_joined": 0.03315571343990527,
+    "precision": 0.8189845474613686,
+    "recall": 0.7114093959731543,
+    "different_pairs_joined": 0.0323662916913361,
     "names": 22287,
-    "families": 3413,
-    "unspecified_names": 3073
+    "families": 3455,
+    "unspecified_names": 3075
    },
    "0.5": {
-    "precision": 0.8216704288939052,
-    "recall": 0.697986577181208,
-    "different_pairs_joined": 0.031182159068482335,
+    "precision": 0.8182831661092531,
+    "recall": 0.7037392138063279,
+    "different_pairs_joined": 0.0321689362541938,
     "names": 22287,
-    "families": 3661,
-    "unspecified_names": 3073
+    "families": 3721,
+    "unspecified_names": 3075
    },
    "0.6": {
-    "precision": 0.8229885057471265,
-    "recall": 0.6864813039309684,
-    "different_pairs_joined": 0.030392737319913165,
+    "precision": 0.8264367816091954,
+    "recall": 0.6893576222435283,
+    "different_pairs_joined": 0.029800671008486285,
     "names": 22287,
-    "families": 3896,
-    "unspecified_names": 3073
+    "families": 3979,
+    "unspecified_names": 3075
    },
    "0.7": {
-    "precision": 0.8266509433962265,
-    "recall": 0.6720997123681688,
+    "precision": 0.8282710280373832,
+    "recall": 0.6797698945349953,
     "different_pairs_joined": 0.02901124925991711,
     "names": 22287,
-    "families": 4166,
-    "unspecified_names": 3073
+    "families": 4205,
+    "unspecified_names": 3075
    },
    "0.8": {
-    "precision": 0.8438256658595642,
-    "recall": 0.6682646212847555,
+    "precision": 0.8443908323281062,
+    "recall": 0.6711409395973155,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4352,
-    "unspecified_names": 3073
+    "families": 4391,
+    "unspecified_names": 3075
    },
    "0.9": {
-    "precision": 0.8419117647058824,
-    "recall": 0.6586768935762224,
+    "precision": 0.8428745432399513,
+    "recall": 0.663470757430489,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4477,
-    "unspecified_names": 3073
+    "families": 4493,
+    "unspecified_names": 3075
    },
    "0.95": {
-    "precision": 0.8413284132841329,
-    "recall": 0.6558005752636625,
+    "precision": 0.8422982885085575,
+    "recall": 0.660594439117929,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4521,
-    "unspecified_names": 3073
+    "families": 4527,
+    "unspecified_names": 3075
    }
   },
   "test": {
-   "precision": 0.8127109111361079,
-   "recall": 0.5893148450244698,
-   "different_pairs_joined": 0.03136774679728711,
+   "precision": 0.8144444444444444,
+   "recall": 0.5978792822185971,
+   "different_pairs_joined": 0.03146194423511681,
    "names": 53384,
-   "families": 10301,
+   "families": 10378,
    "unspecified_names": 6573
   }
  },
  "importance": {
-  "encoder_cos": 0.6202,
-  "type_rel": 0.0444,
-  "log_rooms": 0.0435,
-  "tri_contain": 0.0408,
-  "type_share": 0.0382,
-  "class_extra": 0.0367,
-  "all_cos": 0.0308,
-  "bedrooms_rel": 0.0241,
-  "class_share": 0.021,
-  "beds_rel": 0.0204,
-  "tri_cos": 0.0194,
-  "name_unmatched_max": 0.0075,
-  "n_words_min": 0.0072,
-  "name_unmatched_top_max": 0.0066,
-  "n_words_max": 0.0065,
-  "class_rel": 0.005,
-  "generic_max": 0.0049,
-  "view_rel": 0.0047,
-  "feat_diff_strong": 0.003,
-  "generic_min": 0.0029,
-  "name_unmatched_min": 0.0026,
-  "capacity_rel": 0.0025,
-  "name_cos": 0.0024,
-  "feat_diff": 0.0019,
-  "name_unmatched_top_min": 0.0018,
-  "name_contain": 0.0012
+  "encoder_cos": 0.6631,
+  "type_rel": 0.0467,
+  "tri_contain": 0.0403,
+  "class_extra": 0.0394,
+  "log_rooms": 0.0325,
+  "all_cos": 0.0298,
+  "type_share": 0.0267,
+  "bedrooms_rel": 0.0243,
+  "beds_rel": 0.0203,
+  "tri_cos": 0.018,
+  "class_share": 0.0123,
+  "n_words_min": 0.0064,
+  "name_unmatched_max": 0.0061,
+  "n_words_max": 0.0053,
+  "name_unmatched_top_max": 0.0048,
+  "class_rel": 0.0039,
+  "generic_max": 0.0036,
+  "view_rel": 0.0031,
+  "feat_diff_strong": 0.0026,
+  "name_unmatched_min": 0.002,
+  "generic_min": 0.0019,
+  "capacity_rel": 0.0018,
+  "feat_diff": 0.0017,
+  "name_cos": 0.0015,
+  "name_unmatched_top_min": 0.0013,
+  "name_contain": 0.0007
  },
  "grouping_rules_only": {
   "stop_probability": 0.6,
   "threshold_hotels": {
    "0.4": {
-    "precision": 0.8053191489361702,
-    "recall": 0.725790987535954,
-    "different_pairs_joined": 0.036116044997039666,
+    "precision": 0.8151709401709402,
+    "recall": 0.7315436241610739,
+    "different_pairs_joined": 0.03414249062561674,
     "names": 22287,
-    "families": 3339,
-    "unspecified_names": 3073
+    "families": 3353,
+    "unspecified_names": 3075
    },
    "0.5": {
-    "precision": 0.816793893129771,
-    "recall": 0.7181208053691275,
-    "different_pairs_joined": 0.03315571343990527,
+    "precision": 0.835920177383592,
+    "recall": 0.7229146692233941,
+    "different_pairs_joined": 0.029208604697059402,
     "names": 22287,
-    "families": 3628,
-    "unspecified_names": 3073
+    "families": 3637,
+    "unspecified_names": 3075
    },
    "0.6": {
-    "precision": 0.8406466512702079,
-    "recall": 0.697986577181208,
-    "different_pairs_joined": 0.027235050325636473,
-    "names": 22287,
-    "families": 3882,
-    "unspecified_names": 3073
-   },
-   "0.7": {
-    "precision": 0.8382877526753865,
-    "recall": 0.675934803451582,
+    "precision": 0.8440366972477065,
+    "recall": 0.7056567593480345,
     "different_pairs_joined": 0.026840339451351884,
     "names": 22287,
-    "families": 4109,
-    "unspecified_names": 3073
+    "families": 3896,
+    "unspecified_names": 3075
+   },
+   "0.7": {
+    "precision": 0.8416075650118203,
+    "recall": 0.6826462128475551,
+    "different_pairs_joined": 0.0264456285770673,
+    "names": 22287,
+    "families": 4133,
+    "unspecified_names": 3075
    },
    "0.8": {
-    "precision": 0.8412121212121212,
-    "recall": 0.6653883029721956,
-    "different_pairs_joined": 0.02585356226564042,
+    "precision": 0.843937575030012,
+    "recall": 0.6740172579098753,
+    "different_pairs_joined": 0.025656206828498125,
     "names": 22287,
-    "families": 4321,
-    "unspecified_names": 3073
+    "families": 4323,
+    "unspecified_names": 3075
    },
    "0.9": {
-    "precision": 0.8419117647058824,
-    "recall": 0.6586768935762224,
+    "precision": 0.8428745432399513,
+    "recall": 0.663470757430489,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4473,
-    "unspecified_names": 3073
+    "families": 4477,
+    "unspecified_names": 3075
    }
   },
   "test": {
-   "precision": 0.8128686327077748,
-   "recall": 0.6182707993474714,
-   "different_pairs_joined": 0.03287490580256217,
+   "precision": 0.8147167813658021,
+   "recall": 0.6276508972267537,
+   "different_pairs_joined": 0.03296910324039186,
    "names": 53384,
-   "families": 9139,
+   "families": 9227,
    "unspecified_names": 6573
   }
  }

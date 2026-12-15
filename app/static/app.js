@@ -23,7 +23,7 @@ async function api(path, body) {
 }
 const fail = e => `<p class="err">${esc(e.message)}</p>`;
 const chip = v => `<span class="tag ${v}">${VERDICT[v][0]}</span>`;
-const stars = k => k ? `<span class="stars" aria-label="${k} stars">${"★".repeat(k)}</span>` : "";
+const stars = k => k ? `<span class="stars" aria-label="${k} star${k > 1 ? "s" : ""}">${"★".repeat(k)}</span>` : "";
 const pic = u => u ? `<img class="pic" loading="lazy" alt="" src="${esc(u)}">` : `<span class="pic"></span>`;
 const facts = L => L && L.length ? `<p class="fx">${L.map(x => `<span><code>${esc(x.words)}</code> ${esc(x.fact)}: ${esc(x.value)}</span>`).join(" ")}</p>` : "";
 const S = { form: { city: "dubai", checkin: "2027-01-20", nights: 2, adults: 2, mode: "saved", hotels: 400, suppliers: 1 }, res: null, shown: 25 };
