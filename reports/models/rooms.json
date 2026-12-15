@@ -6,44 +6,44 @@
    "bookings": 0.8894150040983932
   },
   "class found": {
-   "strings": 0.6521191775073437,
-   "bookings": 0.6978529194088764
+   "strings": 0.6525388166177087,
+   "bookings": 0.6978787830557301
   },
   "non-default room type (suite, apartment, ...)": {
-   "strings": 0.28031892572387745,
-   "bookings": 0.050257044859500714
+   "strings": 0.2811582039446076,
+   "bookings": 0.05026699241598294
   },
   "view found": {
    "strings": 0.16701636592530425,
    "bookings": 0.03593455303639214
   },
   "any feature (balcony, terrace, accessible, ...)": {
-   "strings": 0.1686949223667646,
-   "bookings": 0.03579130822304809
+   "strings": 0.1712127570289551,
+   "bookings": 0.04169816726219371
   },
   "rate or package term split off": {
    "strings": 0.09483843894250944,
    "bookings": 0.014421967387930829
   },
   "fully understood (no leftover tokens)": {
-   "strings": 0.5828787242971045,
-   "bookings": 0.9179943338718277
+   "strings": 0.5879143936214856,
+   "bookings": 0.9240364796791316
   },
   "confident (score >= 0.8)": {
-   "strings": 0.6936634494334872,
-   "bookings": 0.941066696376702
+   "strings": 0.6982794796475031,
+   "bookings": 0.9471008841388201
   },
   "needs the model stage (score < 0.5)": {
-   "strings": 0.0570709190096517,
-   "bookings": 0.006945383935889988
+   "strings": 0.05581200167855644,
+   "bookings": 0.006919520289036201
   }
  },
  "coverage_india": {
   "strings": 6003,
-  "class or bed or type found": 0.899383641512577,
+  "class or bed or type found": 0.9190404797601199,
   "AC / non-AC found": 0.36231884057971014,
-  "confident (score >= 0.8)": 0.5365650508079294,
-  "needs the model stage (score < 0.5)": 0.13343328335832083
+  "confident (score >= 0.8)": 0.5627186406796602,
+  "needs the model stage (score < 0.5)": 0.11127769448609029
  },
  "leftover_tokens_top": [
   [
@@ -147,11 +147,11 @@
    11
   ]
  ],
- "same_signature_pairs": 207,
+ "same_signature_pairs": 208,
  "same_signature_kinds": {
   "formatting only": 12,
   "rate / package / promotion differs": 43,
-  "occupancy wording differs": 152
+  "occupancy wording differs": 153
  },
  "benchmark": {
   "hotels": 1484,
@@ -290,33 +290,33 @@
     }
    },
    "attribute parser (canon.rooms)": {
-    "coverage": 0.9568872987477639,
-    "precision": 0.9998753661120459,
-    "correct_of_all": 0.956768038163387,
+    "coverage": 0.9566487775790101,
+    "precision": 0.9998753350370878,
+    "correct_of_all": 0.9565295169946333,
     "by_style": {
      "bedbank abbreviations": {
-      "coverage": 0.9569469290399523,
-      "precision": 0.9996261216350947
+      "coverage": 0.9567084078711986,
+      "precision": 0.9996260284218399
      },
      "rate terms appended": {
-      "coverage": 0.9570661896243292,
+      "coverage": 0.9568276684555754,
       "precision": 1.0
      },
      "comma style": {
-      "coverage": 0.9564698867024448,
+      "coverage": 0.9562313655336911,
       "precision": 1.0
      },
      "case and punctuation noise": {
-      "coverage": 0.9573047107930829,
+      "coverage": 0.9570661896243292,
       "precision": 1.0
      },
      "synonyms and bed phrasing": {
-      "coverage": 0.957185450208706,
+      "coverage": 0.9569469290399523,
       "precision": 1.0
      },
      "abbreviations + rate codes": {
-      "coverage": 0.956350626118068,
-      "precision": 0.9996258885147774
+      "coverage": 0.9561121049493142,
+      "precision": 0.9996257951852314
      }
     }
    }

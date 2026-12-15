@@ -13,8 +13,11 @@ rate attribute (board, refundability, inclusions, promotions) and occupancy word
 from __future__ import annotations
 
 import re
+import re._constants as _C
+import re._parser as _P
 import unicodedata
 from dataclasses import asdict, dataclass, field
+from functools import lru_cache
 
 from canon._trace import SpanTrace
 
@@ -31,18 +34,57 @@ ABBREV = {
     "sv": "sea view", "ov": "ocean view", "cv": "city view", "gv": "garden view", "pv": "pool view", "mv": "mountain view", "lv": "lake view",
     "bb": "bed and breakfast", "hb": "half board", "fb": "full board", "ai": "all inclusive", "ro": "room only",
     "ac": "air conditioned", "nonac": "non air conditioned", "wifi": "wifi", "w": "with",
+    "delux": "deluxe", "suit": "suite", "romm": "room", "royale": "royal",
+    "nonsmoking": "non smoking", "smokefree": "smoke free", "interconnected": "interconnecting", "roh": "run of house",
+    "bedrooms": "bedrooms", "apartments": "apartment", "suites": "suite", "villas": "villa", "studios": "studio",
 }
+
+# Words a misspelt token may be repaired to. Suppliers write "STNDRD", "SUPERIER", "DELUX"; the repair is only made when exactly one
+# of these words fits, by the same consonants in the same order or by one wrong, missing, extra or swapped letter.
+REPAIR_TO = ("standard superior deluxe executive premium premier classic comfort economy budget business family junior presidential royal luxury "
+             "signature honeymoon suite studio apartment penthouse villa bungalow cottage chalet double single triple quadruple queen bedroom "
+             "balcony terrace kitchenette smoking accessible connecting interconnecting partial panoramic breakfast refundable").split()
+KEEP = {"comforts", "familia", "terraced"}  # real words that a repair would damage
+_CONS = str.maketrans("", "", "aeiou")
+_SKELETON: dict[str, list[str]] = {}
+for _w in REPAIR_TO:
+    _SKELETON.setdefault(_w.translate(_CONS), []).append(_w)
+
+
+def _one_edit(a: str, b: str) -> bool:
+    """True when one wrong, missing, extra or swapped letter turns a into b."""
+    la, lb = len(a), len(b)
+    if abs(la - lb) > 1:
+        return False
+    i = 0
+    while i < min(la, lb) and a[i] == b[i]:
+        i += 1
+    if la == lb:
+        return a[i + 1:] == b[i + 1:] or (i + 1 < la and a[i] == b[i + 1] and a[i + 1] == b[i] and a[i + 2:] == b[i + 2:])
+    return a[i + 1:] == b[i:] if la > lb else a[i:] == b[i + 1:]
+
+
+@lru_cache(maxsize=200_000)
+def repair(t: str) -> str:
+    """Repair one misspelt room word; any other token is returned unchanged."""
+    if len(t) < 4 or t in KEEP or t in ABBREV or not t.isalpha() or t in REPAIR_TO:
+        return t
+    hit = [w for w in _SKELETON.get(t.translate(_CONS), []) if w[0] == t[0] and len(w) - len(t) <= 4] if len(t.translate(_CONS)) >= 4 else []
+    if not hit and len(t) >= 6:
+        hit = [w for w in REPAIR_TO if w[0] == t[0] and len(w) >= 6 and _one_edit(t, w)]
+    return hit[0] if len(hit) == 1 else t
 
 
 def normalise(text: str) -> str:
-    s = unicodedata.normalize("NFKD", text.lower())
-    s = "".join(c for c in s if not unicodedata.combining(c))
+    s = text.lower()
+    if not s.isascii():
+        s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
     s = s.replace("a/c", "ac").replace("w/", "with ").replace("&", " and ").replace("+", " and ")
     s = re.sub(r"non[\s-]*a\s*c\b", "nonac", s)
     s = re.sub(r"[^a-z0-9 ]+", " ", s)
     # occupancy codes glued to their number, as in TBO room lists: "2ad", "2pax", "3adt" -> "2 adults"
     s = re.sub(r"\b(\d)\s?(ad|adt|adts|adults?|pax)\b", r"\1 adults", s)
-    return " ".join(ABBREV.get(t, t) for t in s.split())
+    return " ".join(ABBREV.get(t, t) for t in map(repair, s.split()))
 
 
 # ----------------------------------------------------------------------------- lexicon (pattern, value); longest first inside a group
@@ -54,7 +96,7 @@ REFUND = [(r"(non refundable|not refundable|no refunds?|no cancell?ation)", Fals
 INCLUSIONS = [(r"(club |executive )?lounge access", "lounge_access"), (r"spa access", "spa_access"), (r"(free |with )?parking", "parking"),
               (r"(free |with )?wifi", "wifi"), (r"airport (transfers?|pick ?up|shuttle)", "airport_transfer"), (r"(with |including )?dinner( included)?", "dinner")]
 PROMO = r"(special offer|offer|special rate|promo(tion)?|deal|early bird|advance purchase|last minute|package|saver|discount(ed)?|sale|best (available )?rate|member rate)"
-ROOM_TYPE = [(r"junior suite", "suite"), (r"suite", "suite"), (r"studio", "studio"), (r"apartment", "apartment"), (r"penthouse", "penthouse"),
+ROOM_TYPE = [(r"run of (the )?house", "run_of_house"), (r"junior suite", "suite"), (r"suite", "suite"), (r"studio", "studio"), (r"apartment", "apartment"), (r"penthouse", "penthouse"),
              (r"villa", "villa"), (r"bungalow", "bungalow"), (r"cottage", "cottage"), (r"chalet", "chalet"), (r"cabin", "cabin"), (r"loft", "loft"),
              (r"duplex", "duplex"), (r"maisonette", "maisonette"), (r"townhouse", "townhouse"), (r"(dormitory|dorm)", "dormitory"),
              (r"tent", "tent"), (r"house ?boat", "houseboat"), (r"(camp|hut)", "hut")]
@@ -71,7 +113,8 @@ FEATURES = [(r"(private|plunge) pool", "private_pool"), (r"balcony", "balcony"),
             (r"kitchenette|kitchen", "kitchen"), (r"jacuzzi|hot tub|spa bath|whirlpool", "jacuzzi"), (r"fireplace", "fireplace"), (r"sauna", "sauna"),
             (r"(inter)?connecting|adjoining|adjacent", "connecting"), (r"accessible|disabled|mobility access|wheelchair", "accessible"),
             (r"non air conditioned", "non_ac"), (r"air conditioned|air conditioning", "ac"),
-            (r"(non|no) smoking|smoke free", "non_smoking"), (r"smoking", "smoking"), (r"corner( location)?", "corner"),
+            (r"(non|no) smoking|smoke free", "non_smoking"), (r"smoking( allowed| permitted)?", "smoking"), (r"larger( area| room)?", "larger"),
+            (r"(no|without|non) windows?|windowless", "no_window"), (r"corner( location)?", "corner"),
             (r"annexe?", "annex"), (r"ground floor", "ground_floor"), (r"(high|upper|top) floor", "high_floor"), (r"attic", "attic"),
             (r"basement|lower ground", "basement"), (r"shared bathroom", "shared_bathroom"), (r"(private|ensuite|en suite) bathroom", "private_bathroom"),
             (r"(sea|ocean|beach|lake|river) ?front", "waterfront"), (r"extra bed", "extra_bed"), (r"garden", "garden"), (r"courtyard", "courtyard")]
@@ -118,12 +161,51 @@ class ParsedRoom:
 NUM = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6}
 
 
+def _must_contain(tree) -> set | None:
+    """Letters every match of a parsed regex has to contain: at least one string of the returned set. None when nothing is certain."""
+    best, run = None, ""
+
+    def better(x, y):
+        """The choice that rules out more: longer shortest literal, then fewer literals."""
+        if not x or not y:
+            return x or y
+        return x if (min(map(len, x)), -len(x)) >= (min(map(len, y)), -len(y)) else y
+
+    for op, av in list(tree) + [(None, None)]:
+        if op is _C.LITERAL:
+            run += chr(av)
+            continue
+        if len(run) >= 2:
+            best = better(best, {run})
+        run, sub = "", None
+        if op is _C.SUBPATTERN:
+            sub = _must_contain(av[3])
+        elif op is _C.BRANCH:
+            parts = [_must_contain(x) for x in av[1]]
+            sub = set().union(*parts) if all(parts) else None
+        elif op is _C.MAX_REPEAT and av[0] >= 1:
+            sub = _must_contain(av[2])
+        best = better(best, sub)
+    return best
+
+
+@lru_cache(maxsize=None)
+def _compiled(pattern: str):
+    need = _must_contain(_P.parse(f"(?:{pattern})"))
+    return re.compile(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])").search, tuple(sorted(need)) if need else ("",)
+
+
 def _take(s: str, pattern: str):
-    """Find the first match of `pattern` as whole words, return (match, string with it blanked out)."""
-    m = re.search(rf"(?<![a-z0-9])(?:{pattern})(?![a-z0-9])", s)
-    if not m:
-        return None, s
-    return m, s[:m.start()] + " " + s[m.end():]
+    """Find the first match of `pattern` as whole words, return (match, string with it blanked out).
+
+    The regex only runs when the string holds letters the pattern cannot do without; most of the ~110 patterns are ruled out that way.
+    """
+    search, need = _compiled(pattern)
+    for x in need:
+        if x in s:
+            m = search(s)
+            return (m, s[:m.start()] + " " + s[m.end():]) if m else (None, s)
+    return None, s
 
 
 SIZE_PAT = r"(\d{2,3}) ?(sqm|sq m|m2|square met(er|re)s?)"
