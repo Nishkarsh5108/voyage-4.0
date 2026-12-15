@@ -1,0 +1,218 @@
+"""Everything the demo app needs, loaded once: TBO's static catalogue, the room dictionaries, the evidence, and a live search.
+
+Prices come from TBO's staging Search API, live or from a saved answer. TBO returns one merged stream and never names a supplier, so the
+many-supplier view is a simulation, marked as such everywhere: each simulated supplier sells a random part of the same hotels, under its own codes,
+with room names taken from that hotel's real TBO list and prices near the real ones.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import gc
+import glob
+import gzip
+import json
+import pickle
+import random
+import re
+import threading
+import time
+from collections import defaultdict
+from pathlib import Path
+
+import lightgbm as lgb
+import pandas as pd
+
+from canon.roomgroup import split_perks
+from canon.rooms import parse_room
+from canon.serve import Catalogue, build_book, to_json
+
+ROOT = Path(__file__).resolve().parents[1]
+CITIES = {"dubai": 115936, "delhi": 130443}
+DECISIONS = ROOT / "data/processed/app_decisions.jsonl"
+
+
+def _plain(v) -> str:
+    """A parsed value as a person would write it."""
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    if isinstance(v, (list, tuple, set)):
+        return ", ".join(_plain(x) for x in v)
+    return {"BB": "breakfast", "RO": "room only", "HB": "half board", "FB": "full board", "AI": "all inclusive"}.get(str(v), str(v).replace("_", " ").replace("+", " and "))
+
+
+def _jl(p):
+    with gzip.open(p, "rt", encoding="utf-8") as fh:
+        return json.load(fh)
+
+
+class Engine:
+    def __init__(self):
+        t = time.time()
+        D = pickle.load(open(ROOT / "data/processed/room_books.pkl", "rb"))
+        self.cat = Catalogue(D["hotels"], D["books"], D["names"])
+        self.evidence = pickle.load(open(ROOT / "data/processed/room_evidence.pkl", "rb"))
+        self.hotels = {}                                             # TBO code -> static facts
+        for city, cid in CITIES.items():
+            for p in sorted(glob.glob(str(ROOT / f"data/raw/tbo/details_{city}/*.json.gz"))):
+                for h in _jl(p):
+                    lat, _, lon = (h.get("Map") or "|").partition("|")
+                    img = (h.get("Images") or [h.get("Image") or ""])[0]
+                    self.hotels[str(h["HotelCode"])] = {
+                        "city": city, "name": h.get("HotelName") or "", "stars": int(h.get("HotelRating") or 0), "address": re.sub(r"\s+", " ", h.get("Address") or "").strip(" ,"),
+                        "lat": float(lat or 0), "lon": float(lon or 0), "image": img, "phone": h.get("PhoneNumber") or "", "web": h.get("HotelWebsiteUrl") or ""}
+        self.codes = defaultdict(list)                               # canonical id -> its TBO codes
+        for c, h in self.hotels.items():
+            cid = self.cat.hotels.setdefault(("tbo", c), c)
+            self.cat.names.setdefault(cid, h["name"])
+            self.codes[cid].append(c)
+        pairs = ROOT / "data/processed/tbo_pairs.parquet"
+        self.pairs = pd.read_parquet(pairs) if pairs.exists() else None
+        G = ROOT / "data/processed/room_group"
+        self.meta = json.loads((G / "meta.json").read_text(encoding="utf-8"))
+        self.rules = lgb.Booster(model_file=str(G / "model_rules.lgb"))
+        self.lock = threading.Lock()
+        self.decisions = {}
+        if DECISIONS.exists():
+            for line in DECISIONS.read_text(encoding="utf-8").splitlines():
+                d = json.loads(line)
+                self.decisions[(d["cid"], d["family"])] = d
+        self.try_rooms("Warm up", ["Deluxe Room", "DLX KING RM", "Deluxe Suite", "Superior Twin Room"])  # compiles the pair features once
+        gc.collect()
+        gc.freeze()                                                  # the tables never change shape: keep the collector from walking them during a search
+        self.loaded_s = round(time.time() - t, 1)
+
+    # ------------------------------------------------------------------------------------------------ search
+    def saved(self, city: str):
+        f = sorted(glob.glob(str(ROOT / f"data/raw/tbo/search/city_{city}_*.json.gz")))
+        return _jl(f[-1]) if f else None
+
+    def live(self, city: str, checkin: str, nights: int, adults: int, hotels: int) -> dict:
+        """One real search on TBO's staging API: the `hotels` best known hotels of the city, 100 codes per request, four requests at a time."""
+        from canon.tbo import TBOHotelClient
+        codes = [c for c, h in self.hotels.items() if h["city"] == city and h["name"]]
+        codes.sort(key=lambda c: (-len(self.cat.books[self.cat.hotels[("tbo", c)]].by_name) if self.cat.hotels[("tbo", c)] in self.cat.books else 0, c))
+        co = (dt.date.fromisoformat(checkin) + dt.timedelta(days=nights)).isoformat()
+        c = TBOHotelClient(timeout=40)
+        t = time.perf_counter()
+        res = c.search_city(codes[:hotels], checkin, co, workers=4, adults=adults)
+        return {"city": city, "checkin": checkin, "checkout": co, "adults": adults, "hotels_asked": min(hotels, len(codes)), "wall_s": time.perf_counter() - t, "results": res}
+
+    @staticmethod
+    def answers(res: dict):
+        return [("tbo", [(str(h["HotelCode"]), [(r["Name"][0], r["TotalFare"], r["MealType"], r["IsRefundable"], "") for r in h["Rooms"]]) for h in res["results"]])]
+
+    def simulate(self, res: dict, suppliers: int, seed: int = 5):
+        """The same city answered by more suppliers. Hotels and room names are real, who sells what at which price is invented."""
+        rnd, out = random.Random(seed), self.answers(res)
+        live = [(c, [r[1] for r in rs]) for c, rs in out[0][1]]
+        names = {c: self._sold(self.cat.hotels.get(("tbo", c))) for c, _ in live}
+        for s in range(2, suppliers + 1):
+            sup, hs = f"supplier {s:02d}", []
+            for c, prices in live:
+                if rnd.random() > 0.55 or not names.get(c):
+                    continue
+                own = f"{s:02d}-{c}"
+                self.cat.hotels[(sup, own)] = self.cat.hotels[("tbo", c)]
+                hs.append((own, [(rnd.choice(names[c]), round(rnd.choice(prices) * rnd.uniform(.9, 1.15), 2), rnd.choice(("Room_Only", "BreakFast")), rnd.random() < .6, "")
+                                 for _ in range(rnd.randint(2, 6))]))
+            out.append((sup, hs))
+        return out
+
+    def _sold(self, cid, rooms: int = 8) -> list:
+        """Names of the hotel's main rooms: the `rooms` room types that TBO's catalogue lists under the most names."""
+        B = self.cat.books.get(cid)
+        if B is None:
+            return []
+        by = defaultdict(set)
+        for n, s in B.by_name.items():
+            if not B.family_titles[B.slots[s][0]].endswith("type not stated"):
+                by[B.slots[s][0]].add(n)
+        return sorted(n for _, ns in sorted(by.items(), key=lambda z: (-len(z[1]), z[0]))[:rooms] for n in ns)
+
+    def merge(self, answers) -> tuple[list, float]:
+        with self.lock:
+            self.cat.merge(answers)                                  # first sight of new names; the second pass is the steady state
+            t = time.perf_counter()
+            cards = self.cat.merge(answers)
+            to_json(cards, self.cat.names)
+            return cards, 1000 * (time.perf_counter() - t)
+
+    # ------------------------------------------------------------------------------------------------ evidence
+    def room_evidence(self, cid, family: int) -> dict:
+        v = self.evidence.get(cid, {}).get(family)
+        B = self.cat.books.get(cid)
+        if B is None or family >= len(B.family_titles):
+            return {}
+        title = B.family_titles[family]
+        out = {"title": title, "verdict": "vague" if title.endswith("type not stated") else "unseen", "names": 0, "parts": [], "links": [], "against": [], "inside": []}
+        d = self.decisions.get((cid, family))
+        out["decision"] = d and {"says": d["says"], "at": d["at"]}
+        if not v:
+            ns = [n for n, s in B.by_name.items() if B.slots[s][0] == family]
+            out["names"], out["parts"] = len(ns), [{"names": ns[:12], "more": max(0, len(ns) - 12), "size": 0, "photos": []}]
+            return out
+        out.update(verdict=v["verdict"], names=v["names"], entries=v["entries"], links=v["links"], against=v["against"],
+                   inside=[(k, [round(x[0]), x[1]], [round(y[0]), y[1]]) for k, x, y in v["inside"]])
+        seen = defaultdict(int)
+        for q in v["parts"]:
+            for u in q["photos"]:
+                seen[u] += 1
+        for q in v["parts"]:
+            ns = sorted(q["names"], key=lambda n: (len(n), n))
+            ph = sorted(q["photos"], key=lambda u: (-seen[u], u))[:4]
+            out["parts"].append({"names": ns[:12], "more": max(0, len(ns) - 12), "size": round(q["size"]), "photos": [{"url": u, "shared": seen[u] > 1} for u in ph], "n_photos": len(q["photos"]),
+                                 "facts": self.facts(ns[0])})
+        return out
+
+    @staticmethod
+    def facts(name: str) -> list:
+        """Which words of a supplier's name gave which fact: the parser's own trace."""
+        core, perks = split_perks(name)
+        tr: list = []
+        parse_room(core, tr)
+        hits = [{"words": h["matched"], "fact": h["attr"].replace("_", " "), "value": _plain(h["value"])} for h in tr if h.get("matched")]
+        return hits + [{"words": x, "fact": "offer text", "value": "set aside"} for x in perks]
+
+    def hotel_evidence(self, cid) -> dict:
+        cs = self.codes.get(cid, [])
+        out = {"codes": [{"code": f"TBO code {i + 1}", **{k: self.hotels[c][k] for k in ("name", "address", "lat", "lon", "phone", "web")}} for i, c in enumerate(cs)], "pairs": []}
+        if self.pairs is not None and len(cs) > 1:
+            P = self.pairs[self.pairs["code_a"].isin(cs) & self.pairs["code_b"].isin(cs)]
+            ix = {c: i + 1 for i, c in enumerate(cs)}
+            out["pairs"] = [{"a": ix[r.code_a], "b": ix[r.code_b], "metres": round(float(r.dist_m)), "p": round(float(r.p), 3), "check": "agrees" if r.agree else "differs" if r.deny else "none"}
+                            for r in P.itertuples()]
+        return out
+
+    def decide(self, cid, family: int, says: str) -> None:
+        d = {"cid": cid, "family": family, "says": says, "at": dt.datetime.now().isoformat(timespec="seconds")}
+        self.decisions[(cid, family)] = d
+        with open(DECISIONS, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps(d) + "\n")
+
+    def queue(self, n: int = 60) -> dict:
+        """Groups for a person, most offers affected first: evidence against, then merges that only the names support."""
+        rows = []
+        for cid, H in self.evidence.items():
+            for f, v in H.items():
+                if v["verdict"] in ("conflict", "names_only") and (cid, f) not in self.decisions:
+                    rows.append((v["verdict"] != "conflict", -v["entries"], cid, f, v))
+        rows.sort(key=lambda r: r[:4])
+        tot = {k: sum(r[4]["verdict"] == k for r in rows) for k in ("conflict", "names_only")}
+        pick = [r for r in rows if not r[0]][:n // 2] + [r for r in rows if r[0]][:n // 2]
+        return {"open": tot, "decided": len(self.decisions), "items": [
+            {"cid": c, "family": f, "hotel": self.cat.names.get(c, ""), "room": self.cat.books[c].family_titles[f], "verdict": v["verdict"], "names": v["names"], "entries": v["entries"]}
+            for _, _, c, f, v in pick]}
+
+    # ------------------------------------------------------------------------------------------------ paste your own
+    def try_rooms(self, hotel: str, names: list) -> dict:
+        """Group any pasted room names. They have no stored vector, so this uses the model that works on words and facts alone."""
+        names = list(dict.fromkeys(n.strip() for n in names if n.strip()))[:400]
+        t = time.perf_counter()
+        B = build_book(hotel, names, lambda F: self.rules.predict(F, num_threads=2), self.meta["in_use"]["stop"])
+        ms = 1000 * (time.perf_counter() - t)
+        rooms = defaultdict(lambda: defaultdict(list))
+        for n in names:
+            f, v = B.slots[B.by_name[n.lower()]]
+            rooms[f][v].append({"name": n, "facts": self.facts(n)})
+        return {"ms": ms, "names": len(names), "rooms": [{"room": B.family_titles[f], "versions": [{"version": v, "names": x} for v, x in vs.items()]}
+                                                         for f, vs in sorted(rooms.items(), key=lambda z: (B.family_titles[z[0]].endswith("not stated"), z[0]))]}
