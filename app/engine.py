@@ -20,10 +20,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import lightgbm as lgb
+import numpy as np
 import pandas as pd
 
 from canon.roomgroup import split_perks
 from canon.rooms import parse_room
+from canon.scale import FEATURES, HotelIndex, veto
 from canon.serve import Catalogue, build_book, to_json
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,12 +73,17 @@ class Engine:
         self.meta = json.loads((G / "meta.json").read_text(encoding="utf-8"))
         self.rules = lgb.Booster(model_file=str(G / "model_rules.lgb"))
         self.lock = threading.Lock()
+        self.world: dict = {}
         self.decisions = {}
         if DECISIONS.exists():
             for line in DECISIONS.read_text(encoding="utf-8").splitlines():
                 d = json.loads(line)
                 self.decisions[(d["cid"], d["family"])] = d
         self.try_rooms("Warm up", ["Deluxe Room", "DLX KING RM", "Deluxe Suite", "Superior Twin Room"])  # compiles the pair features once
+        g = np.random.default_rng(0)
+        I = HotelIndex(np.array([f"hotel {i % 40}" for i in range(200)], dtype=object), 25 + g.random(200) * .01, 55 + g.random(200) * .01, (np.arange(200) % 2).astype(np.int16), np.zeros(200, dtype=np.uint64))
+        C = I.candidates()
+        I.cluster(C, I.features(C)[:, 0].astype("float32"), 1e9)     # and the hotel matcher
         gc.collect()
         gc.freeze()                                                  # the tables never change shape: keep the collector from walking them during a search
         self.loaded_s = round(time.time() - t, 1)
@@ -202,6 +209,52 @@ class Engine:
         return {"open": tot, "decided": len(self.decisions), "items": [
             {"cid": c, "family": f, "hotel": self.cat.names.get(c, ""), "room": self.cat.books[c].family_titles[f], "verdict": v["verdict"], "names": v["names"], "entries": v["entries"]}
             for _, _, c, f, v in pick]}
+
+    # ------------------------------------------------------------------------------------------------ the world, now
+    def world_start(self) -> dict:
+        """Match every real hotel record of the demo file from nothing, in the background. world() tells how far it is."""
+        with self.lock:
+            if not self.world.get("running"):
+                self.world = {"running": True, "stages": [], "stage": "Reading the records"}
+                threading.Thread(target=self._world, daemon=True).start()
+        return self.world
+
+    def _world(self) -> None:
+        w = self.world
+        try:
+            D = pd.read_parquet(ROOT / "data/processed/world_demo.parquet")
+            S = json.loads((ROOT / "data/processed/scale/scale.json").read_text(encoding="utf-8"))
+            M = lgb.Booster(model_file=str(ROOT / "data/processed/scale/pair_model.lgb"))
+            cols, names, nn, t0 = [FEATURES.index(f) for f in M.feature_name()], D["name"].to_numpy(), D["nn"].to_numpy(), time.perf_counter()
+            w["records"], at = len(D), t0
+
+            def done(text, nxt, **k):
+                nonlocal at
+                now = time.perf_counter()
+                w["stages"].append({"text": text, "seconds": round(now - at, 2)})
+                at, w["stage"] = now, nxt
+                w.update(k)
+            w["stage"] = "Reading names and weighing words"
+            I = HotelIndex(nn, *(D[c].to_numpy(copy=True) for c in ("lat", "lon", "source", "post")))  # copies: read-only arrays would compile everything again
+            done("Read names and weighed every word by how rare it is nearby", "Looking for neighbours")
+            C = I.candidates()
+            done("Found likely partners on the map", "Scoring", pairs=len(C["a"]))
+            F = I.features(C)
+            p = M.predict(F[:, cols], num_threads=0).astype("float32")
+            done("Scored every pair", "Joining")
+            t = S["quality"]["ours"]["at_95"]["threshold"]
+            for k in (p >= 0.5).nonzero()[0]:
+                if veto(nn[C["a"][k]], nn[C["b"][k]]):
+                    p[k] = 0
+            lab, _ = I.cluster(C, p, t)
+            done("Held back risky merges and joined the rest", "")
+            good = ((p >= t) & (D["source"].to_numpy()[C["a"]] != D["source"].to_numpy()[C["b"]])).nonzero()[0]
+            ex = [k for k in random.Random(len(D)).sample(list(good), min(4000, len(good))) if nn[C["a"][k]] != nn[C["b"][k]]][:14]
+            w.update(hotels=int(len(set(lab.tolist()))), joined=int(len(good)), seconds=round(time.perf_counter() - t0, 2), examples=[
+                {"a": names[C["a"][k]], "b": names[C["b"][k]], "metres": round(float(F[k, 0])), "p": round(float(p[k]), 3), "lat": round(float(I.lat[C["a"][k]]), 3), "lon": round(float(I.lon[C["a"][k]]), 3)} for k in ex])
+        except Exception as e:  # noqa: BLE001  shown on the page
+            w["error"] = f"{type(e).__name__}: {e}"
+        w["running"] = False
 
     # ------------------------------------------------------------------------------------------------ paste your own
     def try_rooms(self, hotel: str, names: list) -> dict:

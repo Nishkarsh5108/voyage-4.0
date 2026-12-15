@@ -188,10 +188,40 @@ async function scalePage() {
   const world = K && `<h2>Matching the world's hotels</h2><p>${n0(K.records.total)} real hotel records from ${K.records.countries} countries, matched on ${K.machine.cpu_threads} CPU threads without a GPU.</p>
     ${grid(["Records", "Pairs compared", "Time", "Records a second"], K.speed.filter(x => x.total_s).map(x => [`${n0(x.records)}${x.data === "real" ? "" : " <span class='tag sim'>partly simulated</span>"}${x.threads === 1 ? " on one thread" : ""}`, n0(x.pairs), x.total_s < 90 ? x.total_s.toFixed(1) + " s" : (x.total_s / 60).toFixed(1) + " min", n0(x.records_per_s)]))}
     <h2>Are two records one hotel?</h2><p>${n0(K.labels.test)} pairs from parts of the world the model never saw. The answers come from phone numbers and websites, which the model is not shown.</p>${meter(bars(K.quality))}`;
-  view.innerHTML = `<h1>Scale and accuracy</h1>${world || ""}
+  view.innerHTML = `<h1>Scale and accuracy</h1>
+    <h2>Match real hotels now</h2><p>Real hotel records from OpenStreetMap and Overture Maps, matched from nothing on this computer while you watch.</p><button class="btn" id="go">Start</button><div id="race"></div>${world || ""}
     ${L ? `<h2>Merging at search time</h2><p>Measured on ${esc(L.cpu)}. All mappings are prepared offline, so a search only looks them up.</p>${grid(["Search", "Offers", "Typical", "Slowest 1%", "Searches a second"],
       [["TBO, all of Dubai", L.real_search], ["5 suppliers, 2,000 hotel answers", L.typical_2000_hotel_answers], ...L.simulated.map(x => [`${x.suppliers} suppliers, whole city`, x])].map(([k, v]) => [k, n0(v.offers), ms(v.p50_ms) + " ms", ms(v.p99_ms) + " ms", v.searches_per_second_per_core < 10 ? v.searches_per_second_per_core.toFixed(1) : n0(v.searches_per_second_per_core)]))}<p class="small quiet">Suppliers beyond TBO are simulated.</p>` : ""}
     ${R ? `<h2>Are two room names one room?</h2><p>${n0(R.pairs.test)} pairs from hotels the model never saw. The answers come from shared photos and equal sizes, not from names, and contain some errors.</p>${meter(bars(R.pairwise))}` : ""}`;
+  $("#go").onclick = () => race(true);
+  race(false);
+}
+
+let racing = false;
+async function race(start) {
+  if (racing) return;
+  racing = true;
+  try {
+    let w = start ? await api("/api/world", {}) : await api("/api/world");
+    while ($("#race")) {
+      drawRace(w);
+      if (!w.running) break;
+      await new Promise(r => setTimeout(r, 250));
+      w = await api("/api/world");
+    }
+  } catch (e) { if ($("#race")) $("#race").innerHTML = fail(e); }
+  racing = false;
+}
+function drawRace(w) {
+  if (!w.stages) return;
+  $("#go").disabled = w.running;
+  $("#go").textContent = w.running ? "Running" : "Run again";
+  const line = x => `<tr><td>${esc(x.text)}</td><td class="n">${x.seconds.toFixed(1)} s</td></tr>`;
+  $("#race").innerHTML = (w.error ? fail({ message: w.error }) : "") + (w.seconds ? `<div class="sum"><div><b>${n0(w.records)}</b><span>hotel records</span></div><div><b>${n0(w.pairs)}</b><span>pairs compared</span></div>
+    <div><b>${n0(w.joined)}</b><span>matches between the two sources</span></div><div><b>${w.seconds.toFixed(1)} s</b><span>from names to answers</span></div></div>` : "")
+    + `<table style="max-width:760px">${w.stages.map(line).join("")}${w.running ? `<tr><td class="quiet">${esc(w.stage)}</td><td></td></tr>` : ""}</table>`
+    + (w.examples ? `<h3 style="margin:18px 0 4px">Some of the matches that are spelled differently</h3><table><tr><th>Overture</th><th>OpenStreetMap</th><th class="n">Apart</th><th class="n">Model</th><th></th></tr>${w.examples.map(x => `<tr><td>${esc(x.a)}</td><td>${esc(x.b)}</td><td class="n">${n0(x.metres)} m</td><td class="n">${pct(x.p)}</td>
+      <td><a target="_blank" rel="noopener" href="https://www.openstreetmap.org/?mlat=${x.lat}&mlon=${x.lon}#map=17/${x.lat}/${x.lon}">map</a></td></tr>`).join("")}</table>` : "");
 }
 
 const PAGES = { search: searchPage, check: checkPage, try: tryPage, scale: scalePage, hotel: hotelPage };
