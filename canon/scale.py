@@ -17,6 +17,7 @@ Everything takes numpy arrays, so a new supplier feed can be matched against an 
 from __future__ import annotations
 
 import math
+import re
 
 import numpy as np
 from numba import get_num_threads, get_thread_id, njit, prange
@@ -467,3 +468,32 @@ class HotelIndex:
 
 
 NORMALISE_SQL = r"trim(regexp_replace(regexp_replace(replace(lower(strip_accents({c})), '&', ' and '), '[''`’]', '', 'g'), '[^\p{{L}}\p{{M}}\p{{N}}]+', ' ', 'g'))"
+
+
+# ------------------------------------------------------------------------------------------------- merge policy
+# A wrong merge shows one place and books another, so three patterns seen in TBO's own list never merge automatically, whatever the score.
+UNIT = re.compile(r"\b(\d+ ?(br|bhk|bdr|bd|bed|bedrooms?)|(one|two|three|four|five) ?(br|bhk|bdr|bedrooms?)|studio|apt|flat|unit|penthouse|loft|entire|duplex)\b")
+NUM = re.compile(r"\b[a-z]{0,2}\d+[a-z]{0,3}\b")
+SERVICED = re.compile(r"\b(residences?|residency|apartments?|suites|villas?)\b")
+
+
+def veto(a: str, b: str) -> str:
+    """Reason why two normalised hotel names must not be merged without a person looking, or an empty string.
+
+    unit      one of them is a single flat ("2BR near Dubai Mall"): operators list many near-identical flats in one tower
+    number    both names carry numbers and they differ ("Block 5", "Tower 2", "OYO 5342" against "OYO 8989")
+    serviced  same name, but only one says residences, apartments, suites or villas: hotels often run both side by side
+    """
+    if a == b:
+        return ""
+    if UNIT.search(a) or UNIT.search(b):
+        return "unit"
+    na, nb = set(NUM.findall(a)), set(NUM.findall(b))
+    if na and nb and na != nb:
+        return "number"
+    sa, sb = SERVICED.search(a), SERVICED.search(b)
+    if bool(sa) != bool(sb):
+        x, y = set(a.split()), set(b.split())
+        if all(SERVICED.fullmatch(w) or w in ("hotel", "by", "and", "the") for w in x ^ y):
+            return "serviced"
+    return ""
