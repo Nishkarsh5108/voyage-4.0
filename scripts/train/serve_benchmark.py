@@ -1,0 +1,101 @@
+"""How long does one search take to merge, on one processor core, and how many searches a second does that allow?
+
+Real search    the saved answer of TBO's staging API for all of Dubai (one night pair, two adults).
+Simulated      S suppliers answer the same city search at once. Each sells a random 40 % of the catalogue's hotels under its own hotel codes and names
+               5 rooms per hotel with names drawn from that hotel's real list, at random prices. Supplier behaviour is invented; hotels and names are real.
+First sight    the same search when no live room name has been seen before, so each new name is read by the parser once.
+
+Times cover merging and writing the first page (50 hotels) as JSON. Waiting for suppliers and parsing their JSON are not included; the second is
+measured separately. Run it on an otherwise idle machine.
+
+Output: reports/models/serve.json
+Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\serve_benchmark.py
+"""
+import copy
+import gc
+import gzip
+import json
+import pickle
+import random
+import time
+from pathlib import Path
+import sys
+
+import numpy as np
+import psutil
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from canon.serve import Catalogue, to_json  # noqa: E402
+
+D = pickle.load(open(ROOT / "data/processed/room_books.pkl", "rb"))
+fresh = lambda: Catalogue(dict(D["hotels"]), copy.deepcopy(D["books"]), D["names"])  # noqa: E731
+RES = {"cpu": "one core of this laptop (Intel i5-13420H)", "cpu_load_before": psutil.cpu_percent(1.0)}
+
+
+def clock(cat, answers, runs):
+    ts = []
+    gc.collect()
+    gc.disable()
+    for _ in range(runs):
+        t = time.perf_counter()
+        cards = cat.merge(answers)
+        to_json(cards, cat.names)
+        ts.append(1000 * (time.perf_counter() - t))
+    gc.enable()
+    offers = sum(len(r) for _, hs in answers for _, r in hs)
+    ts = np.array(ts)
+    return {"suppliers": len(answers), "hotel_answers": sum(len(h) for _, h in answers), "offers": offers, "cards": len(cards),
+            "room_blocks": sum(len(c[2]) for c in cards), "p50_ms": float(np.percentile(ts, 50)), "p99_ms": float(np.percentile(ts, 99)),
+            "searches_per_second_per_core": float(1000 / ts.mean()), "runs": runs}
+
+
+raw = gzip.open(ROOT / "data/raw/tbo/search/city_dubai_2027-01-20.json.gz", "rt", encoding="utf-8").read()
+t = time.perf_counter()
+real = json.loads(raw)
+RES["json_parsing_ms"] = 1000 * (time.perf_counter() - t)
+answer = [("tbo", [(str(h["HotelCode"]), [(r["Name"][0], r["TotalFare"], r["MealType"], r["IsRefundable"], r["BookingCode"]) for r in h["Rooms"]]) for h in real["results"]])]
+known = sum(r[0].lower() in D["books"][D["hotels"][("tbo", c)]].by_name for c, rs in answer[0][1] if ("tbo", c) in D["hotels"] for r in rs)
+RES["live_names_already_in_dictionary_share"] = known / sum(len(r) for _, r in answer[0][1])
+first = []
+for _ in range(5):
+    c = fresh()
+    from canon import rooms
+    rooms.repair.cache_clear()
+    t = time.perf_counter()
+    c.merge(answer)
+    first.append(1000 * (time.perf_counter() - t))
+RES["real_search_first_sight_ms"] = float(np.median(first))
+cat = fresh()
+cat.merge(answer)
+RES["real_search"] = clock(cat, answer, 300)
+print(json.dumps(RES, indent=1), flush=True)
+
+rnd = random.Random(11)
+codes = [c for (s, c) in D["hotels"]]
+lists = {}
+for c in codes:
+    b = D["books"][D["hotels"][("tbo", c)]]
+    lists[c] = sorted(b.by_name)
+cat = fresh()
+sims = []
+for s in range(70):
+    sup = f"s{s:02d}"
+    hs = []
+    for c in codes:
+        if rnd.random() < .4:
+            own = f"{sup}-{c}"
+            cat.hotels[(sup, own)] = D["hotels"][("tbo", c)]
+            hs.append((own, [(rnd.choice(lists[c]), round(rnd.uniform(40, 900), 2), rnd.choice(("Room_Only", "BreakFast")), rnd.random() < .5, "x") for _ in range(5)]))
+    sims.append((sup, hs))
+RES["simulated"] = []
+for n, runs in ((5, 60), (20, 30), (70, 15)):
+    cat.merge(sims[:n])
+    RES["simulated"].append(clock(cat, sims[:n], runs))
+    print(RES["simulated"][-1], flush=True)
+# a typical results page: 2,000 hotel answers in total instead of a whole city per supplier
+few = [(s, h[:400]) for s, h in sims[:5]]
+cat.merge(few)
+RES["typical_2000_hotel_answers"] = clock(cat, few, 200)
+print(RES["typical_2000_hotel_answers"])
+(ROOT / "reports/models/serve.json").write_text(json.dumps(RES, indent=1), encoding="utf-8")
