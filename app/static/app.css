@@ -131,4 +131,6 @@ textarea { width: 100%; min-height: 380px; font: 13px/1.6 var(--mono); resize: v
   .raw { columns: 1; }
   .ver { grid-template-columns: 1fr auto auto; gap: 10px; }
   .q { grid-template-columns: 1fr; }
+  main table { display: block; overflow-x: auto; }
+  .q .tag { white-space: normal; }
 }
