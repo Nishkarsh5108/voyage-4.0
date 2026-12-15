@@ -59,6 +59,13 @@ def test_merges_the_model_may_never_make(a, b):
     assert la != lb
 
 
+@pytest.mark.parametrize("raw,title", [("Superior Room with Private Beach Access", "Superior Room"), ("Golf Course Room", "Golf Course Room"), ("Deluxe Room, Daily Lunch", "Deluxe Room"),
+                                       ("Infinity Pool Suite", "Infinity Pool Suite"), ("Club Horizon Club Suite", "Club Horizon Suite")])
+def test_titles_read_like_the_supplier_wrote_them(raw, title):
+    b = build_book("Any Hotel", [raw], lambda F: np.zeros(len(F)), 0.8)
+    assert b.family_titles == [title]
+
+
 @pytest.mark.parametrize("raw,vague", [("Room with Double Bed", True), ("Room City View, Twin Bed, Balcony", True), ("Suite Sea View", True), ("Run of House - 2ad | 2pax", True),
                                        ("Fairmont Room", True), ("Fairmont Serenity Room, King Bed", False), ("Deluxe Room", False), ("Triple Room", False)])
 def test_a_name_is_vague_only_when_nothing_singles_the_room_out(raw, vague):

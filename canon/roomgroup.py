@@ -324,7 +324,9 @@ REPS = 4  # names that speak for a key when two keys are compared
 # Words the lexicon leaves over that do not name a room. Found by counting leftovers over TBO's catalogue (training hotels only).
 NOT_A_NAME = frozenset("""two three four five six seven eight no not specified bathtub shower roll bathroom bathrooms minibar refrigerator laundry concierge butler lounge spa airport
     arrival assigned out off day am pm 2pm 12pm hour hours check staycation extra per service included stay child children kids advance drop road size area facing side living dining
-    bedroom bedrooms sofa smoking m c a metro mall fandb medium super quarto class level window up""".split())
+    bedroom bedrooms sofa smoking m c a s metro mall fandb medium super quarto class level window up
+    breakfast lunch dinner brunch tea beverage beverages drink drinks canapes cocktail cocktails daily save saving pct percent 6pm request allowed booking needed resident residents
+    uae gcc friendly pet pets once min mins microwave futon floor balcony balconies""".split())
 # These name a room in "Skyline Suite", but only describe the window in "Deluxe Room, Skyline View"
 ONLY_A_VIEW = frozenset("""city sea burj khalifa panoramic panorama partial skyline lagoon marina canal ocean gulf downtown palm ain park horizon sheikh zayed full court lateral port beach
     land water pool sky tower waterfront landmark garden street creek lake island arabian""".split())
@@ -337,7 +339,7 @@ def proper(p: ParsedRoom, own: set) -> tuple:
     low = p.raw.lower()
     seen = "view" in low or "facing" in low
     poolside = "access" in low
-    return tuple(t for t in p.name_tokens if t not in own and t not in NOT_A_NAME and t != p.room_type and not (seen and t in ONLY_A_VIEW) and not (poolside and t in ("pool", "beach")))
+    return tuple(t for t in p.name_tokens if t not in own and t not in NOT_A_NAME and t != p.room_type and not (seen and t in ONLY_A_VIEW) and not (poolside and t in ("pool", "beach", "private")))
 
 
 def family_key(p: ParsedRoom, capacity: int, own: set) -> tuple:
