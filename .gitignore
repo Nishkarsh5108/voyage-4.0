@@ -30,4 +30,4 @@ submission/round1/qa/
 
 # assembled by kaggle/scale/build.py
 kaggle/scale/kernel.py
-kaggle/*/output/
+kaggle/scale/output/
