@@ -37,7 +37,9 @@ def family_title(p, own: set, cap: int) -> str:
     w = [c.title() for c in CLASS_ORDER if c in p.room_class]
     if p.bedrooms:
         w.append(f"{NUMWORD.get(p.bedrooms, p.bedrooms)} Bedroom")
-    w += [t.title() for t in proper(p, own)][:3]
+    said = p.residual.split()                        # in the order the supplier wrote them
+    own_words = sorted(proper(p, own), key=lambda t: said.index(t) if t in said else 99)
+    w += [t.title() for t in own_words if t.title() not in " ".join(w).split()][:3]
     w += [{3: "Triple", 4: "Quadruple", 5: "Quintuple", 6: "Six-Person"}[cap]] if cap else []
     t = " ".join(w + [TITLE.get(p.room_type, p.room_type.title())])
     if "corner" in p.features:

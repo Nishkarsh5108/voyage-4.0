@@ -85,7 +85,7 @@
     "recall": 0.7286673058485139,
     "different_pairs_joined": 0.03749753305703572,
     "names": 22287,
-    "families": 3134,
+    "families": 3132,
     "unspecified_names": 3073
    },
    "0.4": {
@@ -93,7 +93,7 @@
     "recall": 0.710450623202301,
     "different_pairs_joined": 0.03315571343990527,
     "names": 22287,
-    "families": 3415,
+    "families": 3413,
     "unspecified_names": 3073
    },
    "0.5": {
@@ -101,7 +101,7 @@
     "recall": 0.697986577181208,
     "different_pairs_joined": 0.031182159068482335,
     "names": 22287,
-    "families": 3663,
+    "families": 3661,
     "unspecified_names": 3073
    },
    "0.6": {
@@ -109,7 +109,7 @@
     "recall": 0.6864813039309684,
     "different_pairs_joined": 0.030392737319913165,
     "names": 22287,
-    "families": 3898,
+    "families": 3896,
     "unspecified_names": 3073
    },
    "0.7": {
@@ -117,7 +117,7 @@
     "recall": 0.6720997123681688,
     "different_pairs_joined": 0.02901124925991711,
     "names": 22287,
-    "families": 4168,
+    "families": 4166,
     "unspecified_names": 3073
    },
    "0.8": {
@@ -125,7 +125,7 @@
     "recall": 0.6682646212847555,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4355,
+    "families": 4352,
     "unspecified_names": 3073
    },
    "0.9": {
@@ -133,7 +133,7 @@
     "recall": 0.6586768935762224,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4480,
+    "families": 4477,
     "unspecified_names": 3073
    },
    "0.95": {
@@ -141,17 +141,17 @@
     "recall": 0.6558005752636625,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4524,
+    "families": 4521,
     "unspecified_names": 3073
    }
   },
   "test": {
-   "precision": 0.8117178612059158,
-   "recall": 0.581973898858075,
-   "different_pairs_joined": 0.031179351921627733,
+   "precision": 0.8127109111361079,
+   "recall": 0.5893148450244698,
+   "different_pairs_joined": 0.03136774679728711,
    "names": 53384,
-   "families": 10361,
-   "unspecified_names": 6566
+   "families": 10301,
+   "unspecified_names": 6573
   }
  },
  "importance": {
@@ -190,7 +190,7 @@
     "recall": 0.725790987535954,
     "different_pairs_joined": 0.036116044997039666,
     "names": 22287,
-    "families": 3341,
+    "families": 3339,
     "unspecified_names": 3073
    },
    "0.5": {
@@ -198,7 +198,7 @@
     "recall": 0.7181208053691275,
     "different_pairs_joined": 0.03315571343990527,
     "names": 22287,
-    "families": 3630,
+    "families": 3628,
     "unspecified_names": 3073
    },
    "0.6": {
@@ -206,7 +206,7 @@
     "recall": 0.697986577181208,
     "different_pairs_joined": 0.027235050325636473,
     "names": 22287,
-    "families": 3885,
+    "families": 3882,
     "unspecified_names": 3073
    },
    "0.7": {
@@ -214,7 +214,7 @@
     "recall": 0.675934803451582,
     "different_pairs_joined": 0.026840339451351884,
     "names": 22287,
-    "families": 4112,
+    "families": 4109,
     "unspecified_names": 3073
    },
    "0.8": {
@@ -222,7 +222,7 @@
     "recall": 0.6653883029721956,
     "different_pairs_joined": 0.02585356226564042,
     "names": 22287,
-    "families": 4324,
+    "families": 4321,
     "unspecified_names": 3073
    },
    "0.9": {
@@ -230,17 +230,17 @@
     "recall": 0.6586768935762224,
     "different_pairs_joined": 0.02545885139135583,
     "names": 22287,
-    "families": 4476,
+    "families": 4473,
     "unspecified_names": 3073
    }
   },
   "test": {
-   "precision": 0.8121309715512615,
-   "recall": 0.617047308319739,
-   "different_pairs_joined": 0.03296910324039186,
+   "precision": 0.8128686327077748,
+   "recall": 0.6182707993474714,
+   "different_pairs_joined": 0.03287490580256217,
    "names": 53384,
-   "families": 9171,
-   "unspecified_names": 6566
+   "families": 9139,
+   "unspecified_names": 6573
   }
  }
 }

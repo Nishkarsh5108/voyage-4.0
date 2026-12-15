@@ -117,7 +117,7 @@ Decisions taken from data, so nobody has to argue them again:
 - **King / twin and city / sea view are versions, corner / terrace / larger area are rooms.** Within one family, names that differ in bed or view state clearly
   different sizes no more often than any two names (about 10 %); corner 48 %, terrace 27 %, larger 23 % (training hotels).
 - **The small room model is in use, not the one with the language model.** The encoder (e5-small fine-tuned by us) ranks single pairs better (average precision
-  0.894 against 0.868), but on whole hotels its merges are contradicted as often (8.2 % against 8.2 %; names that say the same words: 8.5 %).
+  0.894 against 0.868), but on whole hotels its merges are contradicted about as often (7 of 89 against 8 of 93; names that say the same words: 8.6 %). Too few cases to tell them apart.
   The small one needs no GPU and treats unseen names like known ones.
 - **The stopping point (0.8) comes from the evidence, not from F1** (`scripts/train/room_choose.py`). F1 and F0.5 on the photo-and-size pairs chose settings
   whose merges were contradicted 16 to 21 % of the time: those pairs only cover names that carry photos and sizes.

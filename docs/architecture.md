@@ -76,7 +76,7 @@ card. The mapping is a plain table, so it can be copied to as many machines as t
 | We chose | Instead of | Because | The price |
 |---|---|---|---|
 | A small tree model and our own features | A large language model for each pair | It runs on CPUs, costs next to nothing per million pairs, gives the same answer every time | Rare wordings that need world knowledge go to a person |
-| Leaving out our own fine-tuned language model for rooms | Using it in production | It ranks single pairs better, but on whole hotels its merges were contradicted as often | We keep it as a benchmark |
+| Leaving out our own fine-tuned language model for rooms | Using it in production | It ranks single pairs better, but on whole hotels its merges were contradicted about as often | We keep it as a benchmark |
 | A cautious stopping point | Merging more | A wrong merge sells one room and delivers another. A missed merge only shows a room twice | Some rooms appear twice until more evidence arrives |
 | Showing "type not stated" | Guessing the likeliest room | A guess can end in a dispute | One extra block on some hotel pages |
 | Preparing mappings offline | Matching during the search | Search time stays in milliseconds | A brand-new hotel waits for the next offline run; its offers are shown meanwhile |

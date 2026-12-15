@@ -31,29 +31,29 @@ A different phone number is weak evidence against a match: many TBO entries carr
 
 "Our encoder" is e5-small, an open model, fine-tuned on our labels from the training hotels. The rows marked "as downloaded" are what anyone gets without that work.
 
-6,566 of the 53,384 names in the test hotels state no room type and are never guessed.
+6,573 of the 53,384 names in the test hotels state no room type and are never guessed.
 
 **Which version is in use?** The pair scores above only cover names that carry photos and sizes. So both versions also grouped whole hotels without seeing photos or sizes, and the evidence then judged the merges they made. The stopping point (0.8) was chosen on other hotels: the least contradicted setting with at least 20 checkable merges.
 
-| Version, test hotels | Room groups | Groups joining different wording | Checkable | Contradicted | Share |
-|---|---:|---:|---:|---:|---:|
-| rules and hotel context (in use) | 12,219 | 539 | 97 | 8 | 8.2% |
-| with our encoder | 12,298 | 491 | 98 | 8 | 8.2% |
+| Version, test hotels | Room groups | Groups joining different wording | Checkable | Contradicted | Share | 95 % range |
+|---|---:|---:|---:|---:|---:|---:|
+| rules and hotel context (in use) | 12,160 | 529 | 93 | 8 | 8.6% | 4 to 16% |
+| with our encoder | 12,238 | 476 | 89 | 7 | 7.9% | 4 to 15% |
 
-The noise floor: 8.5% of the groups whose names all say the same words also state two clearly different sizes (151 of 1,786), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: it is contradicted no more often than that, needs no GPU, and treats a name it has never seen like any other.
+The noise floor: 8.6% of the groups whose names all say the same words also state two clearly different sizes (152 of 1,774), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: with this few checkable merges neither version can be told apart from the other or from the noise floor, and this one needs no GPU and treats a name it has never seen like any other.
 
 ## 4. Rooms: evidence for every group in TBO's catalogue
 
-226,558 distinct names in 6,739 hotels. 28,714 names state no room type.
+226,558 distinct names in 6,739 hotels. 28,730 names state no room type.
 
 | Verdict | Room groups | Names |
 |---|---:|---:|
-| same room facts in every name | 20,846 | 151,711 |
-| different wording, proved by shared photos | 116 | 701 |
-| different wording, stated sizes agree | 91 | 539 |
-| different wording, nothing to check with | 1,670 | 8,168 |
-| evidence against, for a person | 597 | 12,311 |
-| one name, nothing merged | 24,414 | 24,414 |
+| same room facts in every name | 20,805 | 151,961 |
+| different wording, proved by shared photos | 114 | 702 |
+| different wording, stated sizes agree | 83 | 486 |
+| different wording, nothing to check with | 1,629 | 7,917 |
+| evidence against, for a person | 597 | 12,453 |
+| one name, nothing merged | 24,309 | 24,309 |
 
 ## 5. Merging at search time
 
@@ -61,10 +61,10 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 
 | Search | Offers | Hotels | Median (ms) | Slowest 1 % (ms) | Searches per second |
 |---|---:|---:|---:|---:|---:|
-| TBO, all of Dubai | 3,029 | 636 | 7.8 | 17.4 | 126.5 |
-| 5 suppliers, 2,000 hotel answers | 10,000 | 952 | 24.5 | 36.7 | 42.9 |
-| 5 suppliers, whole city | 67,130 | 6,188 | 115.1 | 134.8 | 8.9 |
-| 20 suppliers, whole city | 269,605 | 6,738 | 325.1 | 398.6 | 3.1 |
-| 70 suppliers, whole city | 943,725 | 6,739 | 968.8 | 1059.2 | 1.0 |
+| TBO, all of Dubai | 3,029 | 636 | 8.8 | 13.3 | 114.8 |
+| 5 suppliers, 2,000 hotel answers | 10,000 | 952 | 24.3 | 39.8 | 42.3 |
+| 5 suppliers, whole city | 67,130 | 6,188 | 119.6 | 147.8 | 8.4 |
+| 20 suppliers, whole city | 269,605 | 6,738 | 317.0 | 349.6 | 3.1 |
+| 70 suppliers, whole city | 943,725 | 6,739 | 942.6 | 1010.6 | 1.1 |
 
 Not measured yet: scale, human_labels.
