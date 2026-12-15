@@ -12,13 +12,14 @@ No model and no network call runs here. A room name that cannot be placed is sho
 from __future__ import annotations
 
 import json
+from operator import itemgetter
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
 
 import numpy as np
 
 from canon.rooms import normalise, parse_room
-from canon.roomgroup import HotelRooms, family_key, group, split_perks, version
+from canon.roomgroup import HotelRooms, family_key, group, is_vague, proper, split_perks, version
 
 TITLE = {"room": "Room", "suite": "Suite", "studio": "Studio", "apartment": "Apartment", "run_of_house": "Room assigned at check-in"}
 NUMWORD = {1: "One", 2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six"}
@@ -36,10 +37,16 @@ def family_title(p, own: set, cap: int) -> str:
     w = [c.title() for c in CLASS_ORDER if c in p.room_class]
     if p.bedrooms:
         w.append(f"{NUMWORD.get(p.bedrooms, p.bedrooms)} Bedroom")
-    w += [t.title() for t in p.name_tokens if t not in own][:3]
+    w += [t.title() for t in proper(p, own)][:3]
     w += [{3: "Triple", 4: "Quadruple", 5: "Quintuple", 6: "Six-Person"}[cap]] if cap else []
     t = " ".join(w + [TITLE.get(p.room_type, p.room_type.title())])
-    return t + (" with Private Pool" if "private_pool" in p.features else "")
+    if "corner" in p.features:
+        t = "Corner " + t
+    return t + "".join(x for f, x in (("private_pool", " with Private Pool"), ("terrace", " with Terrace"), ("larger", ", Larger Area")) if f in p.features)
+
+
+def vague_title(p) -> str:
+    return "Suite, type not stated" if p.room_type == "suite" else "Room type not stated"
 
 
 def version_title(v: tuple) -> str:
@@ -59,6 +66,7 @@ class RoomBook:
     """Room dictionary of one canonical hotel."""
     own: set
     by_name: dict = field(default_factory=dict)      # raw name (lower case) -> slot
+    as_sent: dict = field(default_factory=dict)      # the exact spelling a supplier sent -> slot, filled as searches come in
     by_key: dict = field(default_factory=dict)       # family key -> family
     by_family: dict = field(default_factory=dict)    # (family, version) -> slot
     family_titles: list = field(default_factory=list)
@@ -83,7 +91,7 @@ class RoomBook:
         fam = self.by_key.get(fk)
         if fam is None:
             fam = self.by_key[fk] = len(self.family_titles)
-            self.family_titles.append(family_title(p, self.own, capacity(p)))
+            self.family_titles.append(vague_title(p) if is_vague(fk) else family_title(p, self.own, capacity(p)))
         s = self.by_name[k] = self.by_name[name.lower()] = self.slot(fam, version(p))
         return s, False
 
@@ -100,7 +108,7 @@ def build_book(hotel: str, names: list, model, t: float, size_ft=None, vec=None)
         votes[int(l)][family_title(H.parsed[i], B.own, int(H.cap[i]))] += 1
     for l in sorted(votes, key=lambda z: (z < 0, z)):
         fam_of[l] = len(B.family_titles)
-        B.family_titles.append(("Suite, type not stated" if H.typ[np.flatnonzero(lab == l)[0]] == 1 else "Room type not stated") if l < 0 else max(votes[l].items(), key=lambda z: (z[1], -len(z[0]), z[0]))[0])
+        B.family_titles.append(vague_title(H.parsed[np.flatnonzero(lab == l)[0]]) if l < 0 else max(votes[l].items(), key=lambda z: (z[1], -len(z[0]), z[0]))[0])
     for i, l in enumerate(lab):
         f = fam_of[int(l)]
         B.by_key.setdefault(family_key(H.parsed[i], int(H.cap[i]), B.own), f)
@@ -136,11 +144,12 @@ class Catalogue:
                 B = books.get(cid)
                 if B is None:
                     B = books[cid] = RoomBook(own=set(normalise(self.names.get(cid, "")).split()))
-                known = B.by_name
+                known = B.as_sent
                 for r in rooms:
-                    s = known.get(r[0].lower())
+                    s = known.get(r[0])
                     if s is None:
                         s, seen = B.place(r[0])
+                        known[r[0]] = s
                         if not seen:
                             unseen[(cid, r[0])] += 1
                     o = card.get(s)
@@ -160,7 +169,7 @@ class Catalogue:
             for f, vs in fams.items():
                 if len(vs) > 1:
                     vs.sort(key=_first)
-                rooms.append((vs[0][0], B.family_titles[f], [(B.slots[s][1], offers) for _, s, offers in vs]))
+                rooms.append((vs[0][0], B.family_titles[f], [(B.slots[s][1], offers) for _, s, offers in vs], f))
             if len(rooms) > 1:
                 rooms.sort(key=_first)
             out.append((rooms[0][0], cid, rooms))
@@ -168,17 +177,12 @@ class Catalogue:
         return out
 
 
-def _price(o):
-    return o[0]
-
-
-def _first(o):
-    return o[0]
+_price = _first = itemgetter(0)
 
 
 def to_json(cards, names: dict, limit: int = 50) -> bytes:
     """The first page of cards as the JSON a website would receive."""
     return json.dumps([{"hotel": names.get(cid, ""), "from": price, "rooms": [
         {"room": title, "from": p, "versions": [{"version": v, "offers": [{"supplier": s, "price": q, "meal": r[2], "refundable": r[3]} for q, s, r in offers[:5]],
-                                                 "offers_total": len(offers)} for v, offers in vs]} for p, title, vs in rooms]} for price, cid, rooms in cards[:limit]],
+                                                 "offers_total": len(offers)} for v, offers in vs]} for p, title, vs, _ in rooms]} for price, cid, rooms in cards[:limit]],
                       separators=(",", ":")).encode()

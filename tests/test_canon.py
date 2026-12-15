@@ -7,9 +7,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from canon.rooms import parse_room, same_room  # noqa: E402
-from canon.roomgroup import PAIR_FEATURES, HotelRooms, group, split_perks  # noqa: E402
+from canon.roomgroup import PAIR_FEATURES, HotelRooms, family_key, group, split_perks  # noqa: E402
 from canon.scale import FEATURES, HotelIndex, veto  # noqa: E402
-from canon.serve import Catalogue, build_book  # noqa: E402
+from canon.serve import Catalogue, build_book, capacity, family_title  # noqa: E402
+from canon.verify import check_hotel  # noqa: E402
 
 
 # ---------------------------------------------------------------- rooms
@@ -33,7 +34,8 @@ def test_different_rooms_stay_different(a, b):
     ("Deluxe Twin Room 50% Discount on Water Park and 20% Discount on Food", "Deluxe Twin Room"),
     ("36h Staycation: Deluxe Room, 36% off laundry,2 Twin Beds", "Deluxe Room, 2 Twin Beds"),
     ("executive room with complimentary airport pickup 1 double bed city view non-smoking", "executive room, 1 double bed city view non-smoking"),
-    ("Royal Suite, 2 King Beds", "Royal Suite, 2 King Beds")])
+    ("Royal Suite, 2 King Beds", "Royal Suite, 2 King Beds"),
+    ("Premier Suite, 1 Bedroom (Premier Suite)", "Premier Suite, 1 Bedroom")])
 def test_offer_text_is_split_off_and_room_facts_are_kept(raw, core):
     assert split_perks(raw)[0] == core
 
@@ -49,6 +51,42 @@ def test_grouping_never_crosses_a_contradiction():
     assert lab["Deluxe Room with King Bed"] == lab["Deluxe Room with Twin Bed"]          # one room type, two versions
     assert len({lab["One Bedroom Suite"], lab["Two Bedroom Suite"], lab["Deluxe Room with King Bed"]}) == 3
     assert lab["Room"] < 0 and lab["Run of House"] < 0                                    # says too little: never guessed
+
+
+@pytest.mark.parametrize("raw,vague", [("Room with Double Bed", True), ("Room City View, Twin Bed, Balcony", True), ("Suite Sea View", True), ("Run of House - 2ad | 2pax", True),
+                                       ("Fairmont Room", True), ("Fairmont Serenity Room, King Bed", False), ("Deluxe Room", False), ("Triple Room", False)])
+def test_a_name_is_vague_only_when_nothing_singles_the_room_out(raw, vague):
+    assert bool(HotelRooms("Fairmont The Palm", [raw]).unspecified[0]) == vague
+
+
+@pytest.mark.parametrize("raw,title", [("King Deluxe Corner Room-Panoramic View", "Corner Deluxe Room"), ("Skyline Suite", "Skyline Suite"), ("Deluxe Room Skyline View", "Deluxe Room"),
+                                       ("Deluxe Room with Terrace", "Deluxe Room with Terrace"), ("Superior Room with Bathtub", "Superior Room")])
+def test_words_that_name_a_room_and_words_that_do_not(raw, title):
+    p = parse_room(split_perks(raw)[0])
+    assert family_title(p, set(), capacity(p)) == title
+
+
+# ---------------------------------------------------------------- evidence
+def judge(*entries):
+    """Evidence for one room group holding all entries; wordings are told apart by their room key."""
+    key = lambda n: family_key(parse_room(n), 0, set())  # noqa: E731
+    return check_hotel(list(entries), lambda n: 0, key)[0]["verdict"]
+
+
+def test_evidence_verdicts():
+    A, B, C = ["a1", "a2", "a3"], ["a1", "a2", "a9"], ["c1", "c2", "c3"]
+    assert judge(("Opera Suite", 0, A), ("Grand Opera Suite", 0, B)) == "photos"
+    assert judge(("Opera Suite", 800, []), ("Grand Opera Suite", 820, [])) == "sizes"
+    assert judge(("Opera Suite", 0, A), ("Grand Opera Suite", 0, [])) == "names_only"
+    assert judge(("Opera Suite", 800, []), ("Grand Opera Suite", 500, [])) == "conflict"
+    assert judge(("Opera Suite", 800, A), ("Grand Opera Suite", 700, C)) == "conflict"
+    assert judge(("Deluxe Room", 300, []), ("DLX ROOM", 450, [])) == "conflict"              # one wording, two rooms
+    assert judge(("Deluxe Room", 300, []), ("DLX ROOM", 305, [])) == "facts"
+
+
+def test_hotel_wide_photos_prove_nothing():
+    lobby = [(f"Room type {i}", 0, ["lobby1", "lobby2"]) for i in range(9)]
+    assert judge(("Opera Suite", 0, ["lobby1", "lobby2"]), ("Grand Opera Suite", 0, ["lobby1", "lobby2"]), *lobby) == "names_only"
 
 
 # ---------------------------------------------------------------- hotels

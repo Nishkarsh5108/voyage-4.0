@@ -72,7 +72,7 @@ def scores(sv, st):
 
 RES = {"hotels": len(H), "pairs": {"train": len(tr), "val": len(va), "test": len(te)}, "test_positive_share": float(y[te].mean()), "pairwise": {}, "grouping": {}}
 Q = RES["pairwise"]
-M = fit(X, PAIR_FEATURES)
+M = M_RULES = fit(X, PAIR_FEATURES)
 p = M.predict(X)
 Q["ours, rules and hotel context only"] = scores(p[va], p[te])
 FEATS = PAIR_FEATURES
@@ -115,15 +115,15 @@ for k, v in Q.items():
 predict = lambda F: M.predict(F, num_threads=6)  # noqa: E731
 
 
-def grouped(split_ix, t):
+def grouped(split_ix, t, model=None, tag="full"):
     """Labels of every hotel of a split, then: share of labelled 'same' pairs put together, and how often a joined labelled pair is 'same'."""
     same, sub, n_names, n_fam, n_un = np.zeros(len(split_ix), bool), P.iloc[split_ix], 0, 0, 0
     at = 0
     for c, g in sub.groupby("code", sort=True):
-        lab = LAB.get((c, t))
+        lab = LAB.get((c, t, tag))
         if lab is None:
-            lab = LAB[(c, t)] = group(H[c], predict, t)
-        same[at:at + len(g)] = lab[g["ia"]] == lab[g["ib"]]
+            lab = LAB[(c, t, tag)] = group(H[c], model or predict, t)
+        same[at:at + len(g)] = (lab[g["ia"]] == lab[g["ib"]]) & (lab[g["ia"]] >= 0)  # two names without a stated type are never claimed to be one room
         at += len(g)
         n_names += len(lab)
         n_fam += len(np.unique(lab[lab >= 0]))
@@ -135,16 +135,26 @@ def grouped(split_ix, t):
 
 LAB: dict = {}
 grid = {}
-for t in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8):
+for t in (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95):
     grid[t] = grouped(va, t)
     log("threshold hotels, stop at", t, {k: round(v, 4) for k, v in grid[t].items()})
-f1 = {t: 2 * g["precision"] * g["recall"] / (g["precision"] + g["recall"]) for t, g in grid.items()}
-T = max(f1, key=f1.get)
-RES["grouping"] = {"stop_probability": T, "threshold_hotels": {str(k): v for k, v in grid.items()}, "test": grouped(te, T)}
+# a wrong merge sells one room and delivers another, a missed merge only shows one room type twice: precision counts double (F0.5)
+f05 = {t: 1.25 * g["precision"] * g["recall"] / (0.25 * g["precision"] + g["recall"]) for t, g in grid.items()}
+T = max(f05, key=f05.get)
+RES["grouping"] = {"stop_probability": T, "chosen_by": "F0.5 on the threshold hotels", "threshold_hotels": {str(k): v for k, v in grid.items()}, "test": grouped(te, T)}
 log("test hotels, stop at", T, RES["grouping"]["test"])
 RES["importance"] = dict(sorted(zip(FEATS, (M.feature_importance("gain") / M.feature_importance("gain").sum()).round(4).tolist()), key=lambda z: -z[1]))
 log("importance", dict(list(RES["importance"].items())[:12]))
+if a.vec:  # names outside the catalogue have no stored vector: the same choice for the model that works on words and facts alone
+    for r in H.values():
+        r.vec = None
+    rules = lambda F: M_RULES.predict(F, num_threads=6)  # noqa: E731
+    g2 = {t: grouped(va, t, rules, "rules") for t in (0.4, 0.5, 0.6, 0.7, 0.8, 0.9)}
+    T2 = max(g2, key=lambda t: 1.25 * g2[t]["precision"] * g2[t]["recall"] / (0.25 * g2[t]["precision"] + g2[t]["recall"]))
+    RES["grouping_rules_only"] = {"stop_probability": T2, "threshold_hotels": {str(k): v for k, v in g2.items()}, "test": grouped(te, T2, rules, "rules")}
+    log("rules only, test hotels, stop at", T2, RES["grouping_rules_only"]["test"])
+    M_RULES.save_model(str(OUT / "model_rules.lgb"))
 M.save_model(str(OUT / "model.lgb"))
-(OUT / "meta.json").write_text(json.dumps({"stop_probability": T, "pair_threshold": Q[OURS]["threshold"], "features": FEATS}), encoding="utf-8")
+(OUT / "meta.json").write_text(json.dumps({"stop_probability": T, "stop_probability_rules": RES.get("grouping_rules_only", {}).get("stop_probability", T), "pair_threshold": Q[OURS]["threshold"], "features": FEATS}), encoding="utf-8")
 (ROOT / "reports/models/room_group.json").write_text(json.dumps(RES, indent=1), encoding="utf-8")
 P.assign(p=p).iloc[te].to_parquet(ROOT / "data/interim/room_pairs_scored.parquet")

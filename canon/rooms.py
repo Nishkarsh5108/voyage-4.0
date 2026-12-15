@@ -119,7 +119,7 @@ FEATURES = [(r"(private|plunge) pool", "private_pool"), (r"balcony", "balcony"),
             (r"basement|lower ground", "basement"), (r"shared bathroom", "shared_bathroom"), (r"(private|ensuite|en suite) bathroom", "private_bathroom"),
             (r"(sea|ocean|beach|lake|river) ?front", "waterfront"), (r"extra bed", "extra_bed"), (r"garden", "garden"), (r"courtyard", "courtyard")]
 STOP = {"room", "rooms", "with", "and", "the", "a", "an", "of", "in", "bed", "beds", "for", "or", "at", "to", "included", "use", "occupancy",
-        "type", "accommodation", "guest", "guestroom", "only", "access", "view", "views", "non", "is", "on", "rate", "plan", "1", "one", "multiple", "location"}
+        "type", "accommodation", "guest", "guestroom", "guests", "adult", "adults", "pax", "only", "access", "view", "views", "non", "is", "on", "rate", "plan", "1", "one", "multiple", "location"}
 
 
 @dataclass
