@@ -35,7 +35,7 @@ results themselves are never stored or reused: what is prepared is the mapping o
 3. **Decision.** A small tree model gives a probability. It learnt from open data in which a phone number or website ties two records together. It is
    never shown phones or websites, so they can also be used to check it.
 4. **Groups.** Pairs are joined from most to least certain. A group may not stretch across the map.
-5. **Never automatic:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences". These wait for a person.
+5. **Never automatic:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences", a record that is only called "Hotel". These wait for a person.
 
 A new supplier is matched against the existing index. Nothing that is already mapped has to run again.
 

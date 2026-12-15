@@ -129,7 +129,8 @@ def test_features_match_their_names():
 
 
 @pytest.mark.parametrize("a,b,why", [("white house 5bhk saket", "white house 3bhk saket", "unit"), ("hyatt place al rigga", "hyatt place al rigga residences", "serviced"),
-                                     ("holiday inn block 5", "holiday inn block 6", "number"), ("fabhotel golden key", "hotel golden key", "")])
+                                     ("holiday inn block 5", "holiday inn block 6", "number"), ("fabhotel golden key", "hotel golden key", ""),
+                                     ("hotel cerro mocho", "hotel", "no_name"), ("the hotel", "the hotel", "no_name")])
 def test_risky_merges_are_held_back(a, b, why):
     assert veto(a, b) == why
 

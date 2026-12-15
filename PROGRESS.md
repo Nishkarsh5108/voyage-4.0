@@ -104,7 +104,9 @@ in-house, open models, cheap on CPU, room level, and fewer supplier calls. Recor
 How it works, in the order it runs (README lists the commands):
 1. **Hotels, offline** (`canon/scale.py`): map grid + names, 22 pair features with words weighed by how rare they are *nearby*, LightGBM, clustering with a
    spread limit, and `veto()`: single flats, differing numbers and "Residences" next to a hotel are never merged automatically. Trained on open data with
-   phone and website as truth, which the model is not shown. Local trial: 905,000 real records in 6 s on 12 threads, same result every run.
+   phone and website as truth, which the model is not shown. Full run on Kaggle (`kaggle/scale`, 4 CPU threads, done 16 Dec):
+   3.88 million real records and 11.6 million with simulated suppliers; numbers in the report, section 1. `scripts/build/collect_scale.py` takes the results over. The demo's
+   Start button matches 905,000 real records on the laptop in about 7 s.
 2. **Rooms, offline** (`canon/roomgroup.py`): offer text split off, name read by the rules, then **family** (type, class, bedrooms, proper words, capacity,
    corner / terrace / larger / private pool ...) -> **version** (bed, view, smoking, balcony) -> **offers**. Names with one family key start together; a small
    model with words weighed inside the hotel joins different wording. Names without a type ("Room", "Run of House", "Room City View") are never guessed.
@@ -121,6 +123,10 @@ Decisions taken from data, so nobody has to argue them again:
   The small one needs no GPU and treats unseen names like known ones.
 - **The stopping point (0.8) comes from the evidence, not from F1** (`scripts/train/room_choose.py`). F1 and F0.5 on the photo-and-size pairs chose settings
   whose merges were contradicted 16 to 21 % of the time: those pairs only cover names that carry photos and sizes.
+- **At the 99 % setting no hotel method beats another, because the labels are wrong there:** 138 of our 142 "errors" have the same words in both names. Compare methods at 95 %
+  (we keep 88.7 % of the true pairs, the best text method 79.7 %) and by average precision.
+- **TBO's own duplicates: only the 99 % setting merges by itself** (164 extra codes). The band below it holds many true ones (one hotel under an OYO or FabHotel prefix) and real traps
+  ("Colonels Retreat" and "Colonels Retreat 2"), so it belongs to a person. The app has no review page for hotel pairs yet, only for rooms.
 - The photo-and-size labels are noisy. **The number for the pitch must come from people.**
 
 **Waiting for people:** open `data/processed/labels/label_page.html` (built by `scripts/build/label_page.py`; one file, works on any computer, holds TBO names, so share it

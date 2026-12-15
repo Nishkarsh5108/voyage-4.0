@@ -40,14 +40,21 @@ if S := J.get("scale"):
     o += [f"**Accuracy.** Truth: phone numbers and websites that tie one Overture record to exactly one OpenStreetMap record; neither is shown to the model. {n(lab['test'])} test pairs lie in map tiles that were never "
           "used for training. The truth contains errors, so precision is a lower estimate.", ""]
     table(["Method", "Average precision", "Recall at 95 % precision", "Recall at 99 % precision"],
-          [[k, f"{v['average_precision']:.3f}", pc(v["at_95"]["recall"]), pc(v["at_99"]["recall"])] for k, v in S["quality"].items() if "average_precision" in v])
+          [[k, f"{v['average_precision']:.3f}", pc(v["at_95"]["recall"]), pc(v["at_99"]["recall"])] for k, v in S["quality"].items() if "average_precision" in v and not (k != "ours" and v == S["quality"]["ours"])])
+    if (B := S.get("embedding_baseline")) and "sample_pairs" in B:
+        x, z = B["multilingual-e5-small, distance-damped"], B["ours on the same pairs"]
+        o += [f"**Against a downloaded language model.** On a sample of {n(B['sample_pairs'])} of these pairs, multilingual-e5-small with the same distance rule reaches an average precision of {x['average_precision']:.3f}, ours "
+              f"{z['average_precision']:.3f}. Without a GPU that model reads {B['names_per_second']:.0f} names a second.", ""]
+    if w := S.get("wrong_at_99"):
+        o += [f"**At 99 % no method is ahead, because the labels are the limit there.** Of the {n(w['accepted'])} test pairs we accept at that setting, {n(w['keys_disagree'])} count as wrong. In {n(w['same_words_in_both_names'])} of these both "
+              f"names have the same words, a median {w['median_metres']:.0f} m apart: most likely one hotel with two phone numbers on file. The 95 % setting is the fairer comparison.", ""]
     o += [f"Blocking keeps {pc(e['blocking_recall'])} of the true pairs ({pc(e['blocking_recall_within_1km'])} of those within 1 km) while scoring {e['pairs_per_record']:.1f} pairs per record.", ""]
 
 if T := J.get("tbo_hotels"):
     o += ["## 2. Hotels: TBO's own catalogue", "", "The same model, trained on open data only, applied to TBO's Dubai and Delhi lists.", ""]
     table(["Setting", "TBO codes", "Hotels", "Extra codes", "Pairs joined", "Phone or website agrees", "differs"],
           [[f"{k[3:]} % precision setting", n(v["tbo_codes"]), n(v["canonical_hotels"]), n(v["codes_that_are_extra"]), n(v["tbo_pairs_accepted"]), n(v["phone_or_web_agrees"]), n(v["phone_or_web_disagrees"])] for k, v in T["by_threshold"].items()])
-    o += ["A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
+    o += ["Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: many are one hotel under a chain's prefix, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
 
 if G := J.get("room_group"):
     g = G["grouping"]
