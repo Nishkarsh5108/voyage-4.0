@@ -2,28 +2,67 @@
 
 **VoyageHack 4.0 · Multi-Supplier Optimization.**
 
-Suppliers describe the same hotels, rooms and tours differently. Canon works out when they mean the same thing, and when
-they don't. It matches listings across sources with blocking, a gradient-boosted pair model and constrained clustering,
-splits rate plans out of room names, and types the relation between tours (same, variant, includes, different) instead
-of merging look-alikes.
+Every supplier describes the same hotel and the same room in its own words. Canon works out when they mean the same thing, shows each hotel
+and room once with all suppliers' offers underneath, and shows the evidence for every merge.
+
+**Round 2 is hotels only**, in two parts:
+
+| Part | When it runs | What it does |
+|---|---|---|
+| **Prepare** | offline, on static content | Matches hotels across suppliers and turns each hotel's room names into a room dictionary: room, version (bed, view), offer |
+| **Merge** | at every search | Looks up hotel codes and room names, groups the offers, reads a name it has never seen with rules. No model call, no network call |
+
+Results, each with what it was measured against: [reports/round2_results.md](reports/round2_results.md).
+
+## The demo app
+
+```bash
+.venv\Scripts\python.exe -X utf8 app\server.py
+```
+
+Open http://127.0.0.1:8770/. The server only answers on this computer. It starts in about 15 seconds.
+
+| Tab | What to try |
+|---|---|
+| **Search** | A saved or live search on TBO's staging API. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel and switch between Canon's rooms and what the suppliers sent |
+| **Check the mappings** | Every room group has a verdict from photos and stated sizes, which the model does not see when it groups names. Groups with evidence against them come first. Press "Look and decide" |
+| **Try your own names** | Paste room names. Canon groups them and shows which word gave which fact |
+| **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine. Below are the benchmarks |
+
+The app needs `data/`, which is not in the repository because it holds TBO's catalogue. With access to TBO's staging API (credentials file as described
+in [canon/tbo.py](canon/tbo.py)), rebuild it in this order:
+
+```bash
+pip install -r requirements-pipeline.txt
+python -X utf8 scripts/download/tbo_static.py --details      # TBO hotels and rooms, about 20 minutes
+python -X utf8 scripts/download/tbo_search_probe.py          # one saved city search
+python -X utf8 scripts/download/global_lodging.py            # open hotel records of the world
+python -X utf8 scripts/train/scale_benchmark.py --out data/processed/scale   # hotel model and scale benchmark; kaggle/scale runs it in the cloud
+python -X utf8 scripts/build/tbo_hotels.py                   # TBO codes that are one hotel
+python -X utf8 scripts/build/room_truth.py                   # room labels from photos and sizes
+python -X utf8 scripts/train/room_encoders.py                # GPU, only for the comparison with language models
+python -X utf8 scripts/train/room_group.py --vec --emb data/interim/room_emb.npz
+python -X utf8 scripts/train/room_choose.py                  # picks the version that evidence contradicts least
+python -X utf8 scripts/build/room_books.py                   # the room dictionaries
+python -X utf8 scripts/build/room_evidence.py                # a verdict for every room group
+python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records for the Start button
+```
+
+`python -m pytest -q tests` checks the behaviour the demo relies on; it needs no data.
 
 **Which folder is what:**
 
-| Folder | What it is | Use it when |
-|---|---|---|
-| `canon/` | The Python library: matching, the cascade, the room/rate parser, tour relations | You want the algorithms; everything else imports this |
-| `web/` | The website: `web/static/` (the pages) and `web/api/` (the local server that runs `canon/`) | You want to see or run Canon. **Start here** |
-| `submission/round1/` | The Round 1 package: deck, video script, `numbers.json`, and `demo/`, the older six-tab validation demo the video is recorded from | You need the submission files |
-
-There are three ways to look at it, from quickest to most complete:
-
-| | What you see | What you need |
-|---|---|---|
-| **1. Public story page** | The explainer: the Dubai collapse, the problem, the method, the evidence | A browser: https://voyage-story-demo.vercel.app |
-| **2. Website, run locally** | The same story, plus the **workbench** that runs the real pipeline live | Python 3.12, and the data and model files (see below) |
-| **3. Validation demo** | The six-tab demo the Round 1 video is recorded from | A browser: open `submission/round1/demo/index.html` |
+| Folder | What it is |
+|---|---|
+| `canon/` | The library. Round 2: `scale.py` (hotels), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
+| `app/` | The Round 2 demo app |
+| `scripts/` | Downloads, builds, training, reports |
+| `reports/` | Results, generated from the runs |
+| `web/`, `submission/round1/` | Round 1: the story website with its workbench, and the Round 1 package. Described below |
 
 ---
+
+# Round 1
 
 ## 1. Quick look: the public story page
 
