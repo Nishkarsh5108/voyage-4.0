@@ -83,7 +83,7 @@ def scale(_q) -> dict:
 
 
 GET = {"/api/status": lambda q: {"hotels": len(E.hotels), "canonical": len(E.codes), "names": sum(len(b.by_name) for b in E.cat.books.values()), "loaded_s": E.loaded_s},
-       "/api/search": search, "/api/hotel": hotel, "/api/evidence": lambda q: E.room_evidence(q["cid"], int(q["family"])), "/api/queue": lambda q: E.queue(), "/api/scale": scale}
+       "/api/search": search, "/api/hotel": hotel, "/api/evidence": lambda q: E.room_evidence(q["cid"], int(q["family"])), "/api/queue": lambda q: E.queue(), "/api/scale": scale, "/api/world": lambda q: E.world}
 
 
 def _decide(b):
@@ -93,7 +93,7 @@ def _decide(b):
     return {"ok": True}
 
 
-POST = {"/api/try": lambda b: E.try_rooms(str(b.get("hotel", ""))[:200], [str(x)[:300] for x in b.get("names", [])]), "/api/decide": _decide}
+POST = {"/api/try": lambda b: E.try_rooms(str(b.get("hotel", ""))[:200], [str(x)[:300] for x in b.get("names", [])]), "/api/decide": _decide, "/api/world": lambda b: E.world_start()}
 
 
 class Handler(BaseHTTPRequestHandler):

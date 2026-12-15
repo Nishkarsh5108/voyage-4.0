@@ -39,6 +39,7 @@ p { margin: 0 0 10px; max-width: 74ch; }
 .bar input[type=number] { width: 72px; }
 .btn { background: var(--signal); color: #fff; border: 0; border-radius: 7px; padding: 9px 18px; font-weight: 600; cursor: pointer; }
 .btn:hover { background: #a33100; }
+.btn:disabled { background: #a49d8e; cursor: default; }
 .btn.plain { background: none; color: var(--ink); border: 1px solid #bdb6a6; font-weight: 500; padding: 6px 12px; }
 .btn.plain:hover { background: #efeadf; }
 .link { background: none; border: 0; padding: 0; color: var(--signal); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
