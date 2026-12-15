@@ -49,7 +49,7 @@ Both architectures in this folder are built to these rules: cascades with measur
 ### Discussion threads
 
 Unstop's discussion tab could not be fetched (blocked host). Web search found no Reddit or LinkedIn threads about the 4.0 problem statements.
-To read the Unstop discussions in a later session, allow `unstop.com` and `api.unstop.com` under Allowed domains in the cloud environment's network settings ([how to](https://code.claude.com/docs/en/cloud-environments#network-access)), or paste the threads into the chat.
+To read the Unstop discussions in a later session, allow `unstop.com` and `api.unstop.com` under Allowed domains in the cloud environment's network settings, or paste the threads into the chat.
 
 ### Public repositories (GitHub search, 4 November 2026)
 

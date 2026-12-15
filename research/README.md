@@ -62,4 +62,4 @@ The main risk is a demo that looks like tables. The storyboard in [`02-multi-sup
 
 From this environment, `unstop.com` (and its API and CDN), `hiretoday.in`, Kaggle, Hugging Face, arXiv, Zenodo, Reddit, LinkedIn and `tbo.com` were blocked.
 Event details come from search-engine summaries of those pages, and the Unstop discussion threads could not be read. GitHub was reachable, which is how the competitor scan was done.
-To let a future session read the Unstop discussions, add `unstop.com` and `api.unstop.com` under Allowed domains in the environment's network settings ([docs](https://code.claude.com/docs/en/cloud-environments#network-access)), or paste the threads into the chat.
+To let a future session read the Unstop discussions, add `unstop.com` and `api.unstop.com` under Allowed domains in the environment's network settings, or paste the threads into the chat.
