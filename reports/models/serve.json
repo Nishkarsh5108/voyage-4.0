@@ -1,0 +1,64 @@
+{
+ "cpu": "one core of this laptop (Intel i5-13420H)",
+ "cpu_load_before": 7.6,
+ "json_parsing_ms": 43.370499999582535,
+ "live_names_already_in_dictionary_share": 0.17101353582040277,
+ "real_search_first_sight_ms": 219.14639999886276,
+ "real_search": {
+  "suppliers": 1,
+  "hotel_answers": 636,
+  "offers": 3029,
+  "cards": 636,
+  "room_blocks": 1240,
+  "p50_ms": 7.362049999755982,
+  "p99_ms": 11.242216000609915,
+  "searches_per_second_per_core": 140.54336407003814,
+  "runs": 300
+ },
+ "simulated": [
+  {
+   "suppliers": 5,
+   "hotel_answers": 13426,
+   "offers": 67130,
+   "cards": 6188,
+   "room_blocks": 15046,
+   "p50_ms": 113.67410000002565,
+   "p99_ms": 151.48079600006886,
+   "searches_per_second_per_core": 8.80181055591311,
+   "runs": 60
+  },
+  {
+   "suppliers": 20,
+   "hotel_answers": 53921,
+   "offers": 269605,
+   "cards": 6738,
+   "room_blocks": 24149,
+   "p50_ms": 326.0678500000722,
+   "p99_ms": 355.88641099973756,
+   "searches_per_second_per_core": 3.097620231574353,
+   "runs": 30
+  },
+  {
+   "suppliers": 70,
+   "hotel_answers": 188745,
+   "offers": 943725,
+   "cards": 6739,
+   "room_blocks": 33847,
+   "p50_ms": 983.4117999998853,
+   "p99_ms": 1023.7372780009537,
+   "searches_per_second_per_core": 1.0286240776664748,
+   "runs": 15
+  }
+ ],
+ "typical_2000_hotel_answers": {
+  "suppliers": 5,
+  "hotel_answers": 2000,
+  "offers": 10000,
+  "cards": 952,
+  "room_blocks": 4922,
+  "p50_ms": 25.30304999982036,
+  "p99_ms": 32.172195000148335,
+  "searches_per_second_per_core": 41.14603389881126,
+  "runs": 200
+ }
+}

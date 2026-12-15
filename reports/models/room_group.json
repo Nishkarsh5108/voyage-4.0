@@ -1,0 +1,246 @@
+{
+ "hotels": 1765,
+ "pairs": {
+  "train": 33922,
+  "val": 6110,
+  "test": 13068
+ },
+ "test_positive_share": 0.1876339149066422,
+ "pairwise": {
+  "ours, rules and hotel context only": {
+   "average_precision": 0.8679838699015581,
+   "ap_hard_pairs": 0.8756977584818909,
+   "threshold": 0.4410067683035198,
+   "precision": 0.7959360138348465,
+   "recall": 0.7508156606851549,
+   "f1": 0.7727177334732424
+  },
+  "our encoder alone": {
+   "average_precision": 0.872583879856449,
+   "ap_hard_pairs": 0.8812093348813629,
+   "threshold": 0.8244662880897522,
+   "precision": 0.8129836629406707,
+   "recall": 0.7712071778140294,
+   "f1": 0.791544579321892
+  },
+  "ours, with our encoder": {
+   "average_precision": 0.8940013471590864,
+   "ap_hard_pairs": 0.9009443175557257,
+   "threshold": 0.3893344242122294,
+   "precision": 0.8093080724876441,
+   "recall": 0.8013866231647635,
+   "f1": 0.805327868852459
+  },
+  "fuzzy ratio": {
+   "average_precision": 0.5015801643590128,
+   "ap_hard_pairs": 0.5213537053128163,
+   "threshold": 75.40983606557377,
+   "precision": 0.507420778178901,
+   "recall": 0.515905383360522,
+   "f1": 0.5116279069767442
+  },
+  "fuzzy token set": {
+   "average_precision": 0.5585250669550151,
+   "ap_hard_pairs": 0.5696782911526121,
+   "threshold": 90.74074074074073,
+   "precision": 0.5446090251464003,
+   "recall": 0.6447797716150081,
+   "f1": 0.5904761904761905
+  },
+  "Jaro-Winkler": {
+   "average_precision": 0.6809130847181266,
+   "ap_hard_pairs": 0.6982006030154191,
+   "threshold": 0.8573626373626373,
+   "precision": 0.6788048552754435,
+   "recall": 0.5929853181076672,
+   "f1": 0.6329995646495429
+  },
+  "Round 1 parser, equal signature": {
+   "precision": 0.6226415094339622,
+   "recall": 0.026916802610114192
+  },
+  "encoder e5-small, as downloaded": {
+   "average_precision": 0.48198197030778756,
+   "ap_hard_pairs": 0.49987981875460286,
+   "threshold": 0.9354982376098633,
+   "precision": 0.44083307036920166,
+   "recall": 0.5697389885807504,
+   "f1": 0.4970645792563601
+  },
+  "encoder e5-base, as downloaded": {
+   "average_precision": 0.512070664916987,
+   "ap_hard_pairs": 0.5303664462801508,
+   "threshold": 0.9347600340843201,
+   "precision": 0.45588235294117646,
+   "recall": 0.5815660685154975,
+   "f1": 0.5111111111111112
+  }
+ },
+ "grouping": {
+  "stop_probability": 0.8,
+  "chosen_by": "F0.5 on the threshold hotels",
+  "threshold_hotels": {
+   "0.3": {
+    "precision": 0.7675350701402806,
+    "recall": 0.7344199424736337,
+    "different_pairs_joined": 0.04578646141701204,
+    "names": 22287,
+    "families": 2661,
+    "unspecified_names": 3073
+   },
+   "0.4": {
+    "precision": 0.8012820512820513,
+    "recall": 0.7190795781399808,
+    "different_pairs_joined": 0.036708111308466546,
+    "names": 22287,
+    "families": 3070,
+    "unspecified_names": 3073
+   },
+   "0.5": {
+    "precision": 0.8182831661092531,
+    "recall": 0.7037392138063279,
+    "different_pairs_joined": 0.0321689362541938,
+    "names": 22287,
+    "families": 3424,
+    "unspecified_names": 3073
+   },
+   "0.6": {
+    "precision": 0.820250284414107,
+    "recall": 0.6912751677852349,
+    "different_pairs_joined": 0.031182159068482335,
+    "names": 22287,
+    "families": 3747,
+    "unspecified_names": 3073
+   },
+   "0.7": {
+    "precision": 0.8276670574443142,
+    "recall": 0.6768935762224353,
+    "different_pairs_joined": 0.02901124925991711,
+    "names": 22287,
+    "families": 4068,
+    "unspecified_names": 3073
+   },
+   "0.8": {
+    "precision": 0.8438256658595642,
+    "recall": 0.6682646212847555,
+    "different_pairs_joined": 0.02545885139135583,
+    "names": 22287,
+    "families": 4324,
+    "unspecified_names": 3073
+   },
+   "0.9": {
+    "precision": 0.8419117647058824,
+    "recall": 0.6586768935762224,
+    "different_pairs_joined": 0.02545885139135583,
+    "names": 22287,
+    "families": 4469,
+    "unspecified_names": 3073
+   },
+   "0.95": {
+    "precision": 0.8413284132841329,
+    "recall": 0.6558005752636625,
+    "different_pairs_joined": 0.02545885139135583,
+    "names": 22287,
+    "families": 4523,
+    "unspecified_names": 3073
+   }
+  },
+  "test": {
+   "precision": 0.8125707814269536,
+   "recall": 0.585236541598695,
+   "different_pairs_joined": 0.031179351921627733,
+   "names": 53384,
+   "families": 10252,
+   "unspecified_names": 6566
+  }
+ },
+ "importance": {
+  "encoder_cos": 0.6202,
+  "type_rel": 0.0444,
+  "log_rooms": 0.0435,
+  "tri_contain": 0.0408,
+  "type_share": 0.0382,
+  "class_extra": 0.0367,
+  "all_cos": 0.0308,
+  "bedrooms_rel": 0.0241,
+  "class_share": 0.021,
+  "beds_rel": 0.0204,
+  "tri_cos": 0.0194,
+  "name_unmatched_max": 0.0075,
+  "n_words_min": 0.0072,
+  "name_unmatched_top_max": 0.0066,
+  "n_words_max": 0.0065,
+  "class_rel": 0.005,
+  "generic_max": 0.0049,
+  "view_rel": 0.0047,
+  "feat_diff_strong": 0.003,
+  "generic_min": 0.0029,
+  "name_unmatched_min": 0.0026,
+  "capacity_rel": 0.0025,
+  "name_cos": 0.0024,
+  "feat_diff": 0.0019,
+  "name_unmatched_top_min": 0.0018,
+  "name_contain": 0.0012
+ },
+ "grouping_rules_only": {
+  "stop_probability": 0.6,
+  "threshold_hotels": {
+   "0.4": {
+    "precision": 0.7883211678832117,
+    "recall": 0.7248322147651006,
+    "different_pairs_joined": 0.04006315373988553,
+    "names": 22287,
+    "families": 3119,
+    "unspecified_names": 3073
+   },
+   "0.5": {
+    "precision": 0.8086021505376344,
+    "recall": 0.7209971236816874,
+    "different_pairs_joined": 0.035129267811328205,
+    "names": 22287,
+    "families": 3475,
+    "unspecified_names": 3073
+   },
+   "0.6": {
+    "precision": 0.8367816091954023,
+    "recall": 0.697986577181208,
+    "different_pairs_joined": 0.028024472074205643,
+    "names": 22287,
+    "families": 3787,
+    "unspecified_names": 3073
+   },
+   "0.7": {
+    "precision": 0.834319526627219,
+    "recall": 0.675934803451582,
+    "different_pairs_joined": 0.027629761199921058,
+    "names": 22287,
+    "families": 4061,
+    "unspecified_names": 3073
+   },
+   "0.8": {
+    "precision": 0.8371531966224367,
+    "recall": 0.6653883029721956,
+    "different_pairs_joined": 0.02664298401420959,
+    "names": 22287,
+    "families": 4304,
+    "unspecified_names": 3073
+   },
+   "0.9": {
+    "precision": 0.8419117647058824,
+    "recall": 0.6586768935762224,
+    "different_pairs_joined": 0.02545885139135583,
+    "names": 22287,
+    "families": 4473,
+    "unspecified_names": 3073
+   }
+  },
+  "test": {
+   "precision": 0.8108684070324986,
+   "recall": 0.6207177814029364,
+   "different_pairs_joined": 0.03344009042954032,
+   "names": 53384,
+   "families": 8966,
+   "unspecified_names": 6566
+  }
+ }
+}
