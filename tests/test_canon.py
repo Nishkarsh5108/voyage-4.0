@@ -53,6 +53,12 @@ def test_grouping_never_crosses_a_contradiction():
     assert lab["Room"] < 0 and lab["Run of House"] < 0                                    # says too little: never guessed
 
 
+@pytest.mark.parametrize("a,b", [("Apartment with Triple Bed", "Three Bedroom Apartment with Triple Bed"), ("Opera Suite", "Deluxe Opera Suite"), ("Premier Garden Villa", "Classic Garden Villa")])
+def test_merges_the_model_may_never_make(a, b):
+    la, lb = group(HotelRooms("Any Hotel", [a, b]), lambda F: np.full(len(F), 0.999), 0.5)
+    assert la != lb
+
+
 @pytest.mark.parametrize("raw,vague", [("Room with Double Bed", True), ("Room City View, Twin Bed, Balcony", True), ("Suite Sea View", True), ("Run of House - 2ad | 2pax", True),
                                        ("Fairmont Room", True), ("Fairmont Serenity Room, King Bed", False), ("Deluxe Room", False), ("Triple Room", False)])
 def test_a_name_is_vague_only_when_nothing_singles_the_room_out(raw, vague):

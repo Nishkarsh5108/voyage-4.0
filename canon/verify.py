@@ -1,6 +1,6 @@
 """Does anything besides the names say that a room group is right?
 
-The model decides from names. Photos and stated sizes are not shown to it at mapping time, so they can check its work afterwards. Every group of
+The model decides from names. It is shown neither photos nor stated sizes, so they can check its work afterwards (a large size gap may forbid a merge; see roomgroup.group). Every group of
 one hotel gets a verdict with its reasons, and the groups with evidence against them go to a person:
 
   photos      the names differ in wording and shared photos tie all of them together: independent proof

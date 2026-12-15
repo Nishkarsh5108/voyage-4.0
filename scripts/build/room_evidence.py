@@ -1,4 +1,4 @@
-"""Checks every room group of every TBO hotel against photos and stated sizes, which the model does not see when it groups names.
+"""Checks every room group of every TBO hotel against photos and stated sizes, which the model is not shown when it groups names.
 
 Input : data/processed/room_books.pkl, data/interim/tbo_rooms.parquet, data/processed/tbo_canonical.parquet (optional)
 Output: data/processed/room_evidence.pkl (per hotel, local only), reports/models/room_evidence.json (counts only)

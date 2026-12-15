@@ -359,7 +359,8 @@ def group(H: HotelRooms, model, t: float, size_ft=None) -> np.ndarray:
     """Family label per name of H. `model(F)` returns the probability of one family, `t` is the stopping probability.
 
     Names with the same family key start as one node. Nodes are then merged by the model, most certain first, and never across a contradiction
-    (room type, bedrooms, capacity, stated sizes more than 20 % apart). Unspecified names get negative labels: they are offered as
+    (room type, bedrooms, capacity, stated sizes more than 20 % apart; also two or more bedrooms against none stated, and class words that differ or
+    are stated on one side only: on the photo-and-size labels of the training hotels such pairs are one room in 3 to 11 % of the cases). Unspecified names get negative labels: they are offered as
     "room type not stated", never merged into a guess.
     """
     n = len(H.names)
@@ -387,10 +388,13 @@ def group(H: HotelRooms, model, t: float, size_ft=None) -> np.ndarray:
             L[ok] = np.log(q / (1 - q))
             S[u, v] = S[v, u] = L.reshape(len(u), -1).sum(1) / (k[u] * k[v])
         f = np.array([g[0] for g in G])
-        ty, br, cp = H.typ[f], H.brm[f], H.cap[f]
+        ty, br, cp, cl = H.typ[f], H.brm[f], H.cap[f], H.cls[f]
         X = ty[:, None] != ty[None, :]
         for z in (br, cp):
             X |= (z[:, None] != z[None, :]) & (z[:, None] > 0) & (z[None, :] > 0)
+        X |= (np.maximum(br[:, None], br[None, :]) >= 2) & (np.minimum(br[:, None], br[None, :]) == 0)
+        both = cl[:, None] & cl[None, :]
+        X |= ((both != cl[:, None]) & (both != cl[None, :])) | ((cl[:, None] == 0) != (cl[None, :] == 0))
         if size_ft is not None:
             s = np.asarray(size_ft, dtype=float)
             z = np.array([np.median(s[g][s[g] > 0]) if (s[g] > 0).any() else 0.0 for g in G])

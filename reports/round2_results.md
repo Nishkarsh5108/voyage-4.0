@@ -37,10 +37,10 @@ A different phone number is weak evidence against a match: many TBO entries carr
 
 | Version, test hotels | Room groups | Groups joining different wording | Checkable | Contradicted | Share |
 |---|---:|---:|---:|---:|---:|
-| rules and hotel context (in use) | 12,165 | 585 | 102 | 8 | 7.8% |
-| with our encoder | 12,184 | 558 | 114 | 8 | 7.0% |
+| rules and hotel context (in use) | 12,219 | 539 | 97 | 8 | 8.2% |
+| with our encoder | 12,298 | 491 | 98 | 8 | 8.2% |
 
-The noise floor: 8.5% of the groups whose names all say the same words also state two clearly different sizes (151 of 1,779), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: it is contradicted no more often than that, needs no GPU, and treats a name it has never seen like any other.
+The noise floor: 8.5% of the groups whose names all say the same words also state two clearly different sizes (151 of 1,786), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: it is contradicted no more often than that, needs no GPU, and treats a name it has never seen like any other.
 
 ## 4. Rooms: evidence for every group in TBO's catalogue
 
@@ -48,12 +48,12 @@ The noise floor: 8.5% of the groups whose names all say the same words also stat
 
 | Verdict | Room groups | Names |
 |---|---:|---:|
-| same room facts in every name | 20,754 | 151,516 |
-| different wording, proved by shared photos | 132 | 742 |
-| different wording, stated sizes agree | 98 | 564 |
-| different wording, nothing to check with | 1,841 | 8,623 |
-| evidence against, for a person | 597 | 12,312 |
-| one name, nothing merged | 24,087 | 24,087 |
+| same room facts in every name | 20,846 | 151,711 |
+| different wording, proved by shared photos | 116 | 701 |
+| different wording, stated sizes agree | 91 | 539 |
+| different wording, nothing to check with | 1,670 | 8,168 |
+| evidence against, for a person | 597 | 12,311 |
+| one name, nothing merged | 24,414 | 24,414 |
 
 ## 5. Merging at search time
 
@@ -61,10 +61,10 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 
 | Search | Offers | Hotels | Median (ms) | Slowest 1 % (ms) | Searches per second |
 |---|---:|---:|---:|---:|---:|
-| TBO, all of Dubai | 3,029 | 636 | 7.4 | 11.2 | 140.5 |
-| 5 suppliers, 2,000 hotel answers | 10,000 | 952 | 25.3 | 32.2 | 41.1 |
-| 5 suppliers, whole city | 67,130 | 6,188 | 113.7 | 151.5 | 8.8 |
-| 20 suppliers, whole city | 269,605 | 6,738 | 326.1 | 355.9 | 3.1 |
-| 70 suppliers, whole city | 943,725 | 6,739 | 983.4 | 1023.7 | 1.0 |
+| TBO, all of Dubai | 3,029 | 636 | 7.8 | 17.4 | 126.5 |
+| 5 suppliers, 2,000 hotel answers | 10,000 | 952 | 24.5 | 36.7 | 42.9 |
+| 5 suppliers, whole city | 67,130 | 6,188 | 115.1 | 134.8 | 8.9 |
+| 20 suppliers, whole city | 269,605 | 6,738 | 325.1 | 398.6 | 3.1 |
+| 70 suppliers, whole city | 943,725 | 6,739 | 968.8 | 1059.2 | 1.0 |
 
 Not measured yet: scale, human_labels.
