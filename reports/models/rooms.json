@@ -30,8 +30,8 @@
    "bookings": 0.9240364796791316
   },
   "confident (score >= 0.8)": {
-   "strings": 0.6982794796475031,
-   "bookings": 0.9471008841388201
+   "strings": 0.6986991187578683,
+   "bookings": 0.9471028736501166
   },
   "needs the model stage (score < 0.5)": {
    "strings": 0.05581200167855644,
@@ -42,7 +42,7 @@
   "strings": 6003,
   "class or bed or type found": 0.9190404797601199,
   "AC / non-AC found": 0.36231884057971014,
-  "confident (score >= 0.8)": 0.5627186406796602,
+  "confident (score >= 0.8)": 0.5630518074296186,
   "needs the model stage (score < 0.5)": 0.11127769448609029
  },
  "leftover_tokens_top": [
