@@ -1,0 +1,89 @@
+# How Canon works
+
+A traveller searches once. TBO asks every supplier at once, and each answers with its own hotel codes and its own room names. Canon turns those
+answers into one card per hotel and one block per room, with every supplier's offer underneath, and can show why each merge is right.
+
+All measurements are in [reports/round2_results.md](../reports/round2_results.md), which is generated from the runs.
+
+## The main idea: think offline, look up online
+
+```
+        OFFLINE, when a supplier's static content arrives or changes
+        ┌──────────────────────────┐   ┌──────────────────────────┐   ┌─────────────────────────┐
+static  │ 1. Hotels                │   │ 2. Rooms, hotel by hotel │   │ 3. Evidence             │
+content │ which supplier codes are ├──►│ which names are one room ├──►│ photos and sizes check  │──► a person decides
+        │ one hotel                │   │ → a room dictionary      │   │ every merge             │    the open cases
+        └────────────┬─────────────┘   └────────────┬─────────────┘   └─────────────────────────┘
+                     │ code → hotel                 │ name → room, version
+        ┌────────────▼──────────────────────────────▼─────────────┐
+search  │ 4. Merge: look up, group, sort                          │──► one card per hotel, one block per room
+answers │ a name never seen before is read by rules               │
+        └─────────────────────────────────────────────────────────┘
+        ONLINE, at every search: no model, no network call
+```
+
+Every search still goes to every supplier, so the load is high and the online half has to be fast. All slow work happens before anyone searches. Search
+results themselves are never stored or reused: what is prepared is the mapping of static content.
+
+## 1. Hotels (`canon/scale.py`)
+
+1. **Candidates.** The world is cut into small map squares. Each hotel looks only at its neighbours within 1 km and keeps the few most alike by name and
+   the few nearest. The work grows with the number of hotels, not with its square. A separate step finds equal, rare names that lie further apart,
+   because some suppliers place a pin kilometres off.
+2. **Evidence per pair.** 22 numbers: distance, shared letters, shared words, numbers that differ, postcode, and others. Each word is weighed by how rare it
+   is *around there*: "Marina" says little in Dubai Marina and a lot in Delhi.
+3. **Decision.** A small tree model gives a probability. It learnt from open data in which a phone number or website ties two records together. It is
+   never shown phones or websites, so they can also be used to check it.
+4. **Groups.** Pairs are joined from most to least certain. A group may not stretch across the map.
+5. **Never automatic:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences". These wait for a person.
+
+A new supplier is matched against the existing index. Nothing that is already mapped has to run again.
+
+## 2. Rooms (`canon/rooms.py`, `canon/roomgroup.py`)
+
+A supplier's room string mixes three things. Canon takes them apart:
+
+| Level | Example from `DLX KING RM SEA VIEW - BB - 20% off spa` | Rule |
+|---|---|---|
+| **Room** | Deluxe Room | What a guest books. Different rooms are never merged by force |
+| **Version** | king bed, sea view | Always shown, so two versions are never confused |
+| **Offer** | breakfast, 20 % off spa, price, refund | Belongs to the offer, not to the room |
+
+What makes a room and what only makes a version was measured, not assumed: names that differ in bed or view do not state different sizes more often than
+any two names of one room. Corner rooms, rooms with a terrace and "larger area" do.
+
+1. Rules read the name, including abbreviations and misspellings (`STD`, `STNDRD`, `SUPERIER`).
+2. Names that state the same room facts start together.
+3. A small model joins groups that word the same room differently. It weighs each word by how well it tells *this hotel's* rooms apart. It may never join
+   different room types, different numbers of bedrooms, different class words, or rooms whose stated sizes are far apart.
+4. A name that does not say which room it is ("Room", "Run of House") is shown as it is. Canon never guesses.
+
+## 3. Evidence (`canon/verify.py`)
+
+The model decides from names. It is shown neither photos nor stated sizes, so they can check its work. The one exception is a rule, not the model: two
+names whose stated sizes are far apart are never joined. The accuracy figures are therefore measured on groups built without any sizes. Every room group gets a verdict:
+proved by shared photos, same facts in every name, sizes agree, names only, or evidence against. Photos that hang on many rooms of a hotel, such as the
+lobby, do not count. Groups with evidence against them come first in the review page, where a person sees names, sizes and photos side by side and decides.
+
+## 4. Search time (`canon/serve.py`)
+
+For every offer: look up the hotel code, look up the room name, add the offer to its room. A name that is not in the dictionary yet is read by the rules
+once, placed if its facts match a known room, shown under its own name if they do not, and handed to the next offline run. An unknown hotel gets its own
+card. The mapping is a plain table, so it can be copied to as many machines as the load needs; they do not have to talk to each other.
+
+## Trade-offs we made
+
+| We chose | Instead of | Because | The price |
+|---|---|---|---|
+| A small tree model and our own features | A large language model for each pair | It runs on CPUs, costs next to nothing per million pairs, gives the same answer every time | Rare wordings that need world knowledge go to a person |
+| Leaving out our own fine-tuned language model for rooms | Using it in production | It ranks single pairs better, but on whole hotels its merges were contradicted as often | We keep it as a benchmark |
+| A cautious stopping point | Merging more | A wrong merge sells one room and delivers another. A missed merge only shows a room twice | Some rooms appear twice until more evidence arrives |
+| Showing "type not stated" | Guessing the likeliest room | A guess can end in a dispute | One extra block on some hotel pages |
+| Preparing mappings offline | Matching during the search | Search time stays in milliseconds | A brand-new hotel waits for the next offline run; its offers are shown meanwhile |
+
+## What we do not claim
+
+- TBO's staging API returns one merged stream and does not name suppliers. The view with many suppliers uses simulated ones: their hotels and room names
+  are real, who sells what at which price is invented.
+- The automatic labels contain errors: suppliers mistype sizes, reuse photos and share phone numbers. Where a number was judged by people, the report says so.
+- TBO's catalogue was available for Dubai and Delhi. The worldwide test uses open data.

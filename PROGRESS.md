@@ -108,7 +108,8 @@ How it works, in the order it runs (README lists the commands):
 2. **Rooms, offline** (`canon/roomgroup.py`): offer text split off, name read by the rules, then **family** (type, class, bedrooms, proper words, capacity,
    corner / terrace / larger / private pool ...) -> **version** (bed, view, smoking, balcony) -> **offers**. Names with one family key start together; a small
    model with words weighed inside the hotel joins different wording. Names without a type ("Room", "Run of House", "Room City View") are never guessed.
-3. **Evidence** (`canon/verify.py`): photos and stated sizes, which the model does not see when it groups, give every group a verdict. This is the validation
+3. **Evidence** (`canon/verify.py`): photos and stated sizes give every group a verdict. The model sees neither. In the dictionary build a large size gap may forbid a merge, so
+   the accuracy figures come from groups built without any sizes. This is the validation
    mechanism the mentor asked for. Groups with evidence against them, then merges that only names support, go to the review queue in the app.
 4. **Search time** (`canon/serve.py`): dictionary lookups; a new name is read by the rules and keeps its own room if nothing matches. No model, no network.
 
@@ -116,7 +117,7 @@ Decisions taken from data, so nobody has to argue them again:
 - **King / twin and city / sea view are versions, corner / terrace / larger area are rooms.** Within one family, names that differ in bed or view state clearly
   different sizes no more often than any two names (about 10 %); corner 48 %, terrace 27 %, larger 23 % (training hotels).
 - **The small room model is in use, not the one with the language model.** The encoder (e5-small fine-tuned by us) ranks single pairs better (average precision
-  0.894 against 0.868), but on whole hotels its merges are contradicted as often (7.0 % against 7.8 %; names that say the same words: 8.5 %).
+  0.894 against 0.868), but on whole hotels its merges are contradicted as often (8.2 % against 8.2 %; names that say the same words: 8.5 %).
   The small one needs no GPU and treats unseen names like known ones.
 - **The stopping point (0.8) comes from the evidence, not from F1** (`scripts/train/room_choose.py`). F1 and F0.5 on the photo-and-size pairs chose settings
   whose merges were contradicted 16 to 21 % of the time: those pairs only cover names that carry photos and sizes.

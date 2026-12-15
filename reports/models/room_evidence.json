@@ -4,48 +4,48 @@
  "names_without_a_stated_type": 28714,
  "all": {
   "groups": {
-   "single": 24087,
-   "facts": 20754,
+   "single": 24414,
+   "facts": 20846,
    "conflict": 597,
-   "names_only": 1841,
-   "photos": 132,
-   "sizes": 98
+   "names_only": 1670,
+   "photos": 116,
+   "sizes": 91
   },
   "names": {
-   "single": 24087,
-   "facts": 151516,
-   "conflict": 12312,
-   "names_only": 8623,
-   "photos": 742,
-   "sizes": 564
+   "single": 24414,
+   "facts": 151711,
+   "conflict": 12311,
+   "names_only": 8168,
+   "photos": 701,
+   "sizes": 539
   },
-  "groups_joining_different_wording": 2094,
-  "of_those_checkable": 294,
+  "groups_joining_different_wording": 1900,
+  "of_those_checkable": 266,
   "of_those_contradicted": 6,
   "groups_of_one_wording_with_two_sizes": 591,
-  "groups_of_one_wording_with_any_size": 7387
+  "groups_of_one_wording_with_any_size": 7409
  },
  "test_hotels_only": {
   "groups": {
-   "single": 6344,
-   "facts": 5093,
+   "single": 6427,
+   "facts": 5110,
    "conflict": 162,
-   "names_only": 501,
-   "photos": 35,
-   "sizes": 35
+   "names_only": 459,
+   "sizes": 34,
+   "photos": 31
   },
   "names": {
-   "single": 6344,
-   "facts": 37301,
+   "single": 6427,
+   "facts": 37339,
    "conflict": 3005,
-   "names_only": 2283,
-   "photos": 248,
-   "sizes": 194
+   "names_only": 2183,
+   "sizes": 187,
+   "photos": 234
   },
-  "groups_joining_different_wording": 582,
-  "of_those_checkable": 96,
+  "groups_joining_different_wording": 535,
+  "of_those_checkable": 91,
   "of_those_contradicted": 2,
   "groups_of_one_wording_with_two_sizes": 160,
-  "groups_of_one_wording_with_any_size": 1781
+  "groups_of_one_wording_with_any_size": 1789
  }
 }

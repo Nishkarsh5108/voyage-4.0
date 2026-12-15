@@ -25,7 +25,7 @@ Open http://127.0.0.1:8770/. The server only answers on this computer. It starts
 | Tab | What to try |
 |---|---|
 | **Search** | A saved or live search on TBO's staging API. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel and switch between Canon's rooms and what the suppliers sent |
-| **Check the mappings** | Every room group has a verdict from photos and stated sizes, which the model does not see when it groups names. Groups with evidence against them come first. Press "Look and decide" |
+| **Check the mappings** | Every room group has a verdict from photos and stated sizes. The model groups by names and sees neither; the only use of sizes while grouping is to forbid a merge. Groups with evidence against them come first. Press "Look and decide" |
 | **Try your own names** | Paste room names. Canon groups them and shows which word gave which fact |
 | **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine. Below are the benchmarks |
 

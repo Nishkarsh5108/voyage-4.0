@@ -1,18 +1,18 @@
 {
  "cpu": "one core of this laptop (Intel i5-13420H)",
- "cpu_load_before": 7.6,
- "json_parsing_ms": 43.370499999582535,
+ "cpu_load_before": 13.2,
+ "json_parsing_ms": 51.92469999929017,
  "live_names_already_in_dictionary_share": 0.17101353582040277,
- "real_search_first_sight_ms": 219.14639999886276,
+ "real_search_first_sight_ms": 243.07820000103675,
  "real_search": {
   "suppliers": 1,
   "hotel_answers": 636,
   "offers": 3029,
   "cards": 636,
-  "room_blocks": 1240,
-  "p50_ms": 7.362049999755982,
-  "p99_ms": 11.242216000609915,
-  "searches_per_second_per_core": 140.54336407003814,
+  "room_blocks": 1241,
+  "p50_ms": 7.802100000844803,
+  "p99_ms": 17.37899899948388,
+  "searches_per_second_per_core": 126.50413415404576,
   "runs": 300
  },
  "simulated": [
@@ -21,10 +21,10 @@
    "hotel_answers": 13426,
    "offers": 67130,
    "cards": 6188,
-   "room_blocks": 15046,
-   "p50_ms": 113.67410000002565,
-   "p99_ms": 151.48079600006886,
-   "searches_per_second_per_core": 8.80181055591311,
+   "room_blocks": 15058,
+   "p50_ms": 115.06165000082547,
+   "p99_ms": 134.80982800054335,
+   "searches_per_second_per_core": 8.870524406471006,
    "runs": 60
   },
   {
@@ -32,10 +32,10 @@
    "hotel_answers": 53921,
    "offers": 269605,
    "cards": 6738,
-   "room_blocks": 24149,
-   "p50_ms": 326.0678500000722,
-   "p99_ms": 355.88641099973756,
-   "searches_per_second_per_core": 3.097620231574353,
+   "room_blocks": 24179,
+   "p50_ms": 325.0579999994443,
+   "p99_ms": 398.5974180002632,
+   "searches_per_second_per_core": 3.08969215666905,
    "runs": 30
   },
   {
@@ -43,10 +43,10 @@
    "hotel_answers": 188745,
    "offers": 943725,
    "cards": 6739,
-   "room_blocks": 33847,
-   "p50_ms": 983.4117999998853,
-   "p99_ms": 1023.7372780009537,
-   "searches_per_second_per_core": 1.0286240776664748,
+   "room_blocks": 33908,
+   "p50_ms": 968.7888999997085,
+   "p99_ms": 1059.197446000253,
+   "searches_per_second_per_core": 1.032183736632505,
    "runs": 15
   }
  ],
@@ -55,10 +55,10 @@
   "hotel_answers": 2000,
   "offers": 10000,
   "cards": 952,
-  "room_blocks": 4922,
-  "p50_ms": 25.30304999982036,
-  "p99_ms": 32.172195000148335,
-  "searches_per_second_per_core": 41.14603389881126,
+  "room_blocks": 4926,
+  "p50_ms": 24.498099999618717,
+  "p99_ms": 36.709866001565366,
+  "searches_per_second_per_core": 42.901928486759125,
   "runs": 200
  }
 }
