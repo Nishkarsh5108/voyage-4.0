@@ -69,6 +69,14 @@ def split_perks(raw: str) -> tuple[str, list[str]]:
             core.append(tail.group(1))
     if not any(ROOM_WORD.search(c) for c in core):  # nothing but offer text: keep it whole rather than invent an empty room
         return raw, []
+    if len(core) > 1:  # suppliers repeat themselves: "Premier Suite, 1 Bedroom (Premier Suite)"
+        seen, kept = set(), []
+        for c in core:
+            w = set(re.findall(r"\w+", c.lower()))
+            if not w <= seen:
+                kept.append(c)
+            seen |= w
+        core = kept
     return ", ".join(core), perks
 
 
@@ -120,7 +128,7 @@ class HotelRooms:
         self.cap = np.array([max([{"triple": 3, "quadruple": 4, "quintuple": 5, "sextuple": 6}.get(b, 0) for b in p.beds] or [0]) for p in P], dtype=np.int32)
         self.fea = np.array([sum(1 << FAMILY_FEATS.index(f) for f in p.features if f in FAMILY_FEATS) for p in P], dtype=np.int64)
         self.view = np.array([0 if not p.view else 1 if p.view == "view" else _h(p.view.replace("ocean", "sea")) for p in P], dtype=np.int64)
-        words = [sorted({t for t in p.name_tokens}) for p in P]                                      # proper names left after the lexicon
+        words = [sorted(set(p.name_tokens)) for p in P]                                              # all words the lexicon leaves: the model weighs them itself
         everything = [sorted(set(normalise(c).split()) - STOP) for c in self.cores]
         self.W, self.nW, self.wW = _weights(words, own, n)
         self.A, self.nA, self.wA = _weights(everything, own, n)
@@ -136,8 +144,9 @@ class HotelRooms:
 
     @property
     def unspecified(self) -> np.ndarray:
-        """Names that cannot be placed: run of house, or no class, bedrooms, view, proper name or room type beyond 'room' or 'suite'."""
-        return (self.generic >= 5) | ((self.generic == 4) & (self.typ <= 1) & (self.cls == 0) & (self.brm == 0) & (self.view == 0))
+        """Names that cannot be placed, see is_vague()."""
+        own = set(normalise(self.hotel or "").split())
+        return np.array([is_vague(family_key(p, int(c), own)) for p, c in zip(self.parsed, self.cap)], dtype=bool)
 
     def features(self, a, b) -> np.ndarray:
         F = self._slot_features(a, b)
@@ -308,17 +317,42 @@ def _agglomerate(S, block, size, stop):
     return lab
 
 
-KEY_FEATS = ("private_pool", "connecting", "shared_bathroom", "no_window", "kitchen", "jacuzzi")
+KEY_FEATS = ("private_pool", "connecting", "shared_bathroom", "no_window", "kitchen", "jacuzzi", "corner", "larger", "terrace")
 REPS = 4  # names that speak for a key when two keys are compared
+
+
+# Words the lexicon leaves over that do not name a room. Found by counting leftovers over TBO's catalogue (training hotels only).
+NOT_A_NAME = frozenset("""two three four five six seven eight no not specified bathtub shower roll bathroom bathrooms minibar refrigerator laundry concierge butler lounge spa airport
+    arrival assigned out off day am pm 2pm 12pm hour hours check staycation extra per service included stay child children kids advance drop road size area facing side living dining
+    bedroom bedrooms sofa smoking m c a metro mall fandb medium super quarto class level window up""".split())
+# These name a room in "Skyline Suite", but only describe the window in "Deluxe Room, Skyline View"
+ONLY_A_VIEW = frozenset("""city sea burj khalifa panoramic panorama partial skyline lagoon marina canal ocean gulf downtown palm ain park horizon sheikh zayed full court lateral port beach
+    land water pool sky tower waterfront landmark garden street creek lake island arabian""".split())
+
+
+def proper(p: ParsedRoom, own: set) -> tuple:
+    """Words that name the room: "Serenity", "Opera", "Imperial". Not the hotel's own name, amenities, offer words, or the view in a "... view"."""
+    if not p.name_tokens:
+        return ()
+    low = p.raw.lower()
+    seen = "view" in low or "facing" in low
+    poolside = "access" in low
+    return tuple(t for t in p.name_tokens if t not in own and t not in NOT_A_NAME and t != p.room_type and not (seen and t in ONLY_A_VIEW) and not (poolside and t in ("pool", "beach")))
 
 
 def family_key(p: ParsedRoom, capacity: int, own: set) -> tuple:
     """What makes a room a different room: type, class, bedrooms, proper words (not the hotel's own), capacity from three guests, strong features.
 
-    Bed type, view, balcony, smoking and access are left out on purpose: on the photo-and-size evidence a king and a twin, or a city and a sea
-    view, are usually one room type. They are kept as the `version`, which the guest is always shown.
+    Bed type, view, balcony, smoking and access are left out on purpose: names that differ only in these state clearly different sizes no more often
+    than any two names of one room type (about 10 %). They are kept as the `version`, which the guest is always shown. A corner room (48 %), a
+    terrace (27 %) and a larger area (23 %) are different rooms, measured the same way on the training hotels.
     """
-    return (p.room_type, p.room_class, p.bedrooms or 0, tuple(t for t in p.name_tokens if t not in own), capacity, tuple(f for f in p.features if f in KEY_FEATS))
+    return (p.room_type, p.room_class, p.bedrooms or 0, proper(p, own), capacity, tuple(f for f in p.features if f in KEY_FEATS))
+
+
+def is_vague(key: tuple) -> bool:
+    """Run of house, or a plain room or suite with nothing that singles it out. A bed or a view does not: those are versions of a room."""
+    return key[0] == "run_of_house" or (key[0] in ("room", "suite", "") and not any(key[1:]))
 
 
 def group(H: HotelRooms, model, t: float, size_ft=None) -> np.ndarray:

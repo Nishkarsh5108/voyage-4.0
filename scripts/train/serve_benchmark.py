@@ -30,6 +30,8 @@ from canon.serve import Catalogue, to_json  # noqa: E402
 
 D = pickle.load(open(ROOT / "data/processed/room_books.pkl", "rb"))
 fresh = lambda: Catalogue(dict(D["hotels"]), copy.deepcopy(D["books"]), D["names"])  # noqa: E731
+gc.collect()
+gc.freeze()  # as in the app: the loaded tables are kept out of the garbage collector's way
 RES = {"cpu": "one core of this laptop (Intel i5-13420H)", "cpu_load_before": psutil.cpu_percent(1.0)}
 
 
