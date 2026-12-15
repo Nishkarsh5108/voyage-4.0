@@ -1,18 +1,35 @@
 {
  "cpu": "one core of this laptop (Intel i5-13420H)",
- "cpu_load_before": 13.0,
- "json_parsing_ms": 38.83550000136893,
- "live_names_already_in_dictionary_share": 0.17101353582040277,
- "real_search_first_sight_ms": 244.0165000007255,
+ "cpu_load_before": 7.5,
+ "json_parsing_ms": 28.272900000956724,
+ "where_live_offers_land": {
+  "dubai": {
+   "offers": 3029,
+   "known room, new wording": 0.7206999009574117,
+   "known room, known wording": 0.17101353582040277,
+   "no room type stated": 0.08022449653350941,
+   "new room": 0.01914823374050842,
+   "hotel without a room list": 0.008913832948167713
+  },
+  "delhi": {
+   "offers": 2117,
+   "known room, new wording": 0.8271138403401039,
+   "known room, known wording": 0.10486537553141237,
+   "no room type stated": 0.03542749173358526,
+   "new room": 0.02172886159659896,
+   "hotel without a room list": 0.01086443079829948
+  }
+ },
+ "real_search_first_sight_ms": 185.16460000137158,
  "real_search": {
   "suppliers": 1,
   "hotel_answers": 636,
   "offers": 3029,
   "cards": 636,
-  "room_blocks": 1238,
-  "p50_ms": 8.846050000101968,
-  "p99_ms": 13.271841999176102,
-  "searches_per_second_per_core": 114.76077141687975,
+  "room_blocks": 1228,
+  "p50_ms": 4.743149999740126,
+  "p99_ms": 12.880521998795295,
+  "searches_per_second_per_core": 186.1387787454193,
   "runs": 300
  },
  "simulated": [
@@ -21,10 +38,10 @@
    "hotel_answers": 13426,
    "offers": 67130,
    "cards": 6188,
-   "room_blocks": 15053,
-   "p50_ms": 119.62819999916974,
-   "p99_ms": 147.79048099899225,
-   "searches_per_second_per_core": 8.408818597153436,
+   "room_blocks": 15015,
+   "p50_ms": 82.94894999926328,
+   "p99_ms": 128.18358999929833,
+   "searches_per_second_per_core": 11.083137272643054,
    "runs": 60
   },
   {
@@ -32,10 +49,10 @@
    "hotel_answers": 53921,
    "offers": 269605,
    "cards": 6738,
-   "room_blocks": 24153,
-   "p50_ms": 317.00960000034684,
-   "p99_ms": 349.5570490004866,
-   "searches_per_second_per_core": 3.144270579324644,
+   "room_blocks": 24096,
+   "p50_ms": 294.77289999977074,
+   "p99_ms": 353.40965999945183,
+   "searches_per_second_per_core": 3.5022993938084994,
    "runs": 30
   },
   {
@@ -43,10 +60,10 @@
    "hotel_answers": 188745,
    "offers": 943725,
    "cards": 6739,
-   "room_blocks": 33828,
-   "p50_ms": 942.636499999935,
-   "p99_ms": 1010.6139519994031,
-   "searches_per_second_per_core": 1.0592948632839825,
+   "room_blocks": 33759,
+   "p50_ms": 1010.8381999998528,
+   "p99_ms": 1073.0846819996077,
+   "searches_per_second_per_core": 0.9983539140660131,
    "runs": 15
   }
  ],
@@ -55,10 +72,10 @@
   "hotel_answers": 2000,
   "offers": 10000,
   "cards": 952,
-  "room_blocks": 4921,
-  "p50_ms": 24.344949999431265,
-  "p99_ms": 39.810859999670356,
-  "searches_per_second_per_core": 42.260459580249815,
+  "room_blocks": 4910,
+  "p50_ms": 24.86375000080443,
+  "p99_ms": 30.659242999263363,
+  "searches_per_second_per_core": 42.23320398151637,
   "runs": 200
  }
 }

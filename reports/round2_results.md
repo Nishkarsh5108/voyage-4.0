@@ -19,15 +19,15 @@ A different phone number is weak evidence against a match: many TBO entries carr
 
 | Method | Average precision | Precision | Recall |
 |---|---:|---:|---:|
-| ours, with our encoder | 0.894 | 80.9% | 80.1% |
+| ours, with our encoder | 0.895 | 80.3% | 81.7% |
 | our encoder alone | 0.873 | 81.3% | 77.1% |
-| ours, rules and hotel context only | 0.868 | 79.6% | 75.1% |
-| Jaro-Winkler | 0.681 | 67.9% | 59.3% |
-| fuzzy token set | 0.559 | 54.5% | 64.5% |
+| ours, rules and hotel context only | 0.870 | 77.3% | 78.1% |
+| Jaro-Winkler | 0.682 | 67.9% | 59.4% |
+| fuzzy token set | 0.559 | 54.4% | 64.5% |
 | encoder e5-base, as downloaded | 0.512 | 45.6% | 58.2% |
-| fuzzy ratio | 0.502 | 50.7% | 51.6% |
+| fuzzy ratio | 0.502 | 50.8% | 51.7% |
 | encoder e5-small, as downloaded | 0.482 | 44.1% | 57.0% |
-| Round 1 parser, equal signature |  | 62.3% | 2.7% |
+| Round 1 parser, equal signature |  | 62.6% | 2.7% |
 
 "Our encoder" is e5-small, an open model, fine-tuned on our labels from the training hotels. The rows marked "as downloaded" are what anyone gets without that work.
 
@@ -37,23 +37,23 @@ A different phone number is weak evidence against a match: many TBO entries carr
 
 | Version, test hotels | Room groups | Groups joining different wording | Checkable | Contradicted | Share | 95 % range |
 |---|---:|---:|---:|---:|---:|---:|
-| rules and hotel context (in use) | 12,160 | 529 | 93 | 8 | 8.6% | 4 to 16% |
-| with our encoder | 12,238 | 476 | 89 | 7 | 7.9% | 4 to 15% |
+| rules and hotel context (in use) | 12,184 | 492 | 87 | 8 | 9.2% | 5 to 17% |
+| with our encoder | 12,315 | 394 | 74 | 6 | 8.1% | 4 to 17% |
 
-The noise floor: 8.6% of the groups whose names all say the same words also state two clearly different sizes (152 of 1,774), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: with this few checkable merges neither version can be told apart from the other or from the noise floor, and this one needs no GPU and treats a name it has never seen like any other.
+The noise floor: 8.4% of the groups whose names all say the same words also state two clearly different sizes (151 of 1,790), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: with this few checkable merges neither version can be told apart from the other or from the noise floor, and this one needs no GPU and treats a name it has never seen like any other.
 
 ## 4. Rooms: evidence for every group in TBO's catalogue
 
-226,558 distinct names in 6,739 hotels. 28,730 names state no room type.
+226,558 distinct names in 6,739 hotels. 28,745 names state no room type.
 
 | Verdict | Room groups | Names |
 |---|---:|---:|
-| same room facts in every name | 20,805 | 151,961 |
-| different wording, proved by shared photos | 114 | 702 |
-| different wording, stated sizes agree | 83 | 486 |
-| different wording, nothing to check with | 1,629 | 7,917 |
-| evidence against, for a person | 597 | 12,453 |
-| one name, nothing merged | 24,309 | 24,309 |
+| same room facts in every name | 20,958 | 153,033 |
+| different wording, proved by shared photos | 101 | 590 |
+| different wording, stated sizes agree | 79 | 454 |
+| different wording, nothing to check with | 1,507 | 6,957 |
+| evidence against, for a person | 597 | 12,436 |
+| one name, nothing merged | 24,343 | 24,343 |
 
 ## 5. Merging at search time
 
@@ -61,10 +61,17 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 
 | Search | Offers | Hotels | Median (ms) | Slowest 1 % (ms) | Searches per second |
 |---|---:|---:|---:|---:|---:|
-| TBO, all of Dubai | 3,029 | 636 | 8.8 | 13.3 | 114.8 |
-| 5 suppliers, 2,000 hotel answers | 10,000 | 952 | 24.3 | 39.8 | 42.3 |
-| 5 suppliers, whole city | 67,130 | 6,188 | 119.6 | 147.8 | 8.4 |
-| 20 suppliers, whole city | 269,605 | 6,738 | 317.0 | 349.6 | 3.1 |
-| 70 suppliers, whole city | 943,725 | 6,739 | 942.6 | 1010.6 | 1.1 |
+| TBO, all of Dubai | 3,029 | 636 | 4.7 | 12.9 | 186.1 |
+| 5 suppliers, 2,000 hotel answers | 10,000 | 952 | 24.9 | 30.7 | 42.2 |
+| 5 suppliers, whole city | 67,130 | 6,188 | 82.9 | 128.2 | 11.1 |
+| 20 suppliers, whole city | 269,605 | 6,738 | 294.8 | 353.4 | 3.5 |
+| 70 suppliers, whole city | 943,725 | 6,739 | 1010.8 | 1073.1 | 1.0 |
+
+**Where do live offers land?** The dictionaries are built from static content before any search. One saved live search per city; "known room" means the name states the same room facts as a room in the dictionary.
+
+| City | Offers | Known room, known wording | Known room, new wording | New room | No room type stated | Hotel without a room list |
+|---|---:|---:|---:|---:|---:|---:|
+| Dubai | 3,029 | 17.1% | 72.1% | 1.9% | 8.0% | 0.9% |
+| Delhi | 2,117 | 10.5% | 82.7% | 2.2% | 3.5% | 1.1% |
 
 Not measured yet: scale, human_labels.
