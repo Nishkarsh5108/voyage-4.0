@@ -480,10 +480,13 @@ SERVICED = re.compile(r"\b(residences?|residency|apartments?|suites|villas?)\b")
 def veto(a: str, b: str) -> str:
     """Reason why two normalised hotel names must not be merged without a person looking, or an empty string.
 
+    no_name   one of them is only a kind of place ("Hotel", "The Guest House"): nothing says which one
     unit      one of them is a single flat ("2BR near Dubai Mall"): operators list many near-identical flats in one tower
     number    both names carry numbers and they differ ("Block 5", "Tower 2", "OYO 5342" against "OYO 8989")
     serviced  same name, but only one says residences, apartments, suites or villas: hotels often run both side by side
     """
+    if any(all(w in TYPE_WORDS or w in ("the", "and", "guest", "house") for w in x.split()) for x in (a, b)):
+        return "no_name"
     if a == b:
         return ""
     if UNIT.search(a) or UNIT.search(b):

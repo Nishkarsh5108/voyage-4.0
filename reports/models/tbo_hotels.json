@@ -13,49 +13,49 @@
  },
  "by_threshold": {
   "at_99": {
-   "threshold": 0.9804831743240356,
-   "tbo_pairs_accepted": 112,
-   "with_phone_or_web_on_both": 98,
-   "phone_or_web_agrees": 55,
-   "phone_or_web_disagrees": 43,
+   "threshold": 0.9872176051139832,
+   "tbo_pairs_accepted": 162,
+   "with_phone_or_web_on_both": 141,
+   "phone_or_web_agrees": 75,
+   "phone_or_web_disagrees": 66,
    "held_back_by_the_guard": {},
    "tbo_codes": 10938,
-   "canonical_hotels": 10824,
-   "codes_that_are_extra": 114,
-   "codes_in_a_duplicate_group": 222,
-   "duplicate_groups_also_matched_outside": 21,
-   "duplicate_groups": 108,
+   "canonical_hotels": 10774,
+   "codes_that_are_extra": 164,
+   "codes_in_a_duplicate_group": 318,
+   "duplicate_groups_also_matched_outside": 34,
+   "duplicate_groups": 154,
    "by_city_extra": {
-    "delhi": 83,
-    "dubai": 31
+    "delhi": 114,
+    "dubai": 50
    }
   },
   "at_95": {
-   "threshold": 0.8986061811447144,
-   "tbo_pairs_accepted": 261,
-   "with_phone_or_web_on_both": 219,
-   "phone_or_web_agrees": 107,
-   "phone_or_web_disagrees": 112,
+   "threshold": 0.7540075182914734,
+   "tbo_pairs_accepted": 558,
+   "with_phone_or_web_on_both": 475,
+   "phone_or_web_agrees": 165,
+   "phone_or_web_disagrees": 310,
    "held_back_by_the_guard": {
-    "unit": 28,
-    "number": 6,
-    "serviced": 1
+    "unit": 176,
+    "number": 24,
+    "serviced": 5
    },
    "tbo_codes": 10938,
-   "canonical_hotels": 10658,
-   "codes_that_are_extra": 280,
-   "codes_in_a_duplicate_group": 543,
-   "duplicate_groups_also_matched_outside": 78,
-   "duplicate_groups": 263,
+   "canonical_hotels": 10296,
+   "codes_that_are_extra": 642,
+   "codes_in_a_duplicate_group": 1219,
+   "duplicate_groups_also_matched_outside": 247,
+   "duplicate_groups": 577,
    "by_city_extra": {
-    "delhi": 206,
-    "dubai": 74
+    "delhi": 451,
+    "dubai": 191
    }
   }
  },
  "tbo_pairs_with_equal_phone_or_web_among_candidates": 3095,
  "of_those_accepted": {
-  "at_99": 0.017770597738287562,
-  "at_95": 0.0345718901453958
+  "at_99": 0.024232633279483037,
+  "at_95": 0.05331179321486268
  }
 }
