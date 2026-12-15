@@ -27,6 +27,21 @@ Finale 8 Jan 2027. **Start with "Round 2" below**: it holds the mentor's brief a
 - **Loss when a different name is shown and then booked**: a wrong hotel or room mapping turns into a dispute or a refund, so
   precision at the auto-merge threshold is a money number.
 
+**Checked against a transcript of the call (15 Dec; transcribed locally, kept under `data/private/`, never commit it).** It confirms the
+notes above and adds or sharpens:
+- "Most of the selections are based on these two things only": **scalability and validation**. In short form the mentor listed four:
+  feasibility, technical architecture, scalability, validation.
+- **The scale bar is explicit:** a solution that works for 50,000 or 1 lakh hotels is not enough; TBO has millions.
+- **Validation means a mechanism, not a score:** for a hotel and the rooms mapped to it, something must show "yes, this is the correct
+  result". So every room group needs its evidence (photos, size, bed, view) visible, not only a benchmark table.
+- **The demo must be a working application.** Slides or static HTML files do not count as a demonstration.
+- **Finale format:** at most 15 minutes per team, about 5 of them for explanation and the rest for the demo, then 5 to 10 minutes of questions.
+- **The mentor's own example of the room problem:** 70 suppliers, and "standard" arrives as `STANDARD`, `STNDRD` or `STD`. Misspelt and
+  abbreviated names must work, not only the abbreviations in our list.
+- **Cost:** a model that burns many tokens to build the static mapping counts against a team. Our per-million cost is a selling point.
+- Any external API or LLM is allowed. Trade-offs belong in the document.
+- About 40 teams of 294 on this statement reached Round 2. There is no fixed number of finalists: every prototype that meets the bar goes on.
+
 ### TBO staging API (access since 14 Dec)
 
 - **Credentials** are in `C:\Users\nishk\.tbo\hackathon.env` (outside the repo; `TBO_ENV_FILE` overrides the path). Never print,
@@ -120,11 +135,17 @@ They stay on a roadmap slide as designed, not built.
 
 ## Ground rules for whoever continues
 
-- **Commit as you go.** The user asked for this on 14 Nov. Work is committed on branch `round1-spike` (not `main`), in small logical commits.
+- **Commit as you go, on `main`** (user's instruction, 14 and 15 Dec; Round 1 used the branch `round1-spike`), in small logical commits.
   Do not push unless asked. **Commits carry the user's name only: no co-author or tool trailers in commit messages** (user's instruction, 14 Nov).
 - **Compute.** Check before heavy work: `nvidia-smi` and CPU load. On 14 Nov at 03:05 the machine was busy with someone else's training
   job (never kill or throttle it); by 08:05 it was idle. When it is free, local runs are fine. When it is busy, do only downloads and
   memory-bounded DuckDB work locally and send training to Kaggle kernels.
+- **This machine's memory is faulty (found 15 Dec).** A standard-library test under load found 19 corrupted 32 MB blocks in about 16,500
+  checks; Windows blue-screened on 13 and 14 Dec with memory errors. Files on disk and `git fsck` were clean. Until the memory is replaced:
+  no large local jobs; run every local job that produces a number **twice and compare** (`scripts/twice.py`); run scale tests on Kaggle,
+  which downloads the open data itself.
+- **TBO data stays on this machine.** It was requested for this hackathon only, so by default it is not uploaded to
+  Kaggle or any other service (a cautious reading of the request email; the user can decide otherwise).
 - **Kaggle credentials.** Use `C:\Users\nishk\.kaggle\kaggle-api_friend.txt` (the friend's account) first.
   Fall back to `C:\Users\nishk\.kaggle\kaggle API.txt` (the user's account) only when the friend's quota is exhausted.
   Do not use any other credential file. Load it per command, never print it:
