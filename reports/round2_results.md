@@ -132,7 +132,7 @@ The hard kinds are sampled more often than they occur. Counted as often as they 
 
 Share of Canon's decisions that each judge supports:
 
-| Canon's decision | Judge 1 | Judge 2 | Judge 3 | Judge 4 | Majority without judge 1 | Majority of all |
+| Canon's decision | Judge A | Judge A2 | Judge B | Judge C | Majority without judge A | Majority of all |
 |---|---:|---:|---:|---:|---:|---:|
 | rooms joined, same facts in both names | 98.3% | 98.3% | 98.3% | 98.3% | 98.3% | 98.3% |
 | rooms joined, different wording | 75.9% | 85.2% | 73.4% | 88.0% | 84.4% | 84.3% |
@@ -141,21 +141,35 @@ Share of Canon's decisions that each judge supports:
 | hotels joined | 91.3% | 91.3% | 94.3% | 91.3% | 91.4% | 91.4% |
 | hotels kept apart, the closest calls | 70.8% | 71.4% | 73.9% | 71.7% | 72.0% | 72.0% |
 
-Two judges agree on 91.9% to 95.6% of the pairs that both could decide (kappa 0.82 to 0.90). On 351 of 400 pairs nobody who was sure contradicts another. Judge 1 and judge 2 are models of one maker, so their votes are less independent than they look; the column without judge 1 shows that the result does not hang on it.
+Two judges agree on 91.9% to 95.6% of the pairs that both could decide (kappa 0.82 to 0.90). On 351 of 400 pairs nobody who was sure contradicts another. Judge A and judge A2 are models of one maker, so their votes are less independent than they look; the column without judge A shows that the result does not hang on it.
 
-**After the fixes, second set.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would prove nothing. So 400 new pairs were drawn from the corrected Canon, none of them in the first set. So far only judge 1 has read them, so both columns below are judge 1 alone.
+**After the fixes, second set.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would prove nothing. So 400 new pairs were drawn from the corrected Canon, none of them in the first set. For a fair comparison both columns below are the majority of three judges, one model from each of three makers, which the letters stand for. Judges A and B are the same models in both sets, judge C was another model of its maker the second time.
 
 | Canon's decision | Occurs now | First set, before | Second set, after | Judge disagrees, after | Cannot tell, after |
 |---|---:|---:|---:|---:|---:|
-| rooms joined, same facts in both names | 5,707 | 98.3% (91 to 100%) | 95.0% (86 to 98%) | 3 | 0 |
-| rooms joined, different wording | 634 | 75.9% (67 to 83%) | 84.1% (76 to 90%) | 17 | 3 |
-| rooms kept apart, any pair | 841 | 96.7% (83 to 99%) | 86.2% (69 to 95%) | 4 | 1 |
-| rooms kept apart, the closest calls | 384 | 61.0% (50 to 71%) | 64.1% (53 to 74%) | 28 | 2 |
-| hotels joined | 153 | 91.3% (82 to 96%) | 100.0% (93 to 100%) | 0 | 0 |
+| rooms joined, same facts in both names | 5,707 | 98.3% (91 to 100%) | 96.7% (89 to 99%) | 2 | 0 |
+| rooms joined, different wording | 634 | 79.1% (71 to 86%) | 84.4% (76 to 90%) | 17 | 1 |
+| rooms kept apart, any pair | 841 | 96.7% (83 to 99%) | 83.3% (66 to 93%) | 5 | 0 |
+| rooms kept apart, the closest calls | 384 | 60.8% (49 to 71%) | 62.0% (51 to 72%) | 30 | 1 |
+| hotels joined | 153 | 91.4% (83 to 96%) | 100.0% (93 to 100%) | 0 | 0 |
 | hotels joined by the chain rule | 109 | new | 100.0% (89 to 100%) | 0 | 0 |
-| hotels kept apart, the closest calls | 2,296 | 70.8% (57 to 82%) | 77.5% (62 to 88%) | 9 | 0 |
+| hotels kept apart, the closest calls | 2,296 | 72.9% (59 to 83%) | 75.0% (60 to 86%) | 10 | 0 |
 
-Counted as often as they occur, judge 1 supports 93.9% (86 to 97%) of all room joins (before: 96.5% (90 to 98%)) and 100.0% (94 to 100%) of the hotel joins (before: 91.3% (82 to 96%)). The ranges for rooms overlap, so this does not show that room joins got better or worse overall.
+**Hotels got better:** 80 of 80 joins are right, before it was 64 of 70. **Rooms did not change by more than chance:** counted as often as they occur, the judges support 95.4% (88 to 98%) of all room joins, before 96.8% (90 to 98%). Joins of different wording went up, joins with the same facts went down, and the ranges overlap each time.
+
+Every judge on the second set:
+
+| Canon's decision | Judge A | Judge B | Judge C | Majority without judge A | Majority of all |
+|---|---:|---:|---:|---:|---:|
+| rooms joined, same facts in both names | 95.0% | 96.6% | 96.7% | 98.3% | 96.7% |
+| rooms joined, different wording | 84.1% | 75.5% | 89.1% | 88.2% | 84.4% |
+| rooms kept apart, any pair | 86.2% | 86.2% | 80.0% | 85.2% | 83.3% |
+| rooms kept apart, the closest calls | 64.1% | 68.4% | 50.0% | 60.7% | 62.0% |
+| hotels joined | 100.0% | 100.0% | 98.0% | 100.0% | 100.0% |
+| hotels joined by the chain rule | 100.0% | 100.0% | 100.0% | 100.0% | 100.0% |
+| hotels kept apart, the closest calls | 77.5% | 75.7% | 72.5% | 74.4% | 75.0% |
+
+Two judges agree on 88.6% to 93.3% of the pairs that both could decide (kappa 0.74 to 0.85). On 344 of 400 pairs nobody who was sure contradicts another.
 
 **What the fixes cost.** Today's Canon on the first set again. This is no blind test, because the rules were made from these answers. Of the 110 rooms joined under different wording, 70 are still joined (58 they would join, 6 they would keep apart, 6 they cannot tell) and 40 are now kept apart (28 they would join, 10 they would keep apart, 2 they cannot tell). So the stricter rules avoid wrong joins, and they also give up joins the judges would make. Of the 70 hotel pairs, 62 are still joined (62 they would join, 0 they would keep apart, 0 they cannot tell) and 8 now go to a person (2 they would join, 6 they would keep apart, 0 they cannot tell).
 

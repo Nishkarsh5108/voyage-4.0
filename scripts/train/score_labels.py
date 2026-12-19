@@ -5,8 +5,9 @@ AI      data/processed/labels/ai-labels.json             -> reports/models/ai_la
         data/processed/labels/answers/<judge>*.txt       -> further AI judges: their replies to pairs_for_other_ais.json, saved as they came, in one file or several
 
 With more than one AI judge the majority of those that were sure counts, a tie is "cannot tell", and the judges' agreement with each other is reported.
-Our own judge is judge 1, the others are numbered in the order of their file names. data/processed/labels/judges.json may say which of them are models of
-one maker, {"same_maker": [["ours", "<judge>"]]}: their votes are less independent than they look, so the result without judge 1 is reported too.
+Our own judge is judge A. data/processed/labels/judges.json gives the others their names, {"names": {"<file name>": "judge B"}}, one letter for each maker and the same
+letter in every set; a second model of one maker is "judge A2". Votes of one maker are less independent than they look, so two more results are written: without
+judge A, and with one judge for each maker. The last one is the fair way to compare two sets, because both then have the same kind of jury.
 
 "today" puts the present Canon against the same answers. Rules made because of a set have seen its answers, so this is no blind test. It shows what they cost.
 
@@ -187,24 +188,26 @@ if P:
 if (L / "ai-labels.json").exists():
     raw = load(L / "ai-labels.json")["answers"]
     J = {"ours": {i: v["answer"] for i, v in raw.items()}, **replies()}
-    number = {w: f"judge {k}" for k, w in enumerate(J, 1)}
-    print("numbers used in the report:", number)
+    about = json.loads(f.read_text(encoding="utf-8")) if (f := ROOT / "data/processed/labels/judges.json").exists() else {}
+    number = {w: "judge A" if w == "ours" else about.get("names", {}).get(w, f"judge {k}") for k, w in enumerate(J, 1)}
+    assert len(set(number.values())) == len(J), "two judges of one set have the same name in judges.json"
+    print("names used in the report:", number)
     J = {number[w]: a for w, a in J.items()}
-    A = J["judge 1"] if len(J) == 1 else majority(list(J.values()))
+    A = J["judge A"] if len(J) == 1 else majority(list(J.values()))
     D = decisions([A])
     res = {"answers": len(A), "judges": len(J), "decisions": D, **joins(D), "by_confidence": {}}
     if len(J) > 1:
         res["each_judge"] = {w: {"answers": len(a), "decisions": (d := decisions([a])), **joins(d)} for w, a in J.items()}
-        rest = decisions([majority([a for w, a in J.items() if w != "judge 1"])])
-        res["without_judge_1"] = {"decisions": rest, **joins(rest)}
-        if (f := ROOT / "data/processed/labels/judges.json").exists():
-            res["same_maker"] = [g for x in json.loads(f.read_text(encoding="utf-8"))["same_maker"] if len(g := [number[w] for w in x if w in number]) > 1]
+        for name, jury in (("without_judge_A", [a for w, a in J.items() if w != "judge A"]), ("one_per_maker", [a for w, a in J.items() if not w[-1].isdigit()])):
+            d = decisions([majority(jury)])
+            res[name] = {"judges": len(jury), "decisions": d, **joins(d)}
+        res["same_maker"] = [g for x in about.get("same_maker", []) if len(g := [number[w] for w in x if w in number]) > 1]
         res["judges_with_each_other"] = {f"{x} and {y}": agreement(J[x], J[y]) for x, y in combinations(J, 2)}
         a = [len({yes(i, j[i]) for j in J.values() if i in j and yes(i, j[i]) is not None}) for i in K.index]
         res["pairs_where_all_sure_judges_agree"] = sum(x == 1 for x in a)
     for c in ("high", "medium", "low"):
         ids = [i for i, v in raw.items() if v["confidence"] == c]
-        v = [yes(i, J["judge 1"][i]) == ("joined" in K.kind[i]) for i in ids if yes(i, J["judge 1"][i]) is not None]
+        v = [yes(i, J["judge A"][i]) == ("joined" in K.kind[i]) for i in ids if yes(i, J["judge A"][i]) is not None]
         res["by_confidence"][c] = {"answers": len(ids), "supports_canon": sum(v), "against": len(v) - sum(v), **share(sum(v), len(v) - sum(v))}
     res["today"] = today(A)
     res["against_a_person"] = [{**g, **where_both_agree(a, A)} for a in P.values() if (g := agreement(a, A))]

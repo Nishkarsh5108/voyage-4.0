@@ -118,12 +118,12 @@ NUMBER = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
 def judge_table(A, word):
     """Every judge alone, and the result without our own."""
     w = list(A["each_judge"])
-    cols = [A["each_judge"][x]["decisions"] for x in w] + [A["without_judge_1"]["decisions"], A["decisions"]]
-    table([word, *[x.capitalize() for x in w], "Majority without judge 1", "Majority of all"], [[t, *[pc(c[k]["share_right"]) for c in cols]] for k, t in KINDS.items() if k in A["decisions"]])
+    cols = [A["each_judge"][x]["decisions"] for x in w] + [A["without_judge_A"]["decisions"], A["decisions"]]
+    table([word, *[x[0].upper() + x[1:] for x in w], "Majority without judge A", "Majority of all"], [[t, *[pc(c[k]["share_right"]) for c in cols]] for k, t in KINDS.items() if k in A["decisions"]])
     g = A["judges_with_each_other"].values()
     o.extend([f"Two judges agree on {pc(min(x['agree'] for x in g))} to {pc(max(x['agree'] for x in g))} of the pairs that both could decide (kappa {min(x['kappa'] for x in g):.2f} to {max(x['kappa'] for x in g):.2f}). "
               f"On {n(A['pairs_where_all_sure_judges_agree'])} of {n(A['answers'])} pairs nobody who was sure contradicts another."
-              + "".join(f" {x[0].capitalize()} and {' and '.join(x[1:])} are models of one maker, so their votes are less independent than they look; the column without judge 1 shows that the result does not hang on it." for x in A.get("same_maker", [])), ""])
+              + "".join(f" J{x[0][1:]} and {' and '.join(x[1:])} are models of one maker, so their votes are less independent than they look; the column without judge A shows that the result does not hang on it." for x in A.get("same_maker", [])), ""])
 
 
 if A := J.get("ai_labels"):
@@ -140,18 +140,24 @@ if A := J.get("ai_labels"):
         o += ["Share of Canon's decisions that each judge supports:", ""]
         judge_table(A, "Canon's decision")
 if (A := J.get("ai_labels")) and (B := J.get("ai_labels_second")):
-    same = B["judges"] == A["judges"]
-    F = A if same else A["each_judge"]["judge 1"]
+    fair = B["judges"] > 1 and B["one_per_maker"]["judges"] == A["one_per_maker"]["judges"]
+    F, G = (A["one_per_maker"], B["one_per_maker"]) if fair else (A["each_judge"]["judge A"], B["each_judge"]["judge A"] if B["judges"] > 1 else B)
+    jury = "the judges support" if fair else "judge A supports"
     o += ["**After the fixes, second set.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again "
-          f"would prove nothing. So {n(B['answers'])} new pairs were drawn from the corrected Canon, none of them in the first set."
-          + ("" if same else " So far only judge 1 has read them, so both columns below are judge 1 alone."), ""]
+          f"would prove nothing. So {n(B['answers'])} new pairs were drawn from the corrected Canon, none of them in the first set. "
+          + (f"For a fair comparison both columns below are the majority of {NUMBER[G['judges']]} judges, one model from each of {NUMBER[G['judges']]} makers, which the letters stand for. Judges A and B are the same models in both sets, judge C was another "
+             "model of its maker the second time." if fair else "Only judge A has read both sets the same way, so both columns below are judge A alone."), ""]
     cell = lambda d, k: f"{pc(d[k]['share_right'])} ({rng(d[k]['right'], d[k]['right'] + d[k]['wrong'])})" if k in d else "new"  # noqa: E731
     table(["Canon's decision", "Occurs now", "First set, before", "Second set, after", "Judge disagrees, after", "Cannot tell, after"],
-          [[w, n(B["decisions"][k]["population"]), cell(F["decisions"], k), cell(B["decisions"], k), B["decisions"][k]["wrong"], B["decisions"][k]["cannot_tell"]] for k, w in KINDS.items() if k in B["decisions"]])
-    o += [f"Counted as often as they occur, {'the judges support' if same else 'judge 1 supports'} {span(B['all_rooms_joined'])} of all room joins (before: {span(F['all_rooms_joined'])}) and {span(B['all_hotels_joined'])} of the hotel joins (before: "
-          f"{span(F['all_hotels_joined'])}). The ranges for rooms overlap, so this does not show that room joins got better or worse overall.", ""]
+          [[w, n(B["decisions"][k]["population"]), cell(F["decisions"], k), cell(G["decisions"], k), G["decisions"][k]["wrong"], G["decisions"][k]["cannot_tell"]] for k, w in KINDS.items() if k in B["decisions"]])
+    hj = [k for k in G["decisions"] if k.startswith("hotels joined")]
+    tally = lambda X: (sum(X["decisions"][k]["right"] for k in hj if k in X["decisions"]), sum(X["decisions"][k]["right"] + X["decisions"][k]["wrong"] for k in hj if k in X["decisions"]))  # noqa: E731
+    (g1, g0), (f1, f0) = tally(G), tally(F)
+    o += [f"**Hotels got better:** {n(g1)} of {n(g0)} joins are right, before it was {n(f1)} of {n(f0)}. **Rooms did not change by more than chance:** counted as often as they occur, {jury} {span(G['all_rooms_joined'])} of all room joins, before "
+          f"{span(F['all_rooms_joined'])}. Joins of different wording went up, joins with the same facts went down, and the ranges overlap each time.", ""]
     if B["judges"] > 1:
-        judge_table(B, "Canon's decision, second set")
+        o += ["Every judge on the second set:", ""]
+        judge_table(B, "Canon's decision")
 if (A := J.get("ai_labels")) and (N := A.get("today")):
     d, w = N["decisions"], N["room_joins_given_up"]
     k, t = d["joined, different wording"], w["only one name says triple"]
