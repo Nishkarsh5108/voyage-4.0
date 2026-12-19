@@ -200,7 +200,8 @@ This also copies `numbers.json` into `web/static/` for static hosting.
 npx vercel web/static --prod
 ```
 
-Or import the repository at vercel.com with **Root Directory** set to `web/static` and the framework set to **Other**.
+The Vercel project is also connected to this repository: every push to `main` publishes the site again. `vercel.json` in the top folder tells Vercel that the
+page is in `web/static`. Without that file a push replaces the site with an empty one.
 
 ## What is measured, and what is not
 
