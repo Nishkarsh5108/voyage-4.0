@@ -1,0 +1,393 @@
+{
+ "training_hotels": {
+  "nothing": {
+   "labels": {
+    "one_room": 4357,
+    "different": 1415,
+    "share_one_room": 0.755,
+    "hotels": 816
+   },
+   "sizes": {
+    "pairs": 40017,
+    "hotels": 986,
+    "sizes_differ": 0.065,
+    "sizes_differ_mean_of_hotels": 0.081
+   }
+  },
+  "triple": {
+   "labels": {
+    "one_room": 12,
+    "different": 115,
+    "share_one_room": 0.094,
+    "hotels": 36
+   },
+   "sizes": {
+    "pairs": 771,
+    "hotels": 105,
+    "sizes_differ": 0.241,
+    "sizes_differ_mean_of_hotels": 0.321
+   }
+  },
+  "terrace": {
+   "labels": {
+    "one_room": 16,
+    "different": 72,
+    "share_one_room": 0.182,
+    "hotels": 20
+   },
+   "sizes": {
+    "pairs": 666,
+    "hotels": 30,
+    "sizes_differ": 0.254,
+    "sizes_differ_mean_of_hotels": 0.284
+   }
+  },
+  "private_pool": {
+   "labels": {
+    "one_room": 1,
+    "different": 29,
+    "share_one_room": 0.033,
+    "hotels": 5
+   },
+   "sizes": {
+    "pairs": 229,
+    "hotels": 12,
+    "sizes_differ": 0.502,
+    "sizes_differ_mean_of_hotels": 0.495
+   }
+  },
+  "connecting": {
+   "labels": {
+    "one_room": 3,
+    "different": 84,
+    "share_one_room": 0.034,
+    "hotels": 16
+   },
+   "sizes": {
+    "pairs": 228,
+    "hotels": 31,
+    "sizes_differ": 0.754,
+    "sizes_differ_mean_of_hotels": 0.516
+   }
+  },
+  "xl": {
+   "labels": {
+    "one_room": 0,
+    "different": 18,
+    "share_one_room": 0.0,
+    "hotels": 3
+   },
+   "sizes": {
+    "pairs": 70,
+    "hotels": 2,
+    "sizes_differ": 1.0,
+    "sizes_differ_mean_of_hotels": 1.0
+   }
+  },
+  "duplex": {
+   "labels": {
+    "one_room": 4,
+    "different": 6,
+    "share_one_room": 0.4,
+    "hotels": 4
+   },
+   "sizes": {
+    "pairs": 67,
+    "hotels": 6,
+    "sizes_differ": 0.91,
+    "sizes_differ_mean_of_hotels": 0.492
+   }
+  },
+  "studio": {
+   "labels": {
+    "one_room": 5,
+    "different": 14,
+    "share_one_room": 0.263,
+    "hotels": 6
+   },
+   "sizes": {
+    "pairs": 58,
+    "hotels": 7,
+    "sizes_differ": 0.897,
+    "sizes_differ_mean_of_hotels": 0.857
+   }
+  },
+  "diplomatic": {
+   "labels": {
+    "one_room": 0,
+    "different": 12,
+    "share_one_room": 0.0,
+    "hotels": 4
+   },
+   "sizes": {
+    "pairs": 58,
+    "hotels": 4,
+    "sizes_differ": 0.466,
+    "sizes_differ_mean_of_hotels": 0.596
+   }
+  },
+  "imperial": {
+   "labels": {
+    "one_room": 0,
+    "different": 21,
+    "share_one_room": 0.0,
+    "hotels": 3
+   },
+   "sizes": {
+    "pairs": 49,
+    "hotels": 4,
+    "sizes_differ": 0.98,
+    "sizes_differ_mean_of_hotels": 0.75
+   }
+  },
+  "ambassador": {
+   "labels": {
+    "one_room": 0,
+    "different": 11,
+    "share_one_room": 0.0,
+    "hotels": 3
+   },
+   "sizes": {
+    "pairs": 26,
+    "hotels": 4,
+    "sizes_differ": 0.846,
+    "sizes_differ_mean_of_hotels": 0.75
+   }
+  },
+  "penthouse": {
+   "labels": {
+    "one_room": 0,
+    "different": 4,
+    "share_one_room": 0.0,
+    "hotels": 3
+   },
+   "sizes": {
+    "pairs": 9,
+    "hotels": 4,
+    "sizes_differ": 0.667,
+    "sizes_differ_mean_of_hotels": 0.75
+   }
+  },
+  "loft": {
+   "labels": {
+    "one_room": 0,
+    "different": 10,
+    "share_one_room": 0.0,
+    "hotels": 2
+   },
+   "sizes": {
+    "pairs": 7,
+    "hotels": 2,
+    "sizes_differ": 0.286,
+    "sizes_differ_mean_of_hotels": 0.167
+   }
+  },
+  "no_window": {
+   "labels": null,
+   "sizes": {
+    "pairs": 3,
+    "hotels": 1,
+    "sizes_differ": 0.0,
+    "sizes_differ_mean_of_hotels": 0.0
+   }
+  },
+  "shared_bathroom": {
+   "labels": {
+    "one_room": 1,
+    "different": 0,
+    "share_one_room": 1.0,
+    "hotels": 1
+   },
+   "sizes": {
+    "pairs": 2,
+    "hotels": 1,
+    "sizes_differ": 0.5,
+    "sizes_differ_mean_of_hotels": 0.5
+   }
+  },
+  "amiri": {
+   "labels": {
+    "one_room": 0,
+    "different": 1,
+    "share_one_room": 0.0,
+    "hotels": 1
+   },
+   "sizes": {
+    "pairs": 1,
+    "hotels": 1,
+    "sizes_differ": 1.0,
+    "sizes_differ_mean_of_hotels": 1.0
+   }
+  }
+ },
+ "other_hotels": {
+  "nothing": {
+   "labels": {
+    "one_room": 2559,
+    "different": 847,
+    "share_one_room": 0.751,
+    "hotels": 521
+   },
+   "sizes": {
+    "pairs": 19956,
+    "hotels": 655,
+    "sizes_differ": 0.068,
+    "sizes_differ_mean_of_hotels": 0.098
+   }
+  },
+  "triple": {
+   "labels": {
+    "one_room": 8,
+    "different": 65,
+    "share_one_room": 0.11,
+    "hotels": 26
+   },
+   "sizes": {
+    "pairs": 412,
+    "hotels": 68,
+    "sizes_differ": 0.342,
+    "sizes_differ_mean_of_hotels": 0.439
+   }
+  },
+  "terrace": {
+   "labels": {
+    "one_room": 20,
+    "different": 29,
+    "share_one_room": 0.408,
+    "hotels": 14
+   },
+   "sizes": {
+    "pairs": 380,
+    "hotels": 21,
+    "sizes_differ": 0.142,
+    "sizes_differ_mean_of_hotels": 0.329
+   }
+  },
+  "studio": {
+   "labels": {
+    "one_room": 1,
+    "different": 45,
+    "share_one_room": 0.022,
+    "hotels": 8
+   },
+   "sizes": {
+    "pairs": 146,
+    "hotels": 8,
+    "sizes_differ": 0.767,
+    "sizes_differ_mean_of_hotels": 0.712
+   }
+  },
+  "imperial": {
+   "labels": {
+    "one_room": 2,
+    "different": 0,
+    "share_one_room": 1.0,
+    "hotels": 1
+   },
+   "sizes": {
+    "pairs": 144,
+    "hotels": 2,
+    "sizes_differ": 0.042,
+    "sizes_differ_mean_of_hotels": 0.514
+   }
+  },
+  "connecting": {
+   "labels": {
+    "one_room": 4,
+    "different": 15,
+    "share_one_room": 0.211,
+    "hotels": 8
+   },
+   "sizes": {
+    "pairs": 65,
+    "hotels": 11,
+    "sizes_differ": 0.4,
+    "sizes_differ_mean_of_hotels": 0.348
+   }
+  },
+  "diplomatic": {
+   "labels": {
+    "one_room": 1,
+    "different": 4,
+    "share_one_room": 0.2,
+    "hotels": 2
+   },
+   "sizes": {
+    "pairs": 30,
+    "hotels": 1,
+    "sizes_differ": 0.0,
+    "sizes_differ_mean_of_hotels": 0.0
+   }
+  },
+  "private_pool": {
+   "labels": {
+    "one_room": 13,
+    "different": 1,
+    "share_one_room": 0.929,
+    "hotels": 4
+   },
+   "sizes": {
+    "pairs": 22,
+    "hotels": 3,
+    "sizes_differ": 0.5,
+    "sizes_differ_mean_of_hotels": 0.282
+   }
+  },
+  "ambassador": {
+   "labels": {
+    "one_room": 0,
+    "different": 3,
+    "share_one_room": 0.0,
+    "hotels": 2
+   },
+   "sizes": {
+    "pairs": 18,
+    "hotels": 4,
+    "sizes_differ": 0.333,
+    "sizes_differ_mean_of_hotels": 0.271
+   }
+  },
+  "penthouse": {
+   "labels": {
+    "one_room": 0,
+    "different": 1,
+    "share_one_room": 0.0,
+    "hotels": 1
+   },
+   "sizes": {
+    "pairs": 13,
+    "hotels": 2,
+    "sizes_differ": 0.077,
+    "sizes_differ_mean_of_hotels": 0.5
+   }
+  },
+  "duplex": {
+   "labels": {
+    "one_room": 4,
+    "different": 6,
+    "share_one_room": 0.4,
+    "hotels": 2
+   },
+   "sizes": {
+    "pairs": 8,
+    "hotels": 2,
+    "sizes_differ": 0.5,
+    "sizes_differ_mean_of_hotels": 0.6
+   }
+  },
+  "amiri": {
+   "labels": {
+    "one_room": 0,
+    "different": 1,
+    "share_one_room": 0.0,
+    "hotels": 1
+   },
+   "sizes": {
+    "pairs": 3,
+    "hotels": 1,
+    "sizes_differ": 1.0,
+    "sizes_differ_mean_of_hotels": 1.0
+   }
+  }
+ }
+}

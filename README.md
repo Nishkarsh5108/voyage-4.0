@@ -45,6 +45,7 @@ python -X utf8 scripts/train/room_group.py --vec --emb data/interim/room_emb.npz
 python -X utf8 scripts/train/room_choose.py                  # picks the version that evidence contradicts least
 python -X utf8 scripts/build/room_books.py                   # the room dictionaries
 python -X utf8 scripts/build/room_evidence.py                # a verdict for every room group
+python -X utf8 scripts/train/room_rules.py                   # checks the rules for room names against photos and sizes
 python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records for the Start button
 ```
 

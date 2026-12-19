@@ -93,6 +93,7 @@ TYPES = ["room", "suite", "studio", "apartment", "penthouse", "villa", "bungalow
 FAMILY_FEATS = ["private_pool", "kitchen", "jacuzzi", "connecting", "larger", "corner", "terrace", "balcony", "waterfront", "shared_bathroom", "no_window", "ground_floor",
                 "high_floor", "annex", "attic", "basement", "garden", "extra_bed", "fireplace", "sauna"]
 GENERIC_BEDS = {"triple", "quadruple", "quintuple", "sextuple"}
+GUESTS = {"triple": 3, "quadruple": 4, "quintuple": 5, "sextuple": 6}
 MAX_W, MAX_T = 12, 40
 PAIR_FEATURES = ["type_rel", "class_rel", "class_extra", "bedrooms_rel", "beds_rel", "view_rel", "capacity_rel", "feat_diff", "feat_diff_strong", "name_cos", "name_contain",
                  "name_unmatched_min", "name_unmatched_max", "name_unmatched_top_min", "name_unmatched_top_max", "all_cos", "tri_cos", "tri_contain", "n_words_min", "n_words_max",
@@ -129,7 +130,7 @@ class HotelRooms:
         self.cls = np.array([sum(1 << CLASSES.index(c) for c in p.room_class if c in CLASSES) for p in P], dtype=np.int64)
         self.bed = np.array([sum(1 << BEDS.index(b) for b in p.beds if b in BEDS) for p in P], dtype=np.int64)
         self.brm = np.array([p.bedrooms or 0 for p in P], dtype=np.int32)
-        self.cap = np.array([max([{"triple": 3, "quadruple": 4, "quintuple": 5, "sextuple": 6}.get(b, 0) for b in p.beds] or [0]) for p in P], dtype=np.int32)
+        self.cap = np.array([capacity(p) for p in P], dtype=np.int32)
         self.fea = np.array([sum(1 << FAMILY_FEATS.index(f) for f in p.features if f in FAMILY_FEATS) for p in P], dtype=np.int64)
         self.view = np.array([0 if not p.view else 1 if p.view == "view" else _h(p.view.replace("ocean", "sea")) for p in P], dtype=np.int64)
         words = [sorted(set(p.name_tokens)) for p in P]                                              # all words the lexicon leaves: the model weighs them itself
@@ -323,9 +324,9 @@ def _agglomerate(S, block, size, stop):
 
 KEY_FEATS = ("private_pool", "connecting", "shared_bathroom", "no_window", "kitchen", "jacuzzi", "corner", "larger", "terrace", "day_use")
 # What one name says and the other leaves out, when leaving it out is no accident. On the photo-and-size labels of the training hotels, two names with the same
-# type, class and bedrooms are one room in 70 % of the cases; when only one of them says "studio", "triple", "connecting", "private pool", "terrace" or one of these
-# suite names, in 0 to 14 %. Lagoon, pool or beach access (74 %) and "exclusive" (71 %) say nothing of the kind and are not here.
-# Shared bathroom, no window, day use, duplex and penthouse are too rare there to measure: a guest given the other room would have a plain reason to complain.
+# type, class and bedrooms are one room in 76 % of the cases; when only one of them says "triple", "connecting", "private pool" or one of these suite names, in 0 to 9 %,
+# with "terrace" 18 %, with "studio" 26 %. Their stated sizes differ more often too (scripts/train/room_rules.py, reports/models/room_rules.json). Lagoon, pool or beach access (74 %) and "exclusive" (71 %) say nothing of the kind and are not here.
+# Shared bathroom, no window, day use, duplex and penthouse are rare there (duplex: 4 of 10): a guest given the other room would have a plain reason to complain.
 TELLING_FEATS = ("private_pool", "connecting", "terrace", "shared_bathroom", "no_window", "day_use")
 TELLING_WORDS = frozenset("studio loft xl diplomatic amiri ambassador imperial duplex penthouse".split())
 REPS = 4  # names that speak for a key when two keys are compared
@@ -350,6 +351,17 @@ def proper(p: ParsedRoom, own: set) -> tuple:
     seen = "view" in low or "facing" in low
     poolside = "access" in low
     return tuple(t for t in p.name_tokens if t not in own and t not in NOT_A_NAME and t != p.room_type and not (seen and t in ONLY_A_VIEW) and not (poolside and t in ("pool", "beach", "private")))
+
+
+def capacity(p: ParsedRoom) -> int:
+    """Guests a name promises, from three on; 0 when it does not say."""
+    return max([GUESTS.get(b, 0) for b in p.beds] or [0])
+
+
+def key_of(name: str, hotel: str) -> tuple:
+    """The family key of one raw room name of a hotel."""
+    p = parse_room(split_perks(name)[0])
+    return family_key(p, capacity(p), set(normalise(hotel or "").split()))
 
 
 def family_key(p: ParsedRoom, capacity: int, own: set) -> tuple:

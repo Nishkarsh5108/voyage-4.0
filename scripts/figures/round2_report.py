@@ -1,13 +1,13 @@
 """Writes reports/round2_results.md from the result files. Every number comes from a file; nothing is typed by hand.
 
-Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels,ai_labels,ai_labels_second}.json (missing ones are skipped and listed)
+Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels,ai_labels,ai_labels_second,room_rules}.json (missing ones are skipped and listed)
 Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\figures\\round2_report.py
 """
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels", "ai_labels", "ai_labels_second")
+PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels", "ai_labels", "ai_labels_second", "room_rules")
 J = {k: json.loads(p.read_text(encoding="utf-8")) for k in PARTS
      if (p := ROOT / f"reports/models/{k}.json").exists()}
 n, pc = lambda x: f"{x:,.0f}", lambda x, d=1: f"{100 * x:.{d}f}%"
@@ -112,32 +112,73 @@ def span(v):
     return f"{pc(v['share_right'])} ({100 * v['interval_95'][0]:.0f} to {100 * v['interval_95'][1]:.0f}%)"
 
 
+NUMBER = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+
+def judge_table(A, word):
+    """Every judge alone, and the result without our own."""
+    w = list(A["each_judge"])
+    cols = [A["each_judge"][x]["decisions"] for x in w] + [A["without_judge_1"]["decisions"], A["decisions"]]
+    table([word, *[x.capitalize() for x in w], "Majority without judge 1", "Majority of all"], [[t, *[pc(c[k]["share_right"]) for c in cols]] for k, t in KINDS.items() if k in A["decisions"]])
+    g = A["judges_with_each_other"].values()
+    o.extend([f"Two judges agree on {pc(min(x['agree'] for x in g))} to {pc(max(x['agree'] for x in g))} of the pairs that both could decide (kappa {min(x['kappa'] for x in g):.2f} to {max(x['kappa'] for x in g):.2f}). "
+              f"On {n(A['pairs_where_all_sure_judges_agree'])} of {n(A['answers'])} pairs nobody who was sure contradicts another."
+              + "".join(f" {x[0].capitalize()} and {' and '.join(x[1:])} are models of one maker, so their votes are less independent than they look; the column without judge 1 shows that the result does not hang on it." for x in A.get("same_maker", [])), ""])
+
+
 if A := J.get("ai_labels"):
+    many = A["judges"] > 1
     o += ["## 6. Independent judges", "",
-          f"**AI judges.** {n(A['answers'])} of Canon's decisions on TBO's catalogue were judged from the text alone by AI language models. The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. Ten pairs per judge, each judge starting fresh, none of them shown "
+          f"**AI judges, first set.** {n(A['answers'])} decisions of Canon as it was on 16 Dec, on TBO's catalogue, were judged from the text alone by "
+          + (f"{NUMBER[A['judges']]} AI language models, each on its own. The majority of those that were sure counts, a tie counts as \"cannot tell\"" if many else "an AI language model")
+          + ". The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. The judges were asked to work in batches of ten pairs, each batch starting fresh, and none was shown "
           "Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.", ""]
     verdicts(A["decisions"])
     o += [f"The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support {span(A['all_rooms_joined'])} of all room joins, most of which are easy because both names state the same facts, "
-          f"and {span(A['all_hotels_joined'])} of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair. "
-          f"Where a judge was sure of itself it agreed with Canon {pc(A['by_confidence']['high']['share_right'])} of the time, where it was not {pc(A['by_confidence']['low']['share_right'])}.", ""]
+          f"and {span(A['all_hotels_joined'])} of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair.", ""]
+    if many:
+        o += ["Share of Canon's decisions that each judge supports:", ""]
+        judge_table(A, "Canon's decision")
 if (A := J.get("ai_labels")) and (B := J.get("ai_labels_second")):
-    o += ["**After the fixes.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would "
-          f"prove nothing. So {n(B['answers'])} new pairs were drawn from the corrected Canon, none of them in the first set, and judged the same way"
-          + (f", this time by {B['judges']} different AI models whose majority counts" if B.get("judges", 1) > 1 else "") + ".", ""]
+    same = B["judges"] == A["judges"]
+    F = A if same else A["each_judge"]["judge 1"]
+    o += ["**After the fixes, second set.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again "
+          f"would prove nothing. So {n(B['answers'])} new pairs were drawn from the corrected Canon, none of them in the first set."
+          + ("" if same else " So far only judge 1 has read them, so both columns below are judge 1 alone."), ""]
     cell = lambda d, k: f"{pc(d[k]['share_right'])} ({rng(d[k]['right'], d[k]['right'] + d[k]['wrong'])})" if k in d else "new"  # noqa: E731
     table(["Canon's decision", "Occurs now", "First set, before", "Second set, after", "Judge disagrees, after", "Cannot tell, after"],
-          [[w, n(B["decisions"][k]["population"]), cell(A["decisions"], k), cell(B["decisions"], k), B["decisions"][k]["wrong"], B["decisions"][k]["cannot_tell"]] for k, w in KINDS.items() if k in B["decisions"]])
-    o += [f"Counted as often as they occur, the judges now support {span(B['all_rooms_joined'])} of all room joins (before: {span(A['all_rooms_joined'])}) and {span(B['all_hotels_joined'])} of the hotel joins (before: {span(A['all_hotels_joined'])}).", ""]
-    for who, x in (B.get("judges_with_each_other") or {}).items():
-        o += [f"- {who}: agree on {pc(x['agree'])} of {n(x['both_sure'])} pairs (kappa {x['kappa']:.2f})"]
-    o += [""] if B.get("judges_with_each_other") else []
+          [[w, n(B["decisions"][k]["population"]), cell(F["decisions"], k), cell(B["decisions"], k), B["decisions"][k]["wrong"], B["decisions"][k]["cannot_tell"]] for k, w in KINDS.items() if k in B["decisions"]])
+    o += [f"Counted as often as they occur, {'the judges support' if same else 'judge 1 supports'} {span(B['all_rooms_joined'])} of all room joins (before: {span(F['all_rooms_joined'])}) and {span(B['all_hotels_joined'])} of the hotel joins (before: "
+          f"{span(F['all_hotels_joined'])}). The ranges for rooms overlap, so this does not show that room joins got better or worse overall.", ""]
+    if B["judges"] > 1:
+        judge_table(B, "Canon's decision, second set")
+if (A := J.get("ai_labels")) and (N := A.get("today")):
+    d, w = N["decisions"], N["room_joins_given_up"]
+    k, t = d["joined, different wording"], w["only one name says triple"]
+    s_ = lambda c: f"{n(c.get('judges_join', 0))} they would join, {n(c.get('judges_keep_apart', 0))} they would keep apart, {n(c.get('cannot_tell', 0))} they cannot tell"  # noqa: E731
+    h = d["hotels joined"]
+    o += [f"**What the fixes cost.** Today's Canon on the first set again. This is no blind test, because the rules were made from these answers. Of the {n(sum(k['joined'].values()) + sum(k['apart'].values()))} rooms joined under different wording, "
+          f"{n(sum(k['joined'].values()))} are still joined ({s_(k['joined'])}) and {n(sum(k['apart'].values()))} are now kept apart ({s_(k['apart'])}). So the stricter rules avoid wrong joins, and they also give up joins the judges would make. "
+          f"Of the {n(sum(h['joined'].values()) + sum(h['apart'].values()))} hotel pairs, {n(sum(h['joined'].values()))} are still joined ({s_(h['joined'])}) and {n(sum(h['apart'].values()))} now go to a person ({s_(h['apart'])}).", ""]
+    if U := J.get("room_rules"):
+        a, b = U["training_hotels"], U["other_hotels"]
+        o += [f"The largest group among the {n(sum(k['apart'].values()))} are the {n(sum(t.values()))} pairs where only one name says \"triple\": the judges would join {n(t.get('judges_join', 0))} of them. They read the text only. Photos and stated sizes, "
+              "which the rules do not read either, say something else. Two names of one hotel, alike except for this one fact:", ""]
+        name = {"nothing": "nothing (yardstick)", "triple": "triple", "terrace": "terrace", "private_pool": "private pool", "connecting": "connecting rooms"}
+        lab = lambda x: f"{pc(x['share_one_room'], 0)} of {n(x['one_room'] + x['different'])}" if x else "none"  # noqa: E731
+        siz = lambda x: f"{pc(x['sizes_differ_mean_of_hotels'], 0)} in {n(x['hotels'])} hotels" if x else "none"  # noqa: E731
+        table(["Said by one name only", "One room by photos and size, training hotels", "Same, other hotels", "Sizes over 20% apart, training hotels", "Same, other hotels"],
+              [[v, lab(a[f]["labels"]), lab(b[f]["labels"]), siz(a[f]["sizes"]), siz(b[f]["sizes"])] for f, v in name.items()])
+        o += [f"The sizes are the mean over hotels, so that one hotel with many names does not decide. The stated size of a triple is far from that of the room without that word {a['triple']['sizes']['sizes_differ_mean_of_hotels'] / a['nothing']['sizes']['sizes_differ_mean_of_hotels']:.0f} "
+              f"times as often as two names that say the same. So the rule stays. The price is that some rooms are shown twice; the other way round, a guest who booked three beds could get a room with one. "
+              "The evidence for a terrace and a private pool is thinner, and for the private pool the two groups of hotels disagree.", ""]
 if H := J.get("human_labels"):
     g = (J.get("ai_labels") or {}).get("against_a_person") or []
     o += [f"**{'One person' if H['people'] == 1 else n(H['people']) + ' people'}** from the team, not a hotel specialist and at times helped by an AI chat, answered {' and '.join(n(x) for x in H['answers'].values())} of the room pairs, also without seeing Canon's decision.", ""]
     verdicts(H["decisions"])
     for x in g:
-        o += [f"On the {n(x['both_sure'])} pairs that both the person and an AI judge could decide, they agree {pc(x['agree'])} of the time (kappa {x['kappa']:.2f}). In {n(x['first_joins_second_not'])} of the {n(x['first_joins_second_not'] + x['second_joins_first_not'])} "
-              f"pairs they split on, the person would join and the AI would not. On the {n(x['both_give_the_same_answer'])} pairs where both give the same answer, Canon agrees with them on {n(x['of_these_canon_agrees'])} "
+        o += [f"On the {n(x['both_sure'])} pairs that both the person and the AI judges could decide, they agree {pc(x['agree'])} of the time (kappa {x['kappa']:.2f}). In {n(x['first_joins_second_not'])} of the {n(x['first_joins_second_not'] + x['second_joins_first_not'])} "
+              f"pairs they split on, the person would join and the AI judges would not. On the {n(x['both_give_the_same_answer'])} pairs where both give the same answer, Canon agrees with them on {n(x['of_these_canon_agrees'])} "
               f"({pc(x['of_these_canon_agrees'] / x['both_give_the_same_answer'])}). So the judges are not an exact truth either: what counts as the same room is open to judgement when one name says more than the other.", ""]
 gone = [k for k in PARTS if k not in J]
 if gone:

@@ -87,5 +87,5 @@ card. The mapping is a plain table, so it can be copied to as many machines as t
 
 - TBO's staging API returns one merged stream and does not name suppliers. The view with many suppliers uses simulated ones: their hotels and room names
   are real, who sells what at which price is invented.
-- The automatic labels contain errors: suppliers mistype sizes, reuse photos and share phone numbers. Where a number was judged by people, the report says so.
+- The automatic labels contain errors: suppliers mistype sizes, reuse photos and share phone numbers. Where a number was judged by people or by AI models, the report says so and keeps the two apart.
 - TBO's catalogue was available for Dubai and Delhi. The worldwide test uses open data.

@@ -5,6 +5,10 @@ AI      data/processed/labels/ai-labels.json             -> reports/models/ai_la
         data/processed/labels/answers/<judge>*.txt       -> further AI judges: their replies to pairs_for_other_ais.json, saved as they came, in one file or several
 
 With more than one AI judge the majority of those that were sure counts, a tie is "cannot tell", and the judges' agreement with each other is reported.
+Our own judge is judge 1, the others are numbered in the order of their file names. data/processed/labels/judges.json may say which of them are models of
+one maker, {"same_maker": [["ours", "<judge>"]]}: their votes are less independent than they look, so the result without judge 1 is reported too.
+
+"today" puts the present Canon against the same answers. Rules made because of a set have seen its answers, so this is no blind test. It shows what they cost.
 
 Neither sees Canon's decision or score. The two are never mixed: the AI answers are not called human labels, and the pairs both judged show how far the
 AI agrees with a person. For every kind of decision: the share that the judge supports, with a 95 % Wilson interval, "cannot tell" left out.
@@ -15,6 +19,7 @@ Counts only are written to reports/. Usage : .venv\\Scripts\\python.exe -X utf8 
 """
 import json
 import math
+import pickle
 import re
 import sys
 from collections import Counter
@@ -109,6 +114,29 @@ def decisions(judges: list) -> dict:
     return out
 
 
+def today(m: dict) -> dict:
+    """The present Canon on the same pairs: what it still joins or keeps apart, and what it now decides the other way, against the judges' answers."""
+    sys.path.insert(0, str(ROOT))
+    from canon.roomgroup import key_of, telling
+    E = pickle.loads((ROOT / "data/processed/room_evidence.pkl").read_bytes())
+    hotel = pickle.loads((ROOT / "data/processed/room_books.pkl").read_bytes())["names"]
+    can = pd.read_parquet(ROOT / "data/processed/tbo_canonical.parquet").set_index("code")["canonical"].to_dict()
+    word = lambda v: "cannot_tell" if v is None else "judges_join" if v else "judges_keep_apart"  # noqa: E731
+    out, why = {}, {"only one name says triple": Counter(), "another reason": Counter()}
+    for i, r in K.iterrows():
+        if i.startswith("hotel"):
+            now = can.get(r.a) == can.get(r.b)
+        else:
+            of = {n: f for f, v in E[r.cid].items() for q in v["parts"] for n in q["names"]}
+            now = of[r.a] == of[r.b]
+        was, v = "joined" in r.kind, word(yes(i, m[i]) if i in m else None)
+        out.setdefault(r.kind, {"joined": Counter(), "apart": Counter()})["joined" if now else "apart"][v] += 1
+        if was and not now and i.startswith("room"):
+            t = telling(key_of(r.a, hotel[r.cid])) ^ telling(key_of(r.b, hotel[r.cid]))
+            why["only one name says triple" if t == {"triple"} else "another reason"][v] += 1
+    return {"decisions": out, "room_joins_given_up": why}
+
+
 def agreement(x: dict, y: dict) -> dict | None:
     """On the question that matters to Canon: join or not. Pairs on which either could not tell are counted apart."""
     both = [(yes(i, x[i]), yes(i, y[i])) for i in x if i in y]
@@ -137,6 +165,12 @@ def where_both_agree(x: dict, y: dict) -> dict:
     return {"both_give_the_same_answer": len(v), "of_these_canon_agrees": sum(v)}
 
 
+def joins(D: dict) -> dict:
+    """The page holds many more hard joins than the catalogue does, so the share for all joins weighs each kind by how often it occurs."""
+    return {f"all_{what}_joined": weighted([D[k] for k in kinds if k in D and D[k]["share_right"] is not None])
+            for what, kinds in (("rooms", ("joined, different wording", "joined, same facts")), ("hotels", ("hotels joined", "hotels joined by the chain rule")))}
+
+
 def save(name: str, d: dict) -> None:
     (ROOT / f"reports/models/{name}.json").write_text(json.dumps(d, indent=1), encoding="utf-8")
     print(name, json.dumps(d, indent=1))
@@ -153,20 +187,25 @@ if P:
 if (L / "ai-labels.json").exists():
     raw = load(L / "ai-labels.json")["answers"]
     J = {"ours": {i: v["answer"] for i, v in raw.items()}, **replies()}
-    A = J["ours"] if len(J) == 1 else majority(list(J.values()))
+    number = {w: f"judge {k}" for k, w in enumerate(J, 1)}
+    print("numbers used in the report:", number)
+    J = {number[w]: a for w, a in J.items()}
+    A = J["judge 1"] if len(J) == 1 else majority(list(J.values()))
     D = decisions([A])
-    res = {"answers": len(A), "judges": len(J), "decisions": D, "by_confidence": {}}
+    res = {"answers": len(A), "judges": len(J), "decisions": D, **joins(D), "by_confidence": {}}
     if len(J) > 1:
-        res["each_judge"] = {w: {"answers": len(a), "decisions": {k: {q: v[q] for q in ("right", "wrong", "cannot_tell", "share_right")} for k, v in decisions([a]).items()}} for w, a in J.items()}
+        res["each_judge"] = {w: {"answers": len(a), "decisions": (d := decisions([a])), **joins(d)} for w, a in J.items()}
+        rest = decisions([majority([a for w, a in J.items() if w != "judge 1"])])
+        res["without_judge_1"] = {"decisions": rest, **joins(rest)}
+        if (f := ROOT / "data/processed/labels/judges.json").exists():
+            res["same_maker"] = [g for x in json.loads(f.read_text(encoding="utf-8"))["same_maker"] if len(g := [number[w] for w in x if w in number]) > 1]
         res["judges_with_each_other"] = {f"{x} and {y}": agreement(J[x], J[y]) for x, y in combinations(J, 2)}
         a = [len({yes(i, j[i]) for j in J.values() if i in j and yes(i, j[i]) is not None}) for i in K.index]
         res["pairs_where_all_sure_judges_agree"] = sum(x == 1 for x in a)
     for c in ("high", "medium", "low"):
         ids = [i for i, v in raw.items() if v["confidence"] == c]
-        v = [yes(i, J["ours"][i]) == ("joined" in K.kind[i]) for i in ids if yes(i, J["ours"][i]) is not None]
+        v = [yes(i, J["judge 1"][i]) == ("joined" in K.kind[i]) for i in ids if yes(i, J["judge 1"][i]) is not None]
         res["by_confidence"][c] = {"answers": len(ids), "supports_canon": sum(v), "against": len(v) - sum(v), **share(sum(v), len(v) - sum(v))}
-    # the page holds many more hard joins than the catalogue does, so the share for all joins weighs each kind by how often it occurs
-    for what, kinds in (("rooms", ("joined, different wording", "joined, same facts")), ("hotels", ("hotels joined", "hotels joined by the chain rule"))):
-        res[f"all_{what}_joined"] = weighted([D[k] for k in kinds if k in D and D[k]["share_right"] is not None])
+    res["today"] = today(A)
     res["against_a_person"] = [{**g, **where_both_agree(a, A)} for a in P.values() if (g := agreement(a, A))]
     save("ai_labels" + TAIL, res)

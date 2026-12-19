@@ -69,11 +69,12 @@ def text_only(x: dict) -> dict:
 PER_REPLY = 40
 PROMPT = INSTRUCTIONS.split("## Output")[0].replace("Your batch file\nholds 10 pairs of records.", "The list \"pairs\" in this\nfile holds {n} pairs of records, each with a \"left\" and a \"right\" record.") + """## Output
 
-Judge by reading, not with a script. Work through "pairs" in order, {k} pairs per reply. After each {k}, stop and wait until I write "next". Every reply is one JSON code block and nothing else:
+Judge by reading, not with a script. If you can start subagents, start {b} fresh ones for {t} pairs each, give each of them only this text and its {t} pairs, and put their answers
+together into one JSON file. If you cannot, work through "pairs" in order, {k} pairs per reply: after each {k}, stop and wait until I write "next". The answer is JSON and nothing else:
 
 [{{"id": "room-1", "answer": "same", "confidence": "high", "reason": "a few words naming what decided it"}}]
 
-"confidence" is "high", "medium" or "low". Use the ids of the file. Leave no pair out, and do not change your standard from one reply to the next.
+"confidence" is "high", "medium" or "low". Use the ids of the file. Leave no pair out, and do not change your standard on the way.
 """
 
 
@@ -83,7 +84,7 @@ def export():
         t = text_only(x)
         pairs.append({"id": t["id"], "type": t["type"], **({"hotel": t["hotel"]} if t["type"] == "room" else {"metres": t["metres"]}), "left": t["a"], "right": t["b"]})
     f = L / "pairs_for_other_ais.json"
-    f.write_text(json.dumps({"prompt": PROMPT.format(n=len(pairs), k=PER_REPLY), "pairs": pairs}, ensure_ascii=False, indent=1), encoding="utf-8")
+    f.write_text(json.dumps({"prompt": PROMPT.format(n=len(pairs), k=PER_REPLY, t=N, b=-(-len(pairs) // N)), "pairs": pairs}, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f, f"{f.stat().st_size / 1024:.0f} KB,", len(pairs), "pairs, page version", VERSION)
 
 

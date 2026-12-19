@@ -87,6 +87,22 @@
    "population": 841
   }
  },
+ "all_rooms_joined": {
+  "population": 6341,
+  "share_right": 0.9391,
+  "interval_95": [
+   0.8604,
+   0.9693
+  ]
+ },
+ "all_hotels_joined": {
+  "population": 262,
+  "share_right": 1.0,
+  "interval_95": [
+   0.937,
+   1.0
+  ]
+ },
  "by_confidence": {
   "high": {
    "answers": 203,
@@ -119,21 +135,63 @@
    ]
   }
  },
- "all_rooms_joined": {
-  "population": 6341,
-  "share_right": 0.9391,
-  "interval_95": [
-   0.8604,
-   0.9693
-  ]
- },
- "all_hotels_joined": {
-  "population": 262,
-  "share_right": 1.0,
-  "interval_95": [
-   0.937,
-   1.0
-  ]
+ "today": {
+  "decisions": {
+   "joined, same facts": {
+    "joined": {
+     "judges_join": 57,
+     "judges_keep_apart": 3
+    },
+    "apart": {}
+   },
+   "kept apart, close": {
+    "joined": {},
+    "apart": {
+     "judges_keep_apart": 50,
+     "judges_join": 28,
+     "cannot_tell": 2
+    }
+   },
+   "joined, different wording": {
+    "joined": {
+     "judges_keep_apart": 17,
+     "judges_join": 90,
+     "cannot_tell": 3
+    },
+    "apart": {}
+   },
+   "kept apart, random": {
+    "joined": {},
+    "apart": {
+     "judges_join": 4,
+     "judges_keep_apart": 25,
+     "cannot_tell": 1
+    }
+   },
+   "hotels joined": {
+    "joined": {
+     "judges_join": 50
+    },
+    "apart": {}
+   },
+   "hotels joined by the chain rule": {
+    "joined": {
+     "judges_join": 30
+    },
+    "apart": {}
+   },
+   "hotels kept apart, close": {
+    "joined": {},
+    "apart": {
+     "judges_join": 9,
+     "judges_keep_apart": 31
+    }
+   }
+  },
+  "room_joins_given_up": {
+   "only one name says triple": {},
+   "another reason": {}
+  }
  },
  "against_a_person": []
 }

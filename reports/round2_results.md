@@ -117,20 +117,33 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 
 ## 6. Independent judges
 
-**AI judges.** 400 of Canon's decisions on TBO's catalogue were judged from the text alone by AI language models. The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. Ten pairs per judge, each judge starting fresh, none of them shown Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.
+**AI judges, first set.** 400 decisions of Canon as it was on 16 Dec, on TBO's catalogue, were judged from the text alone by four AI language models, each on its own. The majority of those that were sure counts, a tie counts as "cannot tell". The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. The judges were asked to work in batches of ten pairs, each batch starting fresh, and none was shown Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.
 
 | Canon's decision | How often it occurs | Judge agrees | Judge disagrees | Cannot tell | Share that agrees | 95 % range |
 |---|---:|---:|---:|---:|---:|---:|
 | rooms joined, same facts in both names | 5,700 | 58 | 1 | 1 | 98.3% | 91 to 100% |
-| rooms joined, different wording | 488 | 82 | 26 | 2 | 75.9% | 67 to 83% |
+| rooms joined, different wording | 488 | 86 | 16 | 8 | 84.3% | 76 to 90% |
 | rooms kept apart, any pair | 849 | 29 | 1 | 0 | 96.7% | 83 to 99% |
-| rooms kept apart, the closest calls | 385 | 47 | 30 | 3 | 61.0% | 50 to 71% |
-| hotels joined | 174 | 63 | 6 | 1 | 91.3% | 82 to 96% |
-| hotels kept apart, the closest calls | 2,348 | 34 | 14 | 2 | 70.8% | 57 to 82% |
+| rooms kept apart, the closest calls | 385 | 41 | 32 | 7 | 56.2% | 45 to 67% |
+| hotels joined | 174 | 64 | 6 | 0 | 91.4% | 83 to 96% |
+| hotels kept apart, the closest calls | 2,348 | 36 | 14 | 0 | 72.0% | 58 to 83% |
 
-The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support 96.5% (90 to 98%) of all room joins, most of which are easy because both names state the same facts, and 91.3% (82 to 96%) of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair. Where a judge was sure of itself it agreed with Canon 90.2% of the time, where it was not 42.9%.
+The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support 97.2% (90 to 99%) of all room joins, most of which are easy because both names state the same facts, and 91.4% (83 to 96%) of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair.
 
-**After the fixes.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would prove nothing. So 400 new pairs were drawn from the corrected Canon, none of them in the first set, and judged the same way.
+Share of Canon's decisions that each judge supports:
+
+| Canon's decision | Judge 1 | Judge 2 | Judge 3 | Judge 4 | Majority without judge 1 | Majority of all |
+|---|---:|---:|---:|---:|---:|---:|
+| rooms joined, same facts in both names | 98.3% | 98.3% | 98.3% | 98.3% | 98.3% | 98.3% |
+| rooms joined, different wording | 75.9% | 85.2% | 73.4% | 88.0% | 84.4% | 84.3% |
+| rooms kept apart, any pair | 96.7% | 93.3% | 96.7% | 96.4% | 96.7% | 96.7% |
+| rooms kept apart, the closest calls | 61.0% | 50.6% | 68.1% | 55.3% | 55.1% | 56.2% |
+| hotels joined | 91.3% | 91.3% | 94.3% | 91.3% | 91.4% | 91.4% |
+| hotels kept apart, the closest calls | 70.8% | 71.4% | 73.9% | 71.7% | 72.0% | 72.0% |
+
+Two judges agree on 91.9% to 95.6% of the pairs that both could decide (kappa 0.82 to 0.90). On 351 of 400 pairs nobody who was sure contradicts another. Judge 1 and judge 2 are models of one maker, so their votes are less independent than they look; the column without judge 1 shows that the result does not hang on it.
+
+**After the fixes, second set.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would prove nothing. So 400 new pairs were drawn from the corrected Canon, none of them in the first set. So far only judge 1 has read them, so both columns below are judge 1 alone.
 
 | Canon's decision | Occurs now | First set, before | Second set, after | Judge disagrees, after | Cannot tell, after |
 |---|---:|---:|---:|---:|---:|
@@ -142,7 +155,21 @@ The hard kinds are sampled more often than they occur. Counted as often as they 
 | hotels joined by the chain rule | 109 | new | 100.0% (89 to 100%) | 0 | 0 |
 | hotels kept apart, the closest calls | 2,296 | 70.8% (57 to 82%) | 77.5% (62 to 88%) | 9 | 0 |
 
-Counted as often as they occur, the judges now support 93.9% (86 to 97%) of all room joins (before: 96.5% (90 to 98%)) and 100.0% (94 to 100%) of the hotel joins (before: 91.3% (82 to 96%)).
+Counted as often as they occur, judge 1 supports 93.9% (86 to 97%) of all room joins (before: 96.5% (90 to 98%)) and 100.0% (94 to 100%) of the hotel joins (before: 91.3% (82 to 96%)). The ranges for rooms overlap, so this does not show that room joins got better or worse overall.
+
+**What the fixes cost.** Today's Canon on the first set again. This is no blind test, because the rules were made from these answers. Of the 110 rooms joined under different wording, 70 are still joined (58 they would join, 6 they would keep apart, 6 they cannot tell) and 40 are now kept apart (28 they would join, 10 they would keep apart, 2 they cannot tell). So the stricter rules avoid wrong joins, and they also give up joins the judges would make. Of the 70 hotel pairs, 62 are still joined (62 they would join, 0 they would keep apart, 0 they cannot tell) and 8 now go to a person (2 they would join, 6 they would keep apart, 0 they cannot tell).
+
+The largest group among the 40 are the 18 pairs where only one name says "triple": the judges would join 17 of them. They read the text only. Photos and stated sizes, which the rules do not read either, say something else. Two names of one hotel, alike except for this one fact:
+
+| Said by one name only | One room by photos and size, training hotels | Same, other hotels | Sizes over 20% apart, training hotels | Same, other hotels |
+|---|---:|---:|---:|---:|
+| nothing (yardstick) | 76% of 5,772 | 75% of 3,406 | 8% in 986 hotels | 10% in 655 hotels |
+| triple | 9% of 127 | 11% of 73 | 32% in 105 hotels | 44% in 68 hotels |
+| terrace | 18% of 88 | 41% of 49 | 28% in 30 hotels | 33% in 21 hotels |
+| private pool | 3% of 30 | 93% of 14 | 50% in 12 hotels | 28% in 3 hotels |
+| connecting rooms | 3% of 87 | 21% of 19 | 52% in 31 hotels | 35% in 11 hotels |
+
+The sizes are the mean over hotels, so that one hotel with many names does not decide. The stated size of a triple is far from that of the room without that word 4 times as often as two names that say the same. So the rule stays. The price is that some rooms are shown twice; the other way round, a guest who booked three beds could get a room with one. The evidence for a terrace and a private pool is thinner, and for the private pool the two groups of hotels disagree.
 
 **One person** from the team, not a hotel specialist and at times helped by an AI chat, answered 117 of the room pairs, also without seeing Canon's decision.
 
@@ -153,4 +180,4 @@ Counted as often as they occur, the judges now support 93.9% (86 to 97%) of all 
 | rooms kept apart, any pair | 849 | 9 | 2 | 0 | 81.8% | 52 to 95% |
 | rooms kept apart, the closest calls | 385 | 13 | 15 | 2 | 46.4% | 30 to 64% |
 
-On the 112 pairs that both the person and an AI judge could decide, they agree 76.8% of the time (kappa 0.47). In 20 of the 26 pairs they split on, the person would join and the AI would not. On the 86 pairs where both give the same answer, Canon agrees with them on 77 (89.5%). So the judges are not an exact truth either: what counts as the same room is open to judgement when one name says more than the other.
+On the 105 pairs that both the person and the AI judges could decide, they agree 80.0% of the time (kappa 0.53). In 15 of the 21 pairs they split on, the person would join and the AI judges would not. On the 84 pairs where both give the same answer, Canon agrees with them on 75 (89.3%). So the judges are not an exact truth either: what counts as the same room is open to judgement when one name says more than the other.

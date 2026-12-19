@@ -1,40 +1,40 @@
 {
  "answers": 400,
- "judges": 1,
+ "judges": 4,
  "decisions": {
   "hotels joined": {
-   "right": 63,
+   "right": 64,
    "wrong": 6,
    "judges_disagree": 0,
-   "cannot_tell": 1,
-   "share_right": 0.913,
+   "cannot_tell": 0,
+   "share_right": 0.9143,
    "interval_95": [
-    0.823,
-    0.9595
+    0.8253,
+    0.9601
    ],
    "population": 174
   },
   "hotels kept apart, close": {
-   "right": 34,
+   "right": 36,
    "wrong": 14,
    "judges_disagree": 0,
-   "cannot_tell": 2,
-   "share_right": 0.7083,
+   "cannot_tell": 0,
+   "share_right": 0.72,
    "interval_95": [
-    0.5682,
-    0.8176
+    0.5833,
+    0.8253
    ],
    "population": 2348
   },
   "joined, different wording": {
-   "right": 82,
-   "wrong": 26,
+   "right": 86,
+   "wrong": 16,
    "judges_disagree": 0,
-   "cannot_tell": 2,
-   "share_right": 0.7593,
+   "cannot_tell": 8,
+   "share_right": 0.8431,
    "interval_95": [
-    0.6706,
-    0.8301
+    0.7603,
+    0.9011
    ],
    "population": 488
   },
@@ -51,14 +51,14 @@
    "population": 5700
   },
   "kept apart, close": {
-   "right": 47,
-   "wrong": 30,
+   "right": 41,
+   "wrong": 32,
    "judges_disagree": 0,
-   "cannot_tell": 3,
-   "share_right": 0.6104,
+   "cannot_tell": 7,
+   "share_right": 0.5616,
    "interval_95": [
-    0.4987,
-    0.7116
+    0.4476,
+    0.6695
    ],
    "population": 385
   },
@@ -74,6 +74,22 @@
    ],
    "population": 849
   }
+ },
+ "all_rooms_joined": {
+  "population": 6188,
+  "share_right": 0.9721,
+  "interval_95": [
+   0.9044,
+   0.9857
+  ]
+ },
+ "all_hotels_joined": {
+  "population": 174,
+  "share_right": 0.9143,
+  "interval_95": [
+   0.8253,
+   0.9601
+  ]
  },
  "by_confidence": {
   "high": {
@@ -107,36 +123,637 @@
    ]
   }
  },
- "all_rooms_joined": {
-  "population": 6188,
-  "share_right": 0.9655,
-  "interval_95": [
-   0.8978,
-   0.9794
-  ]
+ "each_judge": {
+  "judge 1": {
+   "answers": 400,
+   "decisions": {
+    "hotels joined": {
+     "right": 63,
+     "wrong": 6,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.913,
+     "interval_95": [
+      0.823,
+      0.9595
+     ],
+     "population": 174
+    },
+    "hotels kept apart, close": {
+     "right": 34,
+     "wrong": 14,
+     "judges_disagree": 0,
+     "cannot_tell": 2,
+     "share_right": 0.7083,
+     "interval_95": [
+      0.5682,
+      0.8176
+     ],
+     "population": 2348
+    },
+    "joined, different wording": {
+     "right": 82,
+     "wrong": 26,
+     "judges_disagree": 0,
+     "cannot_tell": 2,
+     "share_right": 0.7593,
+     "interval_95": [
+      0.6706,
+      0.8301
+     ],
+     "population": 488
+    },
+    "joined, same facts": {
+     "right": 58,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.9831,
+     "interval_95": [
+      0.91,
+      0.997
+     ],
+     "population": 5700
+    },
+    "kept apart, close": {
+     "right": 47,
+     "wrong": 30,
+     "judges_disagree": 0,
+     "cannot_tell": 3,
+     "share_right": 0.6104,
+     "interval_95": [
+      0.4987,
+      0.7116
+     ],
+     "population": 385
+    },
+    "kept apart, random": {
+     "right": 29,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 0,
+     "share_right": 0.9667,
+     "interval_95": [
+      0.8333,
+      0.9941
+     ],
+     "population": 849
+    }
+   },
+   "all_rooms_joined": {
+    "population": 6188,
+    "share_right": 0.9655,
+    "interval_95": [
+     0.8978,
+     0.9794
+    ]
+   },
+   "all_hotels_joined": {
+    "population": 174,
+    "share_right": 0.913,
+    "interval_95": [
+     0.823,
+     0.9595
+    ]
+   }
+  },
+  "judge 2": {
+   "answers": 400,
+   "decisions": {
+    "hotels joined": {
+     "right": 63,
+     "wrong": 6,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.913,
+     "interval_95": [
+      0.823,
+      0.9595
+     ],
+     "population": 174
+    },
+    "hotels kept apart, close": {
+     "right": 35,
+     "wrong": 14,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.7143,
+     "interval_95": [
+      0.5759,
+      0.8215
+     ],
+     "population": 2348
+    },
+    "joined, different wording": {
+     "right": 92,
+     "wrong": 16,
+     "judges_disagree": 0,
+     "cannot_tell": 2,
+     "share_right": 0.8519,
+     "interval_95": [
+      0.7728,
+      0.9067
+     ],
+     "population": 488
+    },
+    "joined, same facts": {
+     "right": 58,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.9831,
+     "interval_95": [
+      0.91,
+      0.997
+     ],
+     "population": 5700
+    },
+    "kept apart, close": {
+     "right": 40,
+     "wrong": 39,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.5063,
+     "interval_95": [
+      0.3984,
+      0.6137
+     ],
+     "population": 385
+    },
+    "kept apart, random": {
+     "right": 28,
+     "wrong": 2,
+     "judges_disagree": 0,
+     "cannot_tell": 0,
+     "share_right": 0.9333,
+     "interval_95": [
+      0.7868,
+      0.9815
+     ],
+     "population": 849
+    }
+   },
+   "all_rooms_joined": {
+    "population": 6188,
+    "share_right": 0.9728,
+    "interval_95": [
+     0.9051,
+     0.9863
+    ]
+   },
+   "all_hotels_joined": {
+    "population": 174,
+    "share_right": 0.913,
+    "interval_95": [
+     0.823,
+     0.9595
+    ]
+   }
+  },
+  "judge 3": {
+   "answers": 400,
+   "decisions": {
+    "hotels joined": {
+     "right": 66,
+     "wrong": 4,
+     "judges_disagree": 0,
+     "cannot_tell": 0,
+     "share_right": 0.9429,
+     "interval_95": [
+      0.8621,
+      0.9776
+     ],
+     "population": 174
+    },
+    "hotels kept apart, close": {
+     "right": 34,
+     "wrong": 12,
+     "judges_disagree": 0,
+     "cannot_tell": 4,
+     "share_right": 0.7391,
+     "interval_95": [
+      0.5974,
+      0.844
+     ],
+     "population": 2348
+    },
+    "joined, different wording": {
+     "right": 80,
+     "wrong": 29,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.7339,
+     "interval_95": [
+      0.6441,
+      0.8079
+     ],
+     "population": 488
+    },
+    "joined, same facts": {
+     "right": 58,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.9831,
+     "interval_95": [
+      0.91,
+      0.997
+     ],
+     "population": 5700
+    },
+    "kept apart, close": {
+     "right": 49,
+     "wrong": 23,
+     "judges_disagree": 0,
+     "cannot_tell": 8,
+     "share_right": 0.6806,
+     "interval_95": [
+      0.5661,
+      0.7767
+     ],
+     "population": 385
+    },
+    "kept apart, random": {
+     "right": 29,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 0,
+     "share_right": 0.9667,
+     "interval_95": [
+      0.8333,
+      0.9941
+     ],
+     "population": 849
+    }
+   },
+   "all_rooms_joined": {
+    "population": 6188,
+    "share_right": 0.9634,
+    "interval_95": [
+     0.8957,
+     0.9775
+    ]
+   },
+   "all_hotels_joined": {
+    "population": 174,
+    "share_right": 0.9429,
+    "interval_95": [
+     0.8621,
+     0.9776
+    ]
+   }
+  },
+  "judge 4": {
+   "answers": 400,
+   "decisions": {
+    "hotels joined": {
+     "right": 63,
+     "wrong": 6,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.913,
+     "interval_95": [
+      0.823,
+      0.9595
+     ],
+     "population": 174
+    },
+    "hotels kept apart, close": {
+     "right": 33,
+     "wrong": 13,
+     "judges_disagree": 0,
+     "cannot_tell": 4,
+     "share_right": 0.7174,
+     "interval_95": [
+      0.5745,
+      0.8268
+     ],
+     "population": 2348
+    },
+    "joined, different wording": {
+     "right": 95,
+     "wrong": 13,
+     "judges_disagree": 0,
+     "cannot_tell": 2,
+     "share_right": 0.8796,
+     "interval_95": [
+      0.8049,
+      0.9283
+     ],
+     "population": 488
+    },
+    "joined, same facts": {
+     "right": 58,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 1,
+     "share_right": 0.9831,
+     "interval_95": [
+      0.91,
+      0.997
+     ],
+     "population": 5700
+    },
+    "kept apart, close": {
+     "right": 42,
+     "wrong": 34,
+     "judges_disagree": 0,
+     "cannot_tell": 4,
+     "share_right": 0.5526,
+     "interval_95": [
+      0.441,
+      0.6592
+     ],
+     "population": 385
+    },
+    "kept apart, random": {
+     "right": 27,
+     "wrong": 1,
+     "judges_disagree": 0,
+     "cannot_tell": 2,
+     "share_right": 0.9643,
+     "interval_95": [
+      0.8229,
+      0.9937
+     ],
+     "population": 849
+    }
+   },
+   "all_rooms_joined": {
+    "population": 6188,
+    "share_right": 0.9749,
+    "interval_95": [
+     0.9073,
+     0.9883
+    ]
+   },
+   "all_hotels_joined": {
+    "population": 174,
+    "share_right": 0.913,
+    "interval_95": [
+     0.823,
+     0.9595
+    ]
+   }
+  }
  },
- "all_hotels_joined": {
-  "population": 174,
-  "share_right": 0.913,
-  "interval_95": [
-   0.823,
-   0.9595
+ "without_judge_1": {
+  "decisions": {
+   "hotels joined": {
+    "right": 64,
+    "wrong": 6,
+    "judges_disagree": 0,
+    "cannot_tell": 0,
+    "share_right": 0.9143,
+    "interval_95": [
+     0.8253,
+     0.9601
+    ],
+    "population": 174
+   },
+   "hotels kept apart, close": {
+    "right": 36,
+    "wrong": 14,
+    "judges_disagree": 0,
+    "cannot_tell": 0,
+    "share_right": 0.72,
+    "interval_95": [
+     0.5833,
+     0.8253
+    ],
+    "population": 2348
+   },
+   "joined, different wording": {
+    "right": 92,
+    "wrong": 17,
+    "judges_disagree": 0,
+    "cannot_tell": 1,
+    "share_right": 0.844,
+    "interval_95": [
+     0.7644,
+     0.9003
+    ],
+    "population": 488
+   },
+   "joined, same facts": {
+    "right": 58,
+    "wrong": 1,
+    "judges_disagree": 0,
+    "cannot_tell": 1,
+    "share_right": 0.9831,
+    "interval_95": [
+     0.91,
+     0.997
+    ],
+    "population": 5700
+   },
+   "kept apart, close": {
+    "right": 43,
+    "wrong": 35,
+    "judges_disagree": 0,
+    "cannot_tell": 2,
+    "share_right": 0.5513,
+    "interval_95": [
+     0.4411,
+     0.6567
+    ],
+    "population": 385
+   },
+   "kept apart, random": {
+    "right": 29,
+    "wrong": 1,
+    "judges_disagree": 0,
+    "cannot_tell": 0,
+    "share_right": 0.9667,
+    "interval_95": [
+     0.8333,
+     0.9941
+    ],
+    "population": 849
+   }
+  },
+  "all_rooms_joined": {
+   "population": 6188,
+   "share_right": 0.9721,
+   "interval_95": [
+    0.9045,
+    0.9857
+   ]
+  },
+  "all_hotels_joined": {
+   "population": 174,
+   "share_right": 0.9143,
+   "interval_95": [
+    0.8253,
+    0.9601
+   ]
+  }
+ },
+ "same_maker": [
+  [
+   "judge 1",
+   "judge 2"
   ]
+ ],
+ "judges_with_each_other": {
+  "judge 1 and judge 2": {
+   "pairs_judged_by_both": 400,
+   "both_sure": 388,
+   "agree": 0.9433,
+   "interval_95": [
+    0.9156,
+    0.9623
+   ],
+   "kappa": 0.8739,
+   "first_joins_second_not": 3,
+   "second_joins_first_not": 19
+  },
+  "judge 1 and judge 3": {
+   "pairs_judged_by_both": 400,
+   "both_sure": 382,
+   "agree": 0.9293,
+   "interval_95": [
+    0.8991,
+    0.951
+   ],
+   "kappa": 0.8489,
+   "first_joins_second_not": 16,
+   "second_joins_first_not": 11
+  },
+  "judge 1 and judge 4": {
+   "pairs_judged_by_both": 400,
+   "both_sure": 384,
+   "agree": 0.9271,
+   "interval_95": [
+    0.8966,
+    0.9491
+   ],
+   "kappa": 0.8375,
+   "first_joins_second_not": 6,
+   "second_joins_first_not": 22
+  },
+  "judge 2 and judge 3": {
+   "pairs_judged_by_both": 400,
+   "both_sure": 381,
+   "agree": 0.9186,
+   "interval_95": [
+    0.8868,
+    0.9421
+   ],
+   "kappa": 0.8211,
+   "first_joins_second_not": 25,
+   "second_joins_first_not": 6
+  },
+  "judge 2 and judge 4": {
+   "pairs_judged_by_both": 400,
+   "both_sure": 383,
+   "agree": 0.9556,
+   "interval_95": [
+    0.9301,
+    0.9721
+   ],
+   "kappa": 0.8966,
+   "first_joins_second_not": 9,
+   "second_joins_first_not": 8
+  },
+  "judge 3 and judge 4": {
+   "pairs_judged_by_both": 400,
+   "both_sure": 378,
+   "agree": 0.9233,
+   "interval_95": [
+    0.892,
+    0.9461
+   ],
+   "kappa": 0.8302,
+   "first_joins_second_not": 5,
+   "second_joins_first_not": 24
+  }
+ },
+ "pairs_where_all_sure_judges_agree": 351,
+ "today": {
+  "decisions": {
+   "joined, different wording": {
+    "joined": {
+     "judges_join": 58,
+     "cannot_tell": 6,
+     "judges_keep_apart": 6
+    },
+    "apart": {
+     "judges_join": 28,
+     "judges_keep_apart": 10,
+     "cannot_tell": 2
+    }
+   },
+   "joined, same facts": {
+    "joined": {
+     "judges_join": 58,
+     "judges_keep_apart": 1,
+     "cannot_tell": 1
+    },
+    "apart": {}
+   },
+   "kept apart, close": {
+    "joined": {
+     "judges_keep_apart": 1
+    },
+    "apart": {
+     "judges_keep_apart": 40,
+     "judges_join": 32,
+     "cannot_tell": 7
+    }
+   },
+   "kept apart, random": {
+    "joined": {},
+    "apart": {
+     "judges_keep_apart": 29,
+     "judges_join": 1
+    }
+   },
+   "hotels kept apart, close": {
+    "joined": {
+     "judges_join": 3
+    },
+    "apart": {
+     "judges_keep_apart": 36,
+     "judges_join": 11
+    }
+   },
+   "hotels joined": {
+    "joined": {
+     "judges_join": 62
+    },
+    "apart": {
+     "judges_keep_apart": 6,
+     "judges_join": 2
+    }
+   }
+  },
+  "room_joins_given_up": {
+   "only one name says triple": {
+    "judges_join": 17,
+    "judges_keep_apart": 1
+   },
+   "another reason": {
+    "judges_join": 11,
+    "judges_keep_apart": 9,
+    "cannot_tell": 2
+   }
+  }
  },
  "against_a_person": [
   {
    "pairs_judged_by_both": 117,
-   "both_sure": 112,
-   "agree": 0.7679,
+   "both_sure": 105,
+   "agree": 0.8,
    "interval_95": [
-    0.6816,
-    0.8364
+    0.7135,
+    0.8653
    ],
-   "kappa": 0.4694,
-   "first_joins_second_not": 20,
+   "kappa": 0.5279,
+   "first_joins_second_not": 15,
    "second_joins_first_not": 6,
-   "both_give_the_same_answer": 86,
-   "of_these_canon_agrees": 77
+   "both_give_the_same_answer": 84,
+   "of_these_canon_agrees": 75
   }
  ]
 }
