@@ -1,0 +1,141 @@
+{
+ "answers": 400,
+ "decisions": {
+  "hotels joined": {
+   "right": 63,
+   "wrong": 6,
+   "judges_disagree": 0,
+   "cannot_tell": 1,
+   "share_right": 0.913,
+   "interval_95": [
+    0.823,
+    0.9595
+   ],
+   "population": 174
+  },
+  "hotels kept apart, close": {
+   "right": 34,
+   "wrong": 14,
+   "judges_disagree": 0,
+   "cannot_tell": 2,
+   "share_right": 0.7083,
+   "interval_95": [
+    0.5682,
+    0.8176
+   ],
+   "population": 2348
+  },
+  "joined, different wording": {
+   "right": 82,
+   "wrong": 26,
+   "judges_disagree": 0,
+   "cannot_tell": 2,
+   "share_right": 0.7593,
+   "interval_95": [
+    0.6706,
+    0.8301
+   ],
+   "population": 488
+  },
+  "joined, same facts": {
+   "right": 58,
+   "wrong": 1,
+   "judges_disagree": 0,
+   "cannot_tell": 1,
+   "share_right": 0.9831,
+   "interval_95": [
+    0.91,
+    0.997
+   ],
+   "population": 5700
+  },
+  "kept apart, close": {
+   "right": 47,
+   "wrong": 30,
+   "judges_disagree": 0,
+   "cannot_tell": 3,
+   "share_right": 0.6104,
+   "interval_95": [
+    0.4987,
+    0.7116
+   ],
+   "population": 385
+  },
+  "kept apart, random": {
+   "right": 29,
+   "wrong": 1,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 0.9667,
+   "interval_95": [
+    0.8333,
+    0.9941
+   ],
+   "population": 849
+  }
+ },
+ "by_confidence": {
+  "high": {
+   "answers": 194,
+   "supports_canon": 175,
+   "against": 19,
+   "share_right": 0.9021,
+   "interval_95": [
+    0.8521,
+    0.9364
+   ]
+  },
+  "medium": {
+   "answers": 168,
+   "supports_canon": 123,
+   "against": 39,
+   "share_right": 0.7593,
+   "interval_95": [
+    0.6879,
+    0.8186
+   ]
+  },
+  "low": {
+   "answers": 38,
+   "supports_canon": 15,
+   "against": 20,
+   "share_right": 0.4286,
+   "interval_95": [
+    0.2798,
+    0.5914
+   ]
+  }
+ },
+ "all_rooms_joined": {
+  "population": 6188,
+  "share_right": 0.9655,
+  "interval_95": [
+   0.8978,
+   0.9794
+  ]
+ },
+ "all_hotels_joined": {
+  "population": 174,
+  "share_right": 0.913,
+  "interval_95": [
+   0.823,
+   0.9595
+  ]
+ },
+ "against_a_person": [
+  {
+   "pairs_judged_by_both": 117,
+   "both_sure": 112,
+   "agree": 0.7679,
+   "interval_95": [
+    0.6816,
+    0.8364
+   ],
+   "kappa": 0.4694,
+   "first_joins_second_not": 20,
+   "second_joins_first_not": 6,
+   "both_give_the_same_answer": 86,
+   "of_these_canon_agrees": 77
+  }
+ ]
+}

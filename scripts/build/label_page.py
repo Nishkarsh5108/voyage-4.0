@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 OUT = ROOT / "data/processed/labels"
 OUT.mkdir(parents=True, exist_ok=True)
+if any(OUT.glob("*labels*.json")) and "--replace" not in sys.argv:
+    sys.exit("Answers exist for the page that is there now; a new page would orphan them. Use --replace to go on.")
 rnd = random.Random(2026)
 N = {"joined, different wording": 110, "joined, same facts": 60, "kept apart, close": 80, "kept apart, random": 30}
 NH = {"joined": 70, "kept apart, close": 50}

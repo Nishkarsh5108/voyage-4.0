@@ -1,0 +1,74 @@
+{
+ "people": 1,
+ "answers": {
+  "person 1": 117
+ },
+ "decisions": {
+  "hotels joined": {
+   "right": 0,
+   "wrong": 0,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": null,
+   "interval_95": null,
+   "population": 174
+  },
+  "hotels kept apart, close": {
+   "right": 0,
+   "wrong": 0,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": null,
+   "interval_95": null,
+   "population": 2348
+  },
+  "joined, different wording": {
+   "right": 47,
+   "wrong": 4,
+   "judges_disagree": 0,
+   "cannot_tell": 2,
+   "share_right": 0.9216,
+   "interval_95": [
+    0.815,
+    0.9691
+   ],
+   "population": 488
+  },
+  "joined, same facts": {
+   "right": 21,
+   "wrong": 2,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 0.913,
+   "interval_95": [
+    0.732,
+    0.9758
+   ],
+   "population": 5700
+  },
+  "kept apart, close": {
+   "right": 13,
+   "wrong": 15,
+   "judges_disagree": 0,
+   "cannot_tell": 2,
+   "share_right": 0.4643,
+   "interval_95": [
+    0.2953,
+    0.6419
+   ],
+   "population": 385
+  },
+  "kept apart, random": {
+   "right": 9,
+   "wrong": 2,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 0.8182,
+   "interval_95": [
+    0.523,
+    0.9486
+   ],
+   "population": 849
+  }
+ }
+}

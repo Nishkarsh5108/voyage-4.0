@@ -113,4 +113,28 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 | Dubai | 3,029 | 17.1% | 72.1% | 1.9% | 8.0% | 0.9% |
 | Delhi | 2,117 | 10.5% | 82.7% | 2.2% | 3.5% | 1.1% |
 
-Not measured yet: human_labels.
+## 6. Independent judges
+
+**AI judges.** 400 of Canon's decisions on TBO's catalogue were judged from the text alone by AI language models. The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. Ten pairs per judge, each judge starting fresh, none of them shown Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.
+
+| Canon's decision | How often it occurs | Judge agrees | Judge disagrees | Cannot tell | Share that agrees | 95 % range |
+|---|---:|---:|---:|---:|---:|---:|
+| rooms joined, same facts in both names | 5,700 | 58 | 1 | 1 | 98.3% | 91 to 100% |
+| rooms joined, different wording | 488 | 82 | 26 | 2 | 75.9% | 67 to 83% |
+| rooms kept apart, any pair | 849 | 29 | 1 | 0 | 96.7% | 83 to 99% |
+| rooms kept apart, the closest calls | 385 | 47 | 30 | 3 | 61.0% | 50 to 71% |
+| hotels joined | 174 | 63 | 6 | 1 | 91.3% | 82 to 96% |
+| hotels kept apart, the closest calls | 2,348 | 34 | 14 | 2 | 70.8% | 57 to 82% |
+
+The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support 96.5% (90 to 98%) of all room joins, most of which are easy because both names state the same facts, and 91.3% (82 to 96%) of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair. Where a judge was sure of itself it agreed with Canon 90.2% of the time, where it was not 42.9%.
+
+**One person** from the team, not a hotel specialist and at times helped by an AI chat, answered 117 of the room pairs, also without seeing Canon's decision.
+
+| Canon's decision | How often it occurs | Judge agrees | Judge disagrees | Cannot tell | Share that agrees | 95 % range |
+|---|---:|---:|---:|---:|---:|---:|
+| rooms joined, same facts in both names | 5,700 | 21 | 2 | 0 | 91.3% | 73 to 98% |
+| rooms joined, different wording | 488 | 47 | 4 | 2 | 92.2% | 81 to 97% |
+| rooms kept apart, any pair | 849 | 9 | 2 | 0 | 81.8% | 52 to 95% |
+| rooms kept apart, the closest calls | 385 | 13 | 15 | 2 | 46.4% | 30 to 64% |
+
+On the 112 pairs that both the person and an AI judge could decide, they agree 76.8% of the time (kappa 0.47). In 20 of the 26 pairs they split on, the person would join and the AI would not. On the 86 pairs where both give the same answer, Canon agrees with them on 77 (89.5%). So the judges are not an exact truth either: what counts as the same room is open to judgement when one name says more than the other.
