@@ -1,0 +1,1 @@
+{"both": [["train", "--base", "Qwen/Qwen3-Reranker-4B", "--name", "judge_4b", "--gen", "--bs", 16, "--eval-bs", 64, "--lr", 1e-4, "--epochs", 1.5, "--easy", 40000, "--minutes", 330, "--test", "--score-extra", 150000]]}

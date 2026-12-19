@@ -17,7 +17,7 @@ bad = []
 
 def chain(gpu, jobs):
     for n, job in enumerate(jobs):
-        env = {**os.environ, "CUDA_VISIBLE_DEVICES": "0,1" if gpu == "both" else gpu, "TOKENIZERS_PARALLELISM": "true", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
+        env = {**os.environ, "CUDA_VISIBLE_DEVICES": "0,1" if gpu == "both" else gpu, "TOKENIZERS_PARALLELISM": "true", "USE_HUB_KERNELS": "0", "PYTORCH_CUDA_ALLOC_CONF": "expandable_segments:True"}
         cmd = [sys.executable, "-m", "torch.distributed.run", "--standalone", "--nproc_per_node=2", "judge.py"] if gpu == "both" else [sys.executable, "judge.py"]
         t = time.time()
         r = subprocess.run(cmd + [str(x) for x in job], cwd=W, env=env)

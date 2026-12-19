@@ -1,0 +1,35 @@
+{
+ "what": "development tiles only (train tiles, group 4), stacker cross-fitted by tile; used to choose, not a result",
+ "pairs": 55755,
+ "in_band": 14556,
+ "variants": {
+  "today": {
+   "average_precision": 0.98133,
+   "band_average_precision": 0.93912,
+   "band_auc": 0.90502,
+   "recall_where_curve_has_95": 0.93034,
+   "recall_where_curve_has_99": 0.58185
+  },
+  "stacker alone": {
+   "average_precision": 0.98018,
+   "band_average_precision": 0.93037,
+   "band_auc": 0.89797,
+   "recall_where_curve_has_95": 0.92763,
+   "recall_where_curve_has_99": 0.53311
+  },
+  "cheap: fields": {
+   "average_precision": 0.983,
+   "band_average_precision": 0.94569,
+   "band_auc": 0.91874,
+   "recall_where_curve_has_95": 0.94441,
+   "recall_where_curve_has_99": 0.59571
+  },
+  "cheap: fields and rivals": {
+   "average_precision": 0.98476,
+   "band_average_precision": 0.95156,
+   "band_auc": 0.93195,
+   "recall_where_curve_has_95": 0.9623,
+   "recall_where_curve_has_99": 0.59592
+  }
+ }
+}
