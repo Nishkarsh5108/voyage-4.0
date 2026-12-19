@@ -58,7 +58,10 @@ python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records fo
 | `canon/` | The library. Round 2: `scale.py` (hotels), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
 | `app/` | The Round 2 demo app |
 | `scripts/` | Downloads, builds, training, reports |
+| `kaggle/` | The runs that need more memory or a GPU than the laptop has |
 | `reports/` | Results, generated from the runs |
+| `docs/`, `research/` | The architecture, and the research from before the build |
+| `data/` | Local only, never committed: `raw/` (downloads), `interim/` (what scripts pass to each other), `processed/` (what the app and the reports read), `archive/` (old backups and logs that nothing reads) |
 | `web/`, `submission/round1/` | Round 1: the story website with its workbench, and the Round 1 package. Described below |
 
 ---

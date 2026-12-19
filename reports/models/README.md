@@ -28,7 +28,7 @@ measured against; none of the matching numbers comes from hand labels yet.
 
 ## Not measured yet
 
-- Hotel matching against human labels. Round 2 has 400 pairs judged by AI (`ai_labels.json`) and 117 room pairs answered by one person (`human_labels.json`); no person has judged hotel pairs.
+- Hotel matching against human labels. Round 2 has 400 pairs judged by AI (`ai_labels_first.json`) and 117 room pairs answered by one person (`human_labels_first.json`); no person has judged hotel pairs.
   The Round 1 sheet `data/processed/city_matcher/label_sheet.csv` (400 pairs) is not labelled.
 - Rooms and tours on a real second supplier (needs Hotelbeds / Viator keys or a TBO sandbox).
 - Ranking and offer arbitration.

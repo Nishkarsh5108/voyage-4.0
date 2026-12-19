@@ -1,8 +1,9 @@
 """Scores Canon's decisions against independent judges: people from the label page, and AI judges that read the same pairs as text.
 
-People  data/processed/labels/canon-labels-<name>.json   -> reports/models/human_labels.json
-AI      data/processed/labels/ai-labels.json             -> reports/models/ai_labels.json   (scripts/build/label_batches.py)
-        data/processed/labels/answers/<judge>*.txt       -> further AI judges: their replies to pairs_for_other_ais.json, saved as they came, in one file or several
+Each set has its own folder, data/processed/labels/first/ and second/:
+People  canon-labels-<name>.json   -> reports/models/human_labels_<set>.json   (the label page gives the file this name)
+AI      our_judge.json             -> reports/models/ai_labels_<set>.json      (scripts/build/label_batches.py)
+        answers/<judge>.json|txt   -> further AI judges: their replies to pairs_for_other_ais.json, saved as they came, in one file or several
 
 With more than one AI judge the majority of those that were sure counts, a tie is "cannot tell", and the judges' agreement with each other is reported.
 Our own judge is judge A. data/processed/labels/judges.json gives the others their names, {"names": {"<file name>": "judge B"}}, one letter for each maker and the same
@@ -15,8 +16,7 @@ Neither sees Canon's decision or score. The two are never mixed: the AI answers 
 AI agrees with a person. For every kind of decision: the share that the judge supports, with a 95 % Wilson interval, "cannot tell" left out.
 "Same room" and "same room type, other bed or view" both support a join, because Canon shows beds and views apart inside a room.
 
-Counts only are written to reports/. Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\score_labels.py [second]
-"second" scores the pairs in data/processed/labels/second/ into reports/models/{human,ai}_labels_second.json.
+Counts only are written to reports/. Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\score_labels.py first|second
 """
 import json
 import math
@@ -30,8 +30,8 @@ from pathlib import Path
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-SET = sys.argv[1] if len(sys.argv) > 1 else ""
-L, TAIL = ROOT / "data/processed/labels" / SET, f"_{SET}" if SET else ""
+SET = sys.argv[1]
+L, TAIL = ROOT / "data/processed/labels" / SET, f"_{SET}"
 K = pd.read_parquet(L / "key.parquet").set_index("id")
 page = (L / "label_page.html").read_text(encoding="utf-8")
 
@@ -185,8 +185,8 @@ if P:
             res["agreement"] = g
     save("human_labels" + TAIL, res)
 
-if (L / "ai-labels.json").exists():
-    raw = load(L / "ai-labels.json")["answers"]
+if (L / "our_judge.json").exists():
+    raw = load(L / "our_judge.json")["answers"]
     J = {"ours": {i: v["answer"] for i, v in raw.items()}, **replies()}
     about = json.loads(f.read_text(encoding="utf-8")) if (f := ROOT / "data/processed/labels/judges.json").exists() else {}
     number = {w: "judge A" if w == "ours" else about.get("names", {}).get(w, f"judge {k}") for k, w in enumerate(J, 1)}

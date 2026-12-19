@@ -3,10 +3,10 @@
 A judge reads one batch and nothing else: names, descriptions, stated sizes, addresses. Photos are left out, because hotels hang the same stock
 photo on many rooms. The batches hold no Canon decision, no score, no kind of pair and no person's answer.
 
-make     data/processed/labels/label_page.html -> data/interim/label_batches/{instructions.md, batch_XX.json}
-collect  data/interim/label_batches/answers_XX.json -> data/processed/labels/ai-labels.json, after checking every answer
+make     data/processed/labels/<set>/label_page.html -> data/interim/label_batches/<set>/{instructions.md, batch_XX.json}
+collect  data/interim/label_batches/<set>/answers_XX.json -> data/processed/labels/<set>/our_judge.json, after checking every answer
 export   the same pairs and the same instructions as one JSON file, pairs_for_other_ais.json next to the label page. It holds TBO names and addresses.
-Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_batches.py make|collect|export [second]
+Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_batches.py make|collect|export first|second
 """
 import json
 import re
@@ -15,8 +15,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SET = sys.argv[2] if len(sys.argv) > 2 else ""
-L, W, N = ROOT / "data/processed/labels" / SET, ROOT / "data/interim" / f"label_batches{'_' + SET if SET else ''}", 10
+SET = sys.argv[2]
+L, W, N = ROOT / "data/processed/labels" / SET, ROOT / "data/interim/label_batches" / SET, 10
 page = (L / "label_page.html").read_text(encoding="utf-8")
 VERSION = re.search(r'V="(\w+)"', page).group(1)
 ITEMS = json.loads(re.search(r'const ITEMS=(.*?),V="', page, re.S).group(1))
@@ -114,7 +114,7 @@ def collect():
     for t in CHOICES:
         print(t, dict(Counter(v["answer"] for k, v in out.items() if k.startswith(t))), dict(Counter(v["confidence"] for k, v in out.items() if k.startswith(t))))
     if not bad:
-        (L / "ai-labels.json").write_text(json.dumps({"version": VERSION, "answers": out}, ensure_ascii=False, indent=1), encoding="utf-8")
+        (L / "our_judge.json").write_text(json.dumps({"version": VERSION, "answers": out}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 {"make": make, "collect": collect, "export": export}[sys.argv[1]]()

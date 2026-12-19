@@ -1,13 +1,13 @@
 """Writes reports/round2_results.md from the result files. Every number comes from a file; nothing is typed by hand.
 
-Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels,ai_labels,ai_labels_second,room_rules}.json (missing ones are skipped and listed)
+Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels_first,ai_labels_first,ai_labels_second,room_rules}.json (missing ones are skipped and listed)
 Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\figures\\round2_report.py
 """
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels", "ai_labels", "ai_labels_second", "room_rules")
+PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels_first", "ai_labels_first", "ai_labels_second", "room_rules")
 J = {k: json.loads(p.read_text(encoding="utf-8")) for k in PARTS
      if (p := ROOT / f"reports/models/{k}.json").exists()}
 n, pc = lambda x: f"{x:,.0f}", lambda x, d=1: f"{100 * x:.{d}f}%"
@@ -126,7 +126,7 @@ def judge_table(A, word):
               + "".join(f" J{x[0][1:]} and {' and '.join(x[1:])} are models of one maker, so their votes are less independent than they look; the column without judge A shows that the result does not hang on it." for x in A.get("same_maker", [])), ""])
 
 
-if A := J.get("ai_labels"):
+if A := J.get("ai_labels_first"):
     many = A["judges"] > 1
     o += ["## 6. Independent judges", "",
           f"**AI judges, first set.** {n(A['answers'])} decisions of Canon as it was on 16 Dec, on TBO's catalogue, were judged from the text alone by "
@@ -139,7 +139,7 @@ if A := J.get("ai_labels"):
     if many:
         o += ["Share of Canon's decisions that each judge supports:", ""]
         judge_table(A, "Canon's decision")
-if (A := J.get("ai_labels")) and (B := J.get("ai_labels_second")):
+if (A := J.get("ai_labels_first")) and (B := J.get("ai_labels_second")):
     fair = B["judges"] > 1 and B["one_per_maker"]["judges"] == A["one_per_maker"]["judges"]
     F, G = (A["one_per_maker"], B["one_per_maker"]) if fair else (A["each_judge"]["judge A"], B["each_judge"]["judge A"] if B["judges"] > 1 else B)
     jury = "the judges support" if fair else "judge A supports"
@@ -158,7 +158,7 @@ if (A := J.get("ai_labels")) and (B := J.get("ai_labels_second")):
     if B["judges"] > 1:
         o += ["Every judge on the second set:", ""]
         judge_table(B, "Canon's decision")
-if (A := J.get("ai_labels")) and (N := A.get("today")):
+if (A := J.get("ai_labels_first")) and (N := A.get("today")):
     d, w = N["decisions"], N["room_joins_given_up"]
     k, t = d["joined, different wording"], w["only one name says triple"]
     s_ = lambda c: f"{n(c.get('judges_join', 0))} they would join, {n(c.get('judges_keep_apart', 0))} they would keep apart, {n(c.get('cannot_tell', 0))} they cannot tell"  # noqa: E731
@@ -178,8 +178,8 @@ if (A := J.get("ai_labels")) and (N := A.get("today")):
         o += [f"The sizes are the mean over hotels, so that one hotel with many names does not decide. The stated size of a triple is far from that of the room without that word {a['triple']['sizes']['sizes_differ_mean_of_hotels'] / a['nothing']['sizes']['sizes_differ_mean_of_hotels']:.0f} "
               f"times as often as two names that say the same. So the rule stays. The price is that some rooms are shown twice; the other way round, a guest who booked three beds could get a room with one. "
               "The evidence for a terrace and a private pool is thinner, and for the private pool the two groups of hotels disagree.", ""]
-if H := J.get("human_labels"):
-    g = (J.get("ai_labels") or {}).get("against_a_person") or []
+if H := J.get("human_labels_first"):
+    g = (J.get("ai_labels_first") or {}).get("against_a_person") or []
     o += [f"**{'One person' if H['people'] == 1 else n(H['people']) + ' people'}** from the team, not a hotel specialist and at times helped by an AI chat, answered {' and '.join(n(x) for x in H['answers'].values())} of the room pairs, also without seeing Canon's decision.", ""]
     verdicts(H["decisions"])
     for x in g:

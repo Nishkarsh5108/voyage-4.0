@@ -9,9 +9,9 @@ Hotels   pairs of TBO codes: joined, and the best-scored ones kept apart
 The page does not show which group a pair comes from, nor any score. Answers are scored by scripts/train/score_labels.py.
 
 Input : data/processed/{room_books,room_evidence}.pkl, data/interim/tbo_rooms.parquet, data/processed/{tbo_pairs,tbo_canonical}.parquet
-Output: data/processed/labels/label_page.html, data/processed/labels/key.parquet (do not open before labelling). Local only: holds TBO names.
+Output: data/processed/labels/<set>/label_page.html and key.parquet (do not open before labelling). Local only: holds TBO names.
 Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_page.py [--set second --seed 2027]
---set NAME writes to data/processed/labels/NAME/ and leaves out every pair of the first set: rules made because of those pairs must be judged on others.
+Every set but the first leaves out every pair of the first set: rules made because of those pairs must be judged on others.
 """
 import argparse
 import glob
@@ -30,17 +30,16 @@ from rapidfuzz import fuzz
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 ap = argparse.ArgumentParser()
-ap.add_argument("--set", default="")
+ap.add_argument("--set", default="first")
 ap.add_argument("--seed", type=int, default=2026)
 ap.add_argument("--replace", action="store_true")
 ARG = ap.parse_args()
-FIRST = ROOT / "data/processed/labels"
-OUT = FIRST / ARG.set
+OUT = ROOT / "data/processed/labels" / ARG.set
 OUT.mkdir(parents=True, exist_ok=True)
-if any(OUT.glob("*labels*.json")) and not ARG.replace:
+if any(f for g in ("canon-labels-*.json", "our_judge.json", "answers/*") for f in OUT.glob(g)) and not ARG.replace:
     sys.exit("Answers exist for the page that is there now; a new page would orphan them. Use --replace to go on.")
 rnd = random.Random(ARG.seed)
-old = pd.read_parquet(FIRST / "key.parquet") if ARG.set else pd.DataFrame(columns=["a", "b"])
+old = pd.read_parquet(OUT.parent / "first/key.parquet") if ARG.set != "first" else pd.DataFrame(columns=["a", "b"])
 seen = {frozenset((a.lower(), b.lower())) for a, b in zip(old["a"], old["b"])}
 N = {"joined, different wording": 110, "joined, same facts": 60, "kept apart, close": 80, "kept apart, random": 30}
 NH = {"joined": 50, "joined by the chain rule": 30, "kept apart, close": 40}
