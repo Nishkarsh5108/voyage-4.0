@@ -164,6 +164,8 @@ for nme, cols in VARIANTS.items():
     Z[nme] = final_score(cols, fit_all, te)
     res[nme] = measure(y[te], Z[nme], band[te], T[nme])
     print(f"{nme:60}", res[nme], flush=True)
+keep = P.iloc[te][["a", "b", "y", "t5", "p", "band", "f_dist_m"]].reset_index(drop=True)
+pd.concat([keep, pd.DataFrame(Z)], axis=1).to_parquet(D / "final_scores.parquet", index=False)
 tiles = P.t5.to_numpy()[te]
 ut, ti = np.unique(tiles, return_inverse=True)
 rows = [np.flatnonzero(ti == k) for k in range(len(ut))]

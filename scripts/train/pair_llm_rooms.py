@@ -37,6 +37,7 @@ ap.add_argument("--rank", type=int, default=16)
 ap.add_argument("--smooth", type=float, default=0.05)
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--full", action="store_true", help="train all weights instead of LoRA; for small encoders")
+ap.add_argument("--freeze-words", action="store_true", help="keep the word table as it is; saves memory")
 ap.add_argument("--watch", type=float, default=0, help="score the threshold hotels after every such part of an epoch and stop there: for choosing a setting, nothing is written")
 a = ap.parse_args()
 ROOT = Path(__file__).resolve().parents[2]
@@ -86,6 +87,8 @@ def load():
         m.config.use_cache = False
     else:
         m, d = AutoModelForSequenceClassification.from_pretrained(a.base, num_labels=1, dtype=torch.float32).to(DEV), None
+    if a.freeze_words:
+        m.get_input_embeddings().weight.requires_grad_(False)
     if not a.zero and not a.full:
         from peft import LoraConfig, get_peft_model
         if a.four_bit:
