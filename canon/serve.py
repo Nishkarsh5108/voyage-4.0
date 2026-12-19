@@ -44,7 +44,8 @@ def family_title(p, own: set, cap: int) -> str:
     t = " ".join(w + [TITLE.get(p.room_type, p.room_type.title())])
     if "corner" in p.features:
         t = "Corner " + t
-    return t + "".join(x for f, x in (("private_pool", " with Private Pool"), ("terrace", " with Terrace"), ("larger", ", Larger Area")) if f in p.features)
+    return t + "".join(x for f, x in (("private_pool", " with Private Pool"), ("terrace", " with Terrace"), ("shared_bathroom", " with Shared Bathroom"), ("larger", ", Larger Area"),
+                                        ("connecting", ", Connecting Rooms"), ("no_window", ", No Window"), ("day_use", ", Day Use Only")) if f in p.features)
 
 
 def vague_title(p) -> str:

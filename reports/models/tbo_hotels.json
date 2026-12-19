@@ -14,48 +14,59 @@
  "by_threshold": {
   "at_99": {
    "threshold": 0.9872176051139832,
-   "tbo_pairs_accepted": 162,
-   "with_phone_or_web_on_both": 141,
-   "phone_or_web_agrees": 75,
-   "phone_or_web_disagrees": 66,
-   "held_back_by_the_guard": {},
+   "tbo_pairs_accepted": 256,
+   "joined_by_the_chain_rule": 108,
+   "phone_agrees": 61,
+   "phone_differs": 58,
+   "held_back_by_the_guard": {
+    "page": 8,
+    "flat": 3,
+    "tower": 1,
+    "address": 1,
+    "postcode": 1
+   },
    "tbo_codes": 10938,
-   "canonical_hotels": 10774,
-   "codes_that_are_extra": 164,
-   "codes_in_a_duplicate_group": 318,
-   "duplicate_groups_also_matched_outside": 34,
-   "duplicate_groups": 154,
+   "canonical_hotels": 10694,
+   "codes_that_are_extra": 244,
+   "codes_in_a_duplicate_group": 471,
+   "duplicate_groups_also_matched_outside": 89,
+   "duplicate_groups": 227,
    "by_city_extra": {
-    "delhi": 114,
-    "dubai": 50
+    "delhi": 204,
+    "dubai": 40
    }
   },
   "at_95": {
    "threshold": 0.7540075182914734,
-   "tbo_pairs_accepted": 558,
-   "with_phone_or_web_on_both": 475,
-   "phone_or_web_agrees": 165,
-   "phone_or_web_disagrees": 310,
+   "tbo_pairs_accepted": 561,
+   "joined_by_the_chain_rule": 71,
+   "phone_agrees": 132,
+   "phone_differs": 255,
    "held_back_by_the_guard": {
     "unit": 176,
+    "page": 48,
     "number": 24,
-    "serviced": 5
+    "address": 11,
+    "serviced": 5,
+    "tower": 4,
+    "flat": 3,
+    "postcode": 2
    },
    "tbo_codes": 10938,
-   "canonical_hotels": 10296,
-   "codes_that_are_extra": 642,
-   "codes_in_a_duplicate_group": 1219,
-   "duplicate_groups_also_matched_outside": 247,
-   "duplicate_groups": 577,
+   "canonical_hotels": 10302,
+   "codes_that_are_extra": 636,
+   "codes_in_a_duplicate_group": 1206,
+   "duplicate_groups_also_matched_outside": 287,
+   "duplicate_groups": 570,
    "by_city_extra": {
-    "delhi": 451,
-    "dubai": 191
+    "delhi": 503,
+    "dubai": 133
    }
   }
  },
- "tbo_pairs_with_equal_phone_or_web_among_candidates": 3095,
+ "tbo_pairs_with_equal_phone_among_candidates": 2910,
  "of_those_accepted": {
-  "at_99": 0.024232633279483037,
-  "at_95": 0.05331179321486268
+  "at_99": 0.027491408934707903,
+  "at_95": 0.04776632302405498
  }
 }

@@ -1,13 +1,13 @@
 """Writes reports/round2_results.md from the result files. Every number comes from a file; nothing is typed by hand.
 
-Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels,ai_labels}.json (missing ones are skipped and listed)
+Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels,ai_labels,ai_labels_second}.json (missing ones are skipped and listed)
 Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\figures\\round2_report.py
 """
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels", "ai_labels")
+PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels", "ai_labels", "ai_labels_second")
 J = {k: json.loads(p.read_text(encoding="utf-8")) for k in PARTS
      if (p := ROOT / f"reports/models/{k}.json").exists()}
 n, pc = lambda x: f"{x:,.0f}", lambda x, d=1: f"{100 * x:.{d}f}%"
@@ -53,9 +53,13 @@ if S := J.get("scale"):
 
 if T := J.get("tbo_hotels"):
     o += ["## 2. Hotels: TBO's own catalogue", "", "The same model, trained on open data only, applied to TBO's Dubai and Delhi lists.", ""]
-    table(["Setting", "TBO codes", "Hotels", "Extra codes", "Pairs joined", "Phone or website agrees", "differs"],
-          [[f"{k[3:]} % precision setting", n(v["tbo_codes"]), n(v["canonical_hotels"]), n(v["codes_that_are_extra"]), n(v["tbo_pairs_accepted"]), n(v["phone_or_web_agrees"]), n(v["phone_or_web_disagrees"])] for k, v in T["by_threshold"].items()])
-    o += ["Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: many are one hotel under a chain's prefix, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
+    table(["Setting", "TBO codes", "Hotels", "Extra codes", "Pairs joined", "by the chain rule", "Model's pairs: phone agrees", "phone differs"],
+          [[f"{k[3:]} % precision setting", n(v["tbo_codes"]), n(v["canonical_hotels"]), n(v["codes_that_are_extra"]), n(v["tbo_pairs_accepted"]), n(v["joined_by_the_chain_rule"]), n(v["phone_agrees"]), n(v["phone_differs"])] for k, v in T["by_threshold"].items()])
+    h = T["by_threshold"]["at_99"]["held_back_by_the_guard"]
+    o += [f"After the model has scored names and pins, TBO's own addresses have a say. {n(sum(h.values()))} pairs above the 99 % setting are held back for a person ("
+          + ", ".join(f"{k} {n(v)}" for k, v in sorted(h.items(), key=lambda z: -z[1])) + "). One hotel listed under two chain labels is joined when its own name and its street number agree. "
+          "No call to any service is needed for either.", ""]
+    o += ["Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
 
 if G := J.get("room_group"):
     g = G["grouping"]
@@ -96,16 +100,19 @@ if V := J.get("serve"):
         table(["City", "Offers", *[k[0].upper() + k[1:] for k in kinds]], [[c.title(), n(v["offers"]), *[pc(v.get(k, 0)) for k in kinds]] for c, v in L.items()])
 
 KINDS = {"joined, same facts": "rooms joined, same facts in both names", "joined, different wording": "rooms joined, different wording", "kept apart, random": "rooms kept apart, any pair",
-         "kept apart, close": "rooms kept apart, the closest calls", "hotels joined": "hotels joined", "hotels kept apart, close": "hotels kept apart, the closest calls"}
+         "kept apart, close": "rooms kept apart, the closest calls", "hotels joined": "hotels joined", "hotels joined by the chain rule": "hotels joined by the chain rule", "hotels kept apart, close": "hotels kept apart, the closest calls"}
 
 
 def verdicts(d):
     table(["Canon's decision", "How often it occurs", "Judge agrees", "Judge disagrees", "Cannot tell", "Share that agrees", "95 % range"],
-          [[w, n(v["population"]), v["right"], v["wrong"], v["cannot_tell"], pc(v["share_right"]), rng(v["right"], v["right"] + v["wrong"])] for k, w in KINDS.items() if (v := d[k])["right"] + v["wrong"]])
+          [[w, n(v["population"]), v["right"], v["wrong"], v["cannot_tell"], pc(v["share_right"]), rng(v["right"], v["right"] + v["wrong"])] for k, w in KINDS.items() if (v := d.get(k, {"right": 0, "wrong": 0}))["right"] + v["wrong"]])
+
+
+def span(v):
+    return f"{pc(v['share_right'])} ({100 * v['interval_95'][0]:.0f} to {100 * v['interval_95'][1]:.0f}%)"
 
 
 if A := J.get("ai_labels"):
-    span = lambda v: f"{pc(v['share_right'])} ({100 * v['interval_95'][0]:.0f} to {100 * v['interval_95'][1]:.0f}%)"  # noqa: E731
     o += ["## 6. Independent judges", "",
           f"**AI judges.** {n(A['answers'])} of Canon's decisions on TBO's catalogue were judged from the text alone by AI language models. The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. Ten pairs per judge, each judge starting fresh, none of them shown "
           "Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.", ""]
@@ -113,6 +120,17 @@ if A := J.get("ai_labels"):
     o += [f"The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support {span(A['all_rooms_joined'])} of all room joins, most of which are easy because both names state the same facts, "
           f"and {span(A['all_hotels_joined'])} of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair. "
           f"Where a judge was sure of itself it agreed with Canon {pc(A['by_confidence']['high']['share_right'])} of the time, where it was not {pc(A['by_confidence']['low']['share_right'])}.", ""]
+if (A := J.get("ai_labels")) and (B := J.get("ai_labels_second")):
+    o += ["**After the fixes.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would "
+          f"prove nothing. So {n(B['answers'])} new pairs were drawn from the corrected Canon, none of them in the first set, and judged the same way"
+          + (f", this time by {B['judges']} different AI models whose majority counts" if B.get("judges", 1) > 1 else "") + ".", ""]
+    cell = lambda d, k: f"{pc(d[k]['share_right'])} ({rng(d[k]['right'], d[k]['right'] + d[k]['wrong'])})" if k in d else "new"  # noqa: E731
+    table(["Canon's decision", "Occurs now", "First set, before", "Second set, after", "Judge disagrees, after", "Cannot tell, after"],
+          [[w, n(B["decisions"][k]["population"]), cell(A["decisions"], k), cell(B["decisions"], k), B["decisions"][k]["wrong"], B["decisions"][k]["cannot_tell"]] for k, w in KINDS.items() if k in B["decisions"]])
+    o += [f"Counted as often as they occur, the judges now support {span(B['all_rooms_joined'])} of all room joins (before: {span(A['all_rooms_joined'])}) and {span(B['all_hotels_joined'])} of the hotel joins (before: {span(A['all_hotels_joined'])}).", ""]
+    for who, x in (B.get("judges_with_each_other") or {}).items():
+        o += [f"- {who}: agree on {pc(x['agree'])} of {n(x['both_sure'])} pairs (kappa {x['kappa']:.2f})"]
+    o += [""] if B.get("judges_with_each_other") else []
 if H := J.get("human_labels"):
     g = (J.get("ai_labels") or {}).get("against_a_person") or []
     o += [f"**{'One person' if H['people'] == 1 else n(H['people']) + ' people'}** from the team, not a hotel specialist and at times helped by an AI chat, answered {' and '.join(n(x) for x in H['answers'].values())} of the room pairs, also without seeing Canon's decision.", ""]

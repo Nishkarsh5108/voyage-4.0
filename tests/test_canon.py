@@ -7,6 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from canon.rooms import parse_room, same_room  # noqa: E402
+from canon.address import held_back, out_of_place, plain, same_behind_a_chain  # noqa: E402
 from canon.roomgroup import PAIR_FEATURES, HotelRooms, family_key, group, split_perks  # noqa: E402
 from canon.scale import FEATURES, HotelIndex, veto  # noqa: E402
 from canon.serve import Catalogue, build_book, capacity, family_title  # noqa: E402
@@ -53,10 +54,19 @@ def test_grouping_never_crosses_a_contradiction():
     assert lab["Room"] < 0 and lab["Run of House"] < 0                                    # says too little: never guessed
 
 
-@pytest.mark.parametrize("a,b", [("Apartment with Triple Bed", "Three Bedroom Apartment with Triple Bed"), ("Opera Suite", "Deluxe Opera Suite"), ("Premier Garden Villa", "Classic Garden Villa")])
+@pytest.mark.parametrize("a,b", [("Apartment with Triple Bed", "Three Bedroom Apartment with Triple Bed"), ("Opera Suite", "Deluxe Opera Suite"), ("Premier Garden Villa", "Classic Garden Villa"),
+                                 ("Platinum Studio Suite", "Platinum One Bedroom Suite"), ("Deluxe Room", "Deluxe Room with Shared Bathroom"), ("Superior Room with Twin Bed", "Superior Room with Triple Bed"),
+                                 ("Deluxe Room", "Deluxe Room, Connecting Rooms"), ("Junior Suite", "Junior Suite with Private Pool"), ("Superior One Bedroom Apartment", "Superior One Bedroom Duplex Apartment"),
+                                 ("Two Bedroom Suite", "Diplomatic Two Bedroom Suite"), ("Deluxe Twin Room", "Deluxe Twin Room (room from 11am till 5pm only)")])
 def test_merges_the_model_may_never_make(a, b):
     la, lb = group(HotelRooms("Any Hotel", [a, b]), lambda F: np.full(len(F), 0.999), 0.5)
     assert la != lb
+
+
+@pytest.mark.parametrize("a,b", [("Deluxe Room with Lagoon Access", "Deluxe Room"), ("Deluxe Room with King Bed", "Deluxe Room with Twin Bed, Balcony"), ("Club One Bedroom Suite", "Club One Bedroom Suite, Sea View")])
+def test_merges_the_rules_leave_to_the_model(a, b):
+    la, lb = group(HotelRooms("Any Hotel", [a, b]), lambda F: np.full(len(F), 0.999), 0.5)
+    assert la == lb
 
 
 @pytest.mark.parametrize("raw,title", [("Superior Room with Private Beach Access", "Superior Room"), ("Golf Course Room", "Golf Course Room"), ("Deluxe Room, Daily Lunch", "Deluxe Room"),
@@ -151,3 +161,34 @@ def test_unknown_hotels_and_rooms_are_shown_not_guessed():
     cat = Catalogue({}, {}, {})
     cards = cat.merge([("a", [("9", [("Zanzibar Tent", 50.0, "RO", True, "x")])])])
     assert len(cards) == 1 and cards[0][2][0][1] == "Zanzibar Tent" and cat.new_names
+
+
+@pytest.mark.parametrize("name,a,b,wa,wb,why", [
+    ("sunstay 2br in harbour city", "Harbour City C 4001", "Harbour City 2602 Marina Road", "", "", "flat"),
+    ("bright royal apartment", "Garden Residences Tower 3", "Garden Residence, Tower 5, Downtown", "", "", "tower"),
+    ("harbour homes coral 6", "Harbour Beach Residence", "Harbour Beach Road", "booking.com/hotel/ae/example-a.html", "booking.com/hotel/ae/example-b.html", "page"),
+    ("hotel example palace", "4500 Main Bazar, Old Town", "15 A/17 North Avenue, Lake Marg, New Garden", "", "", "address"),
+    ("hotel x y inn", "897 Silver Lane Oldtown", "Silver Lane, Flower Market, 898", "", "", ""),
+    ("sunstay 1br luxe garden apt", "Palm House 3", "Palm House 3, Central Boulevard", "", "", "")])
+def test_addresses_hold_a_merge_back(name, a, b, wa, wb, why):
+    assert held_back(name, name, plain(a), plain(b), wa, wb) == why
+
+
+@pytest.mark.parametrize("a,aa,b,ab,metres,phone,same", [
+    ("Marigold Hotel", "1234 56 Main Bazaar Old Town", "Oyo 12345 Hotel Marigold", "1234 56 Main Bazar Road, Oldtown Bazaar", 0, False, True),
+    ("Hotel XY International", "Plot 4321 Lotus Lane", "Fabhotel XY International", "Property No: 4321, Lotus Lane", 57, False, True),
+    ("OYO 1111 Hotel Moon", "210 Garden Colony", "OYO 2222 Hotel Moon", "210 Garden Colony", 10, False, False),
+    ("Hotel Example View", "210 Garden Colony", "FabHotel Example View", "Hillside", 10, False, False),
+    ("Hotel Example Palace", "", "OYO 123 Hotel Example Palace", "", 0, True, True),
+    ("Bright 1BR at Harbour Creek", "100 Harbour Street", "Modern 1BR at Harbour Creek", "100 Harbour Street", 0, False, False)])
+def test_one_hotel_under_two_chain_labels(a, aa, b, ab, metres, phone, same):
+    assert same_behind_a_chain(plain(a), plain(b), plain(aa), plain(ab), metres, phone) == same
+
+
+def test_a_postcode_from_elsewhere_marks_a_wrong_pin():
+    n = 60
+    post = ["1100%02d" % (i % 50) for i in range(n)] + ["133001", "", "110055"]
+    lat = np.r_[np.linspace(28.6, 28.61, n), 28.605, 28.605, 28.605]
+    assert out_of_place(post, lat, np.full(n + 3, 77.2)).nonzero()[0].tolist() == [n]
+    anywhere = [f"{(i * 7919) % 900000 + 100000}" for i in range(n + 3)]                  # a city without postcodes: random numbers prove nothing
+    assert not out_of_place(anywhere, lat, np.full(n + 3, 55.2)).any()

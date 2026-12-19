@@ -39,6 +39,8 @@ ROOM_WORD = re.compile(r"\b(room|suite|studio|apartment|villa|penthouse|bed|beds
 # bed, view and smoking facts that follow an offer inside the same segment belong to the room
 TAIL_RE = re.compile(r"\b(\d+ (large |extra[- ]large )?(king|queen|double|twin|single|bunk|sofa)( sofa)? beds?\b.*)$", re.I)
 COLON_RE = re.compile(r"^[^:]{0,40}:\s*(.+)$")
+# a room for some hours of the day reads like offer text, but nobody can sleep in it: it stays with the room
+DAY_RE = re.compile(r"\bday[ -]?(use|stay)\b|\b(room|use|stay) from \d{1,2} ?am (to|till|until) \d{1,2} ?pm\b", re.I)
 
 
 def split_perks(raw: str) -> tuple[str, list[str]]:
@@ -77,6 +79,8 @@ def split_perks(raw: str) -> tuple[str, list[str]]:
                 kept.append(c)
             seen |= w
         core = kept
+    if DAY_RE.search(raw) and not any(re.search(r"\bday (use|stay)\b", c, re.I) for c in core):
+        core.append("Day Use")
     return ", ".join(core), perks
 
 
@@ -317,7 +321,13 @@ def _agglomerate(S, block, size, stop):
     return lab
 
 
-KEY_FEATS = ("private_pool", "connecting", "shared_bathroom", "no_window", "kitchen", "jacuzzi", "corner", "larger", "terrace")
+KEY_FEATS = ("private_pool", "connecting", "shared_bathroom", "no_window", "kitchen", "jacuzzi", "corner", "larger", "terrace", "day_use")
+# What one name says and the other leaves out, when leaving it out is no accident. On the photo-and-size labels of the training hotels, two names with the same
+# type, class and bedrooms are one room in 70 % of the cases; when only one of them says "studio", "triple", "connecting", "private pool", "terrace" or one of these
+# suite names, in 0 to 14 %. Lagoon, pool or beach access (74 %) and "exclusive" (71 %) say nothing of the kind and are not here.
+# Shared bathroom, no window, day use, duplex and penthouse are too rare there to measure: a guest given the other room would have a plain reason to complain.
+TELLING_FEATS = ("private_pool", "connecting", "terrace", "shared_bathroom", "no_window", "day_use")
+TELLING_WORDS = frozenset("studio loft xl diplomatic amiri ambassador imperial duplex penthouse".split())
 REPS = 4  # names that speak for a key when two keys are compared
 
 
@@ -352,6 +362,12 @@ def family_key(p: ParsedRoom, capacity: int, own: set) -> tuple:
     return (p.room_type, p.room_class, p.bedrooms or 0, proper(p, own), capacity, tuple(f for f in p.features if f in KEY_FEATS))
 
 
+def telling(key: tuple) -> frozenset:
+    """The facts of a family key that may not stand on one side only, see TELLING_FEATS."""
+    _, _, _, words, capacity, feats = key
+    return frozenset([f for f in feats if f in TELLING_FEATS] + [w for w in words if w in TELLING_WORDS] + (["triple"] if capacity == 3 else []))
+
+
 def is_vague(key: tuple) -> bool:
     """Run of house, or a plain room or suite with nothing that singles it out. A bed or a view does not: those are versions of a room."""
     return key[0] == "run_of_house" or (key[0] in ("room", "suite", "") and not any(key[1:]))
@@ -362,7 +378,8 @@ def group(H: HotelRooms, model, t: float, size_ft=None) -> np.ndarray:
 
     Names with the same family key start as one node. Nodes are then merged by the model, most certain first, and never across a contradiction
     (room type, bedrooms, capacity, stated sizes more than 20 % apart; also two or more bedrooms against none stated, and class words that differ or
-    are stated on one side only: on the photo-and-size labels of the training hotels such pairs are one room in 3 to 11 % of the cases). Unspecified names get negative labels: they are offered as
+    are stated on one side only: on the photo-and-size labels of the training hotels such pairs are one room in 3 to 11 % of the cases; also what
+    TELLING_FEATS lists). Unspecified names get negative labels: they are offered as
     "room type not stated", never merged into a guess.
     """
     n = len(H.names)
@@ -373,6 +390,8 @@ def group(H: HotelRooms, model, t: float, size_ft=None) -> np.ndarray:
     for i in np.flatnonzero(~un):
         nodes.setdefault(family_key(H.parsed[i], int(H.cap[i]), own), []).append(int(i))
     G = list(nodes.values())
+    seen: dict = {}
+    tell = np.array([seen.setdefault(telling(k), len(seen)) for k in nodes], dtype=np.int64)
     m = len(G)
     if m:
         # speakers: the shortest names of a node carry the family without extra detail
@@ -397,6 +416,7 @@ def group(H: HotelRooms, model, t: float, size_ft=None) -> np.ndarray:
         X |= (np.maximum(br[:, None], br[None, :]) >= 2) & (np.minimum(br[:, None], br[None, :]) == 0)
         both = cl[:, None] & cl[None, :]
         X |= ((both != cl[:, None]) & (both != cl[None, :])) | ((cl[:, None] == 0) != (cl[None, :] == 0))
+        X |= tell[:, None] != tell[None, :]
         if size_ft is not None:
             s = np.asarray(size_ft, dtype=float)
             z = np.array([np.median(s[g][s[g] > 0]) if (s[g] > 0).any() else 0.0 for g in G])

@@ -35,7 +35,8 @@ results themselves are never stored or reused: what is prepared is the mapping o
 3. **Decision.** A small tree model gives a probability. It learnt from open data in which a phone number or website ties two records together. It is
    never shown phones or websites, so they can also be used to check it.
 4. **Groups.** Pairs are joined from most to least certain. A group may not stretch across the map.
-5. **Never automatic:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences", a record that is only called "Hotel". These wait for a person.
+5. **Never automatic:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences", a record that is only called "Hotel", two addresses with another flat,
+   tower or house number (`canon/address.py`). These wait for a person. One hotel listed again under a chain's prefix is joined by a rule when name, place and address agree.
 
 A new supplier is matched against the existing index. Nothing that is already mapped has to run again.
 
@@ -55,7 +56,8 @@ any two names of one room. Corner rooms, rooms with a terrace and "larger area" 
 1. Rules read the name, including abbreviations and misspellings (`STD`, `STNDRD`, `SUPERIER`).
 2. Names that state the same room facts start together.
 3. A small model joins groups that word the same room differently. It weighs each word by how well it tells *this hotel's* rooms apart. It may never join
-   different room types, different numbers of bedrooms, different class words, or rooms whose stated sizes are far apart.
+   different room types, different numbers of bedrooms, different class words, or rooms whose stated sizes are far apart. A studio, a shared bathroom, a private
+   pool or a day-use offer is never joined with a name that does not mention it.
 4. A name that does not say which room it is ("Room", "Run of House") is shown as it is. Canon never guesses.
 
 ## 3. Evidence (`canon/verify.py`)

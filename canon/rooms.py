@@ -119,7 +119,7 @@ FEATURES = [(r"(private|plunge) pool", "private_pool"), (r"balcony", "balcony"),
             (r"(no|without|non) windows?|windowless", "no_window"), (r"corner( location)?", "corner"),
             (r"annexe?", "annex"), (r"ground floor", "ground_floor"), (r"(high|upper|top) floor", "high_floor"), (r"attic", "attic"),
             (r"basement|lower ground", "basement"), (r"shared bathroom", "shared_bathroom"), (r"(private|ensuite|en suite) bathroom", "private_bathroom"),
-            (r"(sea|ocean|beach|lake|river) ?front", "waterfront"), (r"extra bed", "extra_bed"), (r"garden", "garden"), (r"courtyard", "courtyard")]
+            (r"(sea|ocean|beach|lake|river) ?front", "waterfront"), (r"extra bed", "extra_bed"), (r"day (use|stay)", "day_use"), (r"garden", "garden"), (r"courtyard", "courtyard")]
 STOP = {"room", "rooms", "with", "and", "the", "a", "an", "of", "in", "bed", "beds", "for", "or", "at", "to", "included", "use", "occupancy",
         "type", "accommodation", "guest", "guestroom", "guests", "adult", "adults", "pax", "only", "access", "view", "views", "non", "is", "on", "rate", "plan", "1", "one", "multiple", "location"}
 

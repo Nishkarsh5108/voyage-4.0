@@ -10,8 +10,10 @@ The page does not show which group a pair comes from, nor any score. Answers are
 
 Input : data/processed/{room_books,room_evidence}.pkl, data/interim/tbo_rooms.parquet, data/processed/{tbo_pairs,tbo_canonical}.parquet
 Output: data/processed/labels/label_page.html, data/processed/labels/key.parquet (do not open before labelling). Local only: holds TBO names.
-Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_page.py
+Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_page.py [--set second --seed 2027]
+--set NAME writes to data/processed/labels/NAME/ and leaves out every pair of the first set: rules made because of those pairs must be judged on others.
 """
+import argparse
 import glob
 import gzip
 import hashlib
@@ -27,13 +29,21 @@ from rapidfuzz import fuzz
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-OUT = ROOT / "data/processed/labels"
+ap = argparse.ArgumentParser()
+ap.add_argument("--set", default="")
+ap.add_argument("--seed", type=int, default=2026)
+ap.add_argument("--replace", action="store_true")
+ARG = ap.parse_args()
+FIRST = ROOT / "data/processed/labels"
+OUT = FIRST / ARG.set
 OUT.mkdir(parents=True, exist_ok=True)
-if any(OUT.glob("*labels*.json")) and "--replace" not in sys.argv:
+if any(OUT.glob("*labels*.json")) and not ARG.replace:
     sys.exit("Answers exist for the page that is there now; a new page would orphan them. Use --replace to go on.")
-rnd = random.Random(2026)
+rnd = random.Random(ARG.seed)
+old = pd.read_parquet(FIRST / "key.parquet") if ARG.set else pd.DataFrame(columns=["a", "b"])
+seen = {frozenset((a.lower(), b.lower())) for a, b in zip(old["a"], old["b"])}
 N = {"joined, different wording": 110, "joined, same facts": 60, "kept apart, close": 80, "kept apart, random": 30}
-NH = {"joined": 70, "kept apart, close": 50}
+NH = {"joined": 50, "joined by the chain rule": 30, "kept apart, close": 40}
 
 D = pickle.load(open(ROOT / "data/processed/room_books.pkl", "rb"))
 E = pickle.load(open(ROOT / "data/processed/room_evidence.pkl", "rb"))
@@ -78,7 +88,7 @@ for kind, n in N.items():
     pool = draws(kind)
     got = 0
     for c, a, b in pool:
-        if got < n and used[c] < 2 and a.lower() != b.lower():
+        if got < n and used[c] < 2 and a.lower() != b.lower() and frozenset((a.lower(), b.lower())) not in seen:
             used[c] += 1
             got += 1
             rows.append({"kind": kind, "population": len(pool), "cid": c, "a": a, "b": b} if rnd.random() < .5 else {"kind": kind, "population": len(pool), "cid": c, "a": b, "b": a})
@@ -100,8 +110,9 @@ if (ROOT / "data/processed/tbo_pairs.parquet").exists() and (ROOT / "data/proces
     P = pd.read_parquet(ROOT / "data/processed/tbo_pairs.parquet")
     P["joined"] = [can.get(a) == can.get(b) for a, b in zip(P["code_a"], P["code_b"])]
     near = P[~P["joined"] & (P["p"] >= 0.3)]
-    for kind, d in (("joined", P[P["joined"]]), ("kept apart, close", near)):
-        for r in d.sample(min(NH[kind], len(d)), random_state=3).itertuples():
+    for kind, d in (("joined", P[P["joined"] & ~P["rule"]]), ("joined by the chain rule", P[P["joined"] & P["rule"]]), ("kept apart, close", near)):
+        new = d[[frozenset(x) not in seen for x in zip(d["code_a"], d["code_b"])]]
+        for r in new.sample(min(NH[kind], len(new)), random_state=ARG.seed).itertuples():
             hotels.append({"kind": "hotels " + kind, "population": len(d), "cid": r.code_a, "a": r.code_a, "b": r.code_b, "metres": round(float(r.dist_m))})
     rnd.shuffle(hotels)
     for i, r in enumerate(hotels):

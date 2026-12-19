@@ -1,0 +1,139 @@
+{
+ "answers": 400,
+ "judges": 1,
+ "decisions": {
+  "hotels joined": {
+   "right": 50,
+   "wrong": 0,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 1.0,
+   "interval_95": [
+    0.9286,
+    1.0
+   ],
+   "population": 153
+  },
+  "hotels joined by the chain rule": {
+   "right": 30,
+   "wrong": 0,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 1.0,
+   "interval_95": [
+    0.8865,
+    1.0
+   ],
+   "population": 109
+  },
+  "hotels kept apart, close": {
+   "right": 31,
+   "wrong": 9,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 0.775,
+   "interval_95": [
+    0.625,
+    0.8768
+   ],
+   "population": 2296
+  },
+  "joined, different wording": {
+   "right": 90,
+   "wrong": 17,
+   "judges_disagree": 0,
+   "cannot_tell": 3,
+   "share_right": 0.8411,
+   "interval_95": [
+    0.7602,
+    0.8984
+   ],
+   "population": 634
+  },
+  "joined, same facts": {
+   "right": 57,
+   "wrong": 3,
+   "judges_disagree": 0,
+   "cannot_tell": 0,
+   "share_right": 0.95,
+   "interval_95": [
+    0.863,
+    0.9829
+   ],
+   "population": 5707
+  },
+  "kept apart, close": {
+   "right": 50,
+   "wrong": 28,
+   "judges_disagree": 0,
+   "cannot_tell": 2,
+   "share_right": 0.641,
+   "interval_95": [
+    0.5303,
+    0.7385
+   ],
+   "population": 384
+  },
+  "kept apart, random": {
+   "right": 25,
+   "wrong": 4,
+   "judges_disagree": 0,
+   "cannot_tell": 1,
+   "share_right": 0.8621,
+   "interval_95": [
+    0.6944,
+    0.945
+   ],
+   "population": 841
+  }
+ },
+ "by_confidence": {
+  "high": {
+   "answers": 203,
+   "supports_canon": 189,
+   "against": 14,
+   "share_right": 0.931,
+   "interval_95": [
+    0.8876,
+    0.9585
+   ]
+  },
+  "medium": {
+   "answers": 149,
+   "supports_canon": 120,
+   "against": 26,
+   "share_right": 0.8219,
+   "interval_95": [
+    0.7519,
+    0.8755
+   ]
+  },
+  "low": {
+   "answers": 48,
+   "supports_canon": 24,
+   "against": 21,
+   "share_right": 0.5333,
+   "interval_95": [
+    0.3908,
+    0.6707
+   ]
+  }
+ },
+ "all_rooms_joined": {
+  "population": 6341,
+  "share_right": 0.9391,
+  "interval_95": [
+   0.8604,
+   0.9693
+  ]
+ },
+ "all_hotels_joined": {
+  "population": 262,
+  "share_right": 1.0,
+  "interval_95": [
+   0.937,
+   1.0
+  ]
+ },
+ "against_a_person": []
+}

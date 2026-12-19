@@ -1,11 +1,12 @@
-"""Splits the label page into text-only batches of ten pairs for AI judges, and collects their answers.
+"""Splits the label page into text-only batches of ten pairs for AI judges, collects their answers, and writes one file for AIs outside this project.
 
 A judge reads one batch and nothing else: names, descriptions, stated sizes, addresses. Photos are left out, because hotels hang the same stock
 photo on many rooms. The batches hold no Canon decision, no score, no kind of pair and no person's answer.
 
 make     data/processed/labels/label_page.html -> data/interim/label_batches/{instructions.md, batch_XX.json}
 collect  data/interim/label_batches/answers_XX.json -> data/processed/labels/ai-labels.json, after checking every answer
-Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_batches.py make|collect
+export   the same pairs and the same instructions as one JSON file, pairs_for_other_ais.json next to the label page. It holds TBO names and addresses.
+Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\build\\label_batches.py make|collect|export [second]
 """
 import json
 import re
@@ -14,7 +15,8 @@ from collections import Counter
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-L, W, N = ROOT / "data/processed/labels", ROOT / "data/interim/label_batches", 10
+SET = sys.argv[2] if len(sys.argv) > 2 else ""
+L, W, N = ROOT / "data/processed/labels" / SET, ROOT / "data/interim" / f"label_batches{'_' + SET if SET else ''}", 10
 page = (L / "label_page.html").read_text(encoding="utf-8")
 VERSION = re.search(r'V="(\w+)"', page).group(1)
 ITEMS = json.loads(re.search(r'const ITEMS=(.*?),V="', page, re.S).group(1))
@@ -64,6 +66,27 @@ def text_only(x: dict) -> dict:
     return {**{k: v for k, v in x.items() if k not in ("a", "b")}, "a": side(x["a"]), "b": side(x["b"])}
 
 
+PER_REPLY = 40
+PROMPT = INSTRUCTIONS.split("## Output")[0].replace("Your batch file\nholds 10 pairs of records.", "The list \"pairs\" in this\nfile holds {n} pairs of records, each with a \"left\" and a \"right\" record.") + """## Output
+
+Judge by reading, not with a script. Work through "pairs" in order, {k} pairs per reply. After each {k}, stop and wait until I write "next". Every reply is one JSON code block and nothing else:
+
+[{{"id": "room-1", "answer": "same", "confidence": "high", "reason": "a few words naming what decided it"}}]
+
+"confidence" is "high", "medium" or "low". Use the ids of the file. Leave no pair out, and do not change your standard from one reply to the next.
+"""
+
+
+def export():
+    pairs = []
+    for x in ITEMS:
+        t = text_only(x)
+        pairs.append({"id": t["id"], "type": t["type"], **({"hotel": t["hotel"]} if t["type"] == "room" else {"metres": t["metres"]}), "left": t["a"], "right": t["b"]})
+    f = L / "pairs_for_other_ais.json"
+    f.write_text(json.dumps({"prompt": PROMPT.format(n=len(pairs), k=PER_REPLY), "pairs": pairs}, ensure_ascii=False, indent=1), encoding="utf-8")
+    print(f, f"{f.stat().st_size / 1024:.0f} KB,", len(pairs), "pairs, page version", VERSION)
+
+
 def make():
     W.mkdir(parents=True, exist_ok=True)
     (W / "instructions.md").write_text(INSTRUCTIONS, encoding="utf-8")
@@ -93,4 +116,4 @@ def collect():
         (L / "ai-labels.json").write_text(json.dumps({"version": VERSION, "answers": out}, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
-{"make": make, "collect": collect}[sys.argv[1]]()
+{"make": make, "collect": collect, "export": export}[sys.argv[1]]()

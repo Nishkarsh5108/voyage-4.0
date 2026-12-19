@@ -45,12 +45,14 @@ Blocking keeps 97.6% of the true pairs (99.0% of those within 1 km) while scorin
 
 The same model, trained on open data only, applied to TBO's Dubai and Delhi lists.
 
-| Setting | TBO codes | Hotels | Extra codes | Pairs joined | Phone or website agrees | differs |
-|---|---:|---:|---:|---:|---:|---:|
-| 99 % precision setting | 10,938 | 10,774 | 164 | 162 | 75 | 66 |
-| 95 % precision setting | 10,938 | 10,296 | 642 | 558 | 165 | 310 |
+| Setting | TBO codes | Hotels | Extra codes | Pairs joined | by the chain rule | Model's pairs: phone agrees | phone differs |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 99 % precision setting | 10,938 | 10,694 | 244 | 256 | 108 | 61 | 58 |
+| 95 % precision setting | 10,938 | 10,302 | 636 | 561 | 71 | 132 | 255 |
 
-Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: many are one hotel under a chain's prefix, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.
+After the model has scored names and pins, TBO's own addresses have a say. 14 pairs above the 99 % setting are held back for a person (page 8, flat 3, tower 1, address 1, postcode 1). One hotel listed under two chain labels is joined when its own name and its street number agree. No call to any service is needed for either.
+
+Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.
 
 ## 3. Rooms: are two names one room?
 
@@ -60,7 +62,7 @@ Only the 99 % setting merges by itself. What the 95 % setting adds needs a perso
 |---|---:|---:|---:|
 | ours, with our encoder | 0.895 | 80.3% | 81.7% |
 | our encoder alone | 0.873 | 81.3% | 77.1% |
-| ours, rules and hotel context only | 0.870 | 77.3% | 78.1% |
+| ours, rules and hotel context only | 0.870 | 76.7% | 78.0% |
 | Jaro-Winkler | 0.682 | 67.9% | 59.4% |
 | fuzzy token set | 0.559 | 54.4% | 64.5% |
 | encoder e5-base, as downloaded | 0.512 | 45.6% | 58.2% |
@@ -72,27 +74,27 @@ Only the 99 % setting merges by itself. What the 95 % setting adds needs a perso
 
 6,573 of the 53,384 names in the test hotels state no room type and are never guessed.
 
-**Which version is in use?** The pair scores above only cover names that carry photos and sizes. So both versions also grouped whole hotels without seeing photos or sizes, and the evidence then judged the merges they made. The stopping point (0.8) was chosen on other hotels: the least contradicted setting with at least 20 checkable merges.
+**Which version is in use?** The pair scores above only cover names that carry photos and sizes. So both versions also grouped whole hotels without seeing photos or sizes, and the evidence then judged the merges they made. The stopping point (0.7) was chosen on other hotels: the least contradicted setting with at least 20 checkable merges.
 
 | Version, test hotels | Room groups | Groups joining different wording | Checkable | Contradicted | Share | 95 % range |
 |---|---:|---:|---:|---:|---:|---:|
-| rules and hotel context (in use) | 12,184 | 492 | 87 | 8 | 9.2% | 5 to 17% |
-| with our encoder | 12,315 | 394 | 74 | 6 | 8.1% | 4 to 17% |
+| rules and hotel context (in use) | 11,977 | 642 | 121 | 9 | 7.4% | 4 to 14% |
+| with our encoder | 11,972 | 684 | 111 | 12 | 10.8% | 6 to 18% |
 
-The noise floor: 8.4% of the groups whose names all say the same words also state two clearly different sizes (151 of 1,790), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: with this few checkable merges neither version can be told apart from the other or from the noise floor, and this one needs no GPU and treats a name it has never seen like any other.
+The noise floor: 8.6% of the groups whose names all say the same words also state two clearly different sizes (147 of 1,700), because suppliers mistype sizes or sell two rooms under one name. The version without the encoder is in use: with this few checkable merges neither version can be told apart from the other or from the noise floor, and this one needs no GPU and treats a name it has never seen like any other.
 
 ## 4. Rooms: evidence for every group in TBO's catalogue
 
-226,060 distinct names in 6,655 hotels. 28,715 names state no room type.
+226,000 distinct names in 6,596 hotels. 28,705 names state no room type.
 
 | Verdict | Room groups | Names |
 |---|---:|---:|
-| same room facts in every name | 20,881 | 152,718 |
-| different wording, proved by shared photos | 101 | 590 |
-| different wording, stated sizes agree | 79 | 454 |
-| different wording, nothing to check with | 1,507 | 6,945 |
-| evidence against, for a person | 596 | 12,439 |
-| one name, nothing merged | 24,199 | 24,199 |
+| same room facts in every name | 20,050 | 147,159 |
+| different wording, proved by shared photos | 174 | 1,385 |
+| different wording, stated sizes agree | 118 | 1,032 |
+| different wording, nothing to check with | 2,050 | 11,737 |
+| evidence against, for a person | 599 | 12,518 |
+| one name, nothing merged | 23,464 | 23,464 |
 
 ## 5. Merging at search time
 
@@ -127,6 +129,20 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 | hotels kept apart, the closest calls | 2,348 | 34 | 14 | 2 | 70.8% | 57 to 82% |
 
 The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support 96.5% (90 to 98%) of all room joins, most of which are easy because both names state the same facts, and 91.3% (82 to 96%) of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair. Where a judge was sure of itself it agreed with Canon 90.2% of the time, where it was not 42.9%.
+
+**After the fixes.** The first set showed mistakes of a few clear kinds. The rules made against them were measured on the training hotels (rooms) or written from the addresses (hotels), and scoring the same pairs again would prove nothing. So 400 new pairs were drawn from the corrected Canon, none of them in the first set, and judged the same way.
+
+| Canon's decision | Occurs now | First set, before | Second set, after | Judge disagrees, after | Cannot tell, after |
+|---|---:|---:|---:|---:|---:|
+| rooms joined, same facts in both names | 5,707 | 98.3% (91 to 100%) | 95.0% (86 to 98%) | 3 | 0 |
+| rooms joined, different wording | 634 | 75.9% (67 to 83%) | 84.1% (76 to 90%) | 17 | 3 |
+| rooms kept apart, any pair | 841 | 96.7% (83 to 99%) | 86.2% (69 to 95%) | 4 | 1 |
+| rooms kept apart, the closest calls | 384 | 61.0% (50 to 71%) | 64.1% (53 to 74%) | 28 | 2 |
+| hotels joined | 153 | 91.3% (82 to 96%) | 100.0% (93 to 100%) | 0 | 0 |
+| hotels joined by the chain rule | 109 | new | 100.0% (89 to 100%) | 0 | 0 |
+| hotels kept apart, the closest calls | 2,296 | 70.8% (57 to 82%) | 77.5% (62 to 88%) | 9 | 0 |
+
+Counted as often as they occur, the judges now support 93.9% (86 to 97%) of all room joins (before: 96.5% (90 to 98%)) and 100.0% (94 to 100%) of the hotel joins (before: 91.3% (82 to 96%)).
 
 **One person** from the team, not a hotel specialist and at times helped by an AI chat, answered 117 of the room pairs, also without seeing Canon's decision.
 

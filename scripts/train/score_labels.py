@@ -2,23 +2,30 @@
 
 People  data/processed/labels/canon-labels-<name>.json   -> reports/models/human_labels.json
 AI      data/processed/labels/ai-labels.json             -> reports/models/ai_labels.json   (scripts/build/label_batches.py)
+        data/processed/labels/answers/<judge>*.txt       -> further AI judges: their replies to pairs_for_other_ais.json, saved as they came, in one file or several
+
+With more than one AI judge the majority of those that were sure counts, a tie is "cannot tell", and the judges' agreement with each other is reported.
 
 Neither sees Canon's decision or score. The two are never mixed: the AI answers are not called human labels, and the pairs both judged show how far the
 AI agrees with a person. For every kind of decision: the share that the judge supports, with a 95 % Wilson interval, "cannot tell" left out.
 "Same room" and "same room type, other bed or view" both support a join, because Canon shows beds and views apart inside a room.
 
-Counts only are written to reports/. Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\score_labels.py
+Counts only are written to reports/. Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\score_labels.py [second]
+"second" scores the pairs in data/processed/labels/second/ into reports/models/{human,ai}_labels_second.json.
 """
 import json
 import math
+import re
 import sys
+from collections import Counter
 from itertools import combinations
 from pathlib import Path
 
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
-L = ROOT / "data/processed/labels"
+SET = sys.argv[1] if len(sys.argv) > 1 else ""
+L, TAIL = ROOT / "data/processed/labels" / SET, f"_{SET}" if SET else ""
 K = pd.read_parquet(L / "key.parquet").set_index("id")
 page = (L / "label_page.html").read_text(encoding="utf-8")
 
@@ -28,6 +35,41 @@ def load(f: Path) -> dict:
     if f'V="{d["version"]}"' not in page:
         sys.exit(f"{f.name} was made with another version of the page; its pairs do not match the key.")
     return d
+
+
+CHOICES = {"room": ("same", "version", "different", "unsure"), "hotel": ("same", "part", "different", "unsure")}
+
+
+def replies() -> dict:
+    """Judge -> {id: answer} from saved replies. Reads every {"id": ..., "answer": ...} in the text, whatever stands around it."""
+    out: dict = {}
+    for f in sorted([*L.glob("answers/*.txt"), *L.glob("answers/*.json"), *L.glob("answers/*.md")]):
+        who, got, bad = re.split(r"[-_. ]?\d*$", f.stem)[0].lower(), {}, 0
+        for m in re.findall(r"\{[^{}]*\"id\"[^{}]*\}", f.read_text(encoding="utf-8-sig")):
+            try:
+                x = json.loads(m, strict=False)
+                ok = x["id"] in K.index and str(x["answer"]).lower() in CHOICES[x["id"].split("-")[0]]
+            except (ValueError, KeyError):
+                ok = False
+            if ok:
+                got[x["id"]] = str(x["answer"]).lower()
+            bad += not ok
+        print(f"{f.name}: {len(got)} answers for judge '{who}'" + (f", {bad} unreadable" if bad else ""))
+        out.setdefault(who, {}).update(got)
+    for who, a in out.items():
+        if len(a) < len(K):
+            print(f"{who}: {len(K) - len(a)} pairs missing, for example {[i for i in K.index if i not in a][:5]}")
+    return out
+
+
+def majority(judges: list) -> dict:
+    """One answer per pair from several judges: does most of those that were sure say join? A tie is unsure."""
+    out = {}
+    for i in K.index:
+        v = Counter(yes(i, a[i]) for a in judges if i in a)
+        if v:
+            out[i] = "same" if v[True] > v[False] else "different" if v[False] > v[True] else "unsure"
+    return out
 
 
 def yes(i, v):
@@ -106,19 +148,25 @@ if P:
     for x, y in combinations(P, 2):
         if g := agreement(P[x], P[y]):
             res["agreement"] = g
-    save("human_labels", res)
+    save("human_labels" + TAIL, res)
 
 if (L / "ai-labels.json").exists():
     raw = load(L / "ai-labels.json")["answers"]
-    A = {i: v["answer"] for i, v in raw.items()}
+    J = {"ours": {i: v["answer"] for i, v in raw.items()}, **replies()}
+    A = J["ours"] if len(J) == 1 else majority(list(J.values()))
     D = decisions([A])
-    res = {"answers": len(A), "decisions": D, "by_confidence": {}}
+    res = {"answers": len(A), "judges": len(J), "decisions": D, "by_confidence": {}}
+    if len(J) > 1:
+        res["each_judge"] = {w: {"answers": len(a), "decisions": {k: {q: v[q] for q in ("right", "wrong", "cannot_tell", "share_right")} for k, v in decisions([a]).items()}} for w, a in J.items()}
+        res["judges_with_each_other"] = {f"{x} and {y}": agreement(J[x], J[y]) for x, y in combinations(J, 2)}
+        a = [len({yes(i, j[i]) for j in J.values() if i in j and yes(i, j[i]) is not None}) for i in K.index]
+        res["pairs_where_all_sure_judges_agree"] = sum(x == 1 for x in a)
     for c in ("high", "medium", "low"):
         ids = [i for i, v in raw.items() if v["confidence"] == c]
-        v = [yes(i, A[i]) == ("joined" in K.kind[i]) for i in ids if yes(i, A[i]) is not None]
+        v = [yes(i, J["ours"][i]) == ("joined" in K.kind[i]) for i in ids if yes(i, J["ours"][i]) is not None]
         res["by_confidence"][c] = {"answers": len(ids), "supports_canon": sum(v), "against": len(v) - sum(v), **share(sum(v), len(v) - sum(v))}
     # the page holds many more hard joins than the catalogue does, so the share for all joins weighs each kind by how often it occurs
-    for what, kinds in (("rooms", ("joined, different wording", "joined, same facts")), ("hotels", ("hotels joined",))):
-        res[f"all_{what}_joined"] = weighted([D[k] for k in kinds if D[k]["share_right"] is not None])
+    for what, kinds in (("rooms", ("joined, different wording", "joined, same facts")), ("hotels", ("hotels joined", "hotels joined by the chain rule"))):
+        res[f"all_{what}_joined"] = weighted([D[k] for k in kinds if k in D and D[k]["share_right"] is not None])
     res["against_a_person"] = [{**g, **where_both_agree(a, A)} for a in P.values() if (g := agreement(a, A))]
-    save("ai_labels", res)
+    save("ai_labels" + TAIL, res)
