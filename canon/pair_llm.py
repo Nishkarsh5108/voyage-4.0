@@ -61,3 +61,65 @@ def prompt(a: str, b: str, d: str, style: str) -> str:
     if style == "official":
         return QWEN.format(q=ASK.format(d=d), a=a, b=b)
     return f"Same property? Pins {d} apart.\nA: {a}\nB: {b}\nAnswer (yes or no):"
+
+
+# ------------------------------------------------------------------------------------------------- the same fields without a language model
+CHEAP = ["street_sim", "street_part", "number_rel", "city_sim", "post_sim", "post_start", "brand_sim", "name_ratio", "name_sort", "name_set", "name_part", "name_jw", "alt_set",
+         "left_a", "left_b", "left_told", "left_generic", "initials", "kind_a", "kind_b"]
+GENERIC = frozenset("""hotel hotels hostel hostal inn motel lodge resort spa suites suite apartment apartments apartamentos appartement appartements ferienwohnung ferienwohnungen ferienhaus
+    guest house guesthouse pension gasthof gasthaus residence residences villa villas casa chalet cottage cottages camping bnb b and the by de la le el di da do des du del der die das am im zum zur
+    restaurant bar cafe rooms room homestay bed breakfast holiday holidays rental rentals vacation home homes albergo hôtel hôtels gite gîte chambre chambres hotes hôtes hof haus""".split())
+WORDS = re.compile(r"[^\W_]+")
+
+
+def _norm(x) -> str:
+    import unicodedata
+    return " ".join(WORDS.findall("".join(c for c in unicodedata.normalize("NFKD", _s(x, 200).lower()) if not unicodedata.combining(c))))
+
+
+def cheap_features(Ra, Rb) -> np.ndarray:
+    """String comparisons of every field the judge reads, for two aligned tables of records. This is the control: what the fields are worth without a language model."""
+    from rapidfuzz import fuzz
+    from rapidfuzz.distance import JaroWinkler
+    from rapidfuzz.process import cpdist
+    n = len(Ra)
+    col = lambda R, c: [_norm(x) for x in R[c]] if c in R else [""] * n  # noqa: E731
+    na, nb, aa, ab, ca, cb, ba, bb = col(Ra, "name"), col(Rb, "name"), col(Ra, "alt"), col(Rb, "alt"), col(Ra, "city"), col(Rb, "city"), col(Ra, "brand"), col(Rb, "brand")
+    sa, sb = ([f"{x} {y}".strip() for x, y in zip(col(R, "street"), col(R, "no"))] for R in (Ra, Rb))
+    pa, pb = ([x.replace(" ", "") for x in col(R, "postcode")] for R in (Ra, Rb))
+
+    def sim(x, y, f):
+        v = cpdist(x, y, scorer=f, dtype=np.float32, workers=4)
+        v[[not u or not w for u, w in zip(x, y)]] = np.nan
+        return v
+
+    digits = lambda s: {w.lstrip("0") for w in re.findall(r"\d+", s)}  # noqa: E731
+    F = np.full((n, len(CHEAP)), np.nan, dtype=np.float32)
+    F[:, 0], F[:, 1] = sim(sa, sb, fuzz.token_set_ratio), sim(sa, sb, fuzz.partial_ratio)
+    F[:, 3], F[:, 4], F[:, 6] = sim(ca, cb, fuzz.token_set_ratio), sim(pa, pb, fuzz.ratio), sim(ba, bb, fuzz.token_set_ratio)
+    for k, f in ((7, fuzz.ratio), (8, fuzz.token_sort_ratio), (9, fuzz.token_set_ratio), (10, fuzz.partial_ratio), (11, JaroWinkler.normalized_similarity)):
+        F[:, k] = sim(na, nb, f)
+    F[:, 12] = np.fmax(np.fmax(sim(aa, nb, fuzz.token_set_ratio), sim(na, ab, fuzz.token_set_ratio)), sim(aa, ab, fuzz.token_set_ratio))
+    for i in range(n):
+        da, db = digits(sa[i]), digits(sb[i])
+        if da and db:
+            F[i, 2] = 1.0 if da & db else 0.0
+        if pa[i] and pb[i]:
+            F[i, 5] = sum(1 for _ in iter_same(pa[i], pb[i]))
+        wa, wb = set(na[i].split()), set(nb[i].split())
+        la, lb = wa - wb, wb - wa
+        told = set(f"{sa[i]} {sb[i]} {ca[i]} {cb[i]} {ba[i]} {bb[i]}".split())  # words of one name that the other record says in its address, town or brand
+        left = la | lb
+        F[i, 13], F[i, 14] = len(la - GENERIC), len(lb - GENERIC)
+        F[i, 15] = len([w for w in left if w in told and w not in GENERIC])
+        F[i, 16] = len(left & GENERIC)
+        ia, ib = "".join(w[0] for w in na[i].split()), "".join(w[0] for w in nb[i].split())
+        F[i, 17] = float((len(ia) > 2 and ia in nb[i].split()) or (len(ib) > 2 and ib in na[i].split()))
+    return F
+
+
+def iter_same(x: str, y: str):
+    for u, v in zip(x, y):
+        if u != v:
+            return
+        yield u

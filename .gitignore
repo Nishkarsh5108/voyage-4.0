@@ -31,3 +31,6 @@ submission/round1/qa/
 # assembled by kaggle/scale/build.py
 kaggle/scale/kernel.py
 kaggle/scale/output/
+
+# separate environment for the language-model judge (peft, newer torch); .venv stays without torch
+.venv-llm/

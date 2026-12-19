@@ -50,8 +50,30 @@ No training. Runs on the laptop only. Every veto, every rule of `canon/address.p
 
 ## Rooms
 
-Written before the first room model is trained; see the section added below.
+Written 20 Dec 2026, before the first room judge was trained. Everything runs on the laptop, because TBO's data does not leave it.
+
+**What the judge reads:** the hotel's name and the two room names. Not the stated size, the photos or the room description (it repeats the size): those are the evidence.
+
+**What it would have to read:** grouping compares 2,020,501 pairs of room families in TBO's catalogue, and the rules forbid all but 83,295 of them. The judge reads only those.
+
+**Split** by a hash of the hotel code, unchanged: 60 % train, 15 % threshold, 25 % test. The judge is trained three times, each time without a third of the training hotels, as
+`room_encoders.py` does. Its score becomes one more feature of today's room model. All rules and vetoes of `canon/roomgroup.py` stay.
+
+**A fair way to check more than 121 groups.**
+1. Training hotels count as well, when they are grouped by models that never saw them: the judge and the small model on top are both fitted without the third that is being grouped. Today's
+   model is measured in exactly the same way. That gives 5,713 hotels instead of 1,666. The hand-written rules were made on the training hotels; they are the same for both sides.
+2. The unit is one join: two differently worded families put into one room. Photos or sizes confirm it, contradict it, or say nothing (`canon/verify.py`, unchanged). A group with five
+   wordings gives up to ten such checks instead of one.
+
+**Stopping point:** chosen on the threshold hotels by the rule already used in `room_choose.py`, for each version by itself.
+
+**"Better" means**, on the 5,713 hotels, with 2,000 bootstrap draws of whole hotels:
+1. more confirmed joins, and the 95 % range of the difference stays above zero;
+2. the contradicted share of the checkable joins is not higher, and the upper end of the 95 % range of the difference is at most 2 points.
+The 1,666 test hotels are also shown alone and may not point the other way. Pair average precision is reported but decides nothing: on 16 Dec it was better for a version that was not better on whole hotels.
+
+**AI judges:** the first set of answers while developing, the second once at the end.
 
 ## Changes
 
-None so far.
+- 20 Dec, before any judge was trained: the cheap control is fitted on the same training pairs as the judge, then stacked the same way. The first wording would have given it only the development pairs, which would have been unfair to it.
