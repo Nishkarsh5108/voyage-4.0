@@ -36,6 +36,8 @@ ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--rank", type=int, default=16)
 ap.add_argument("--smooth", type=float, default=0.05)
 ap.add_argument("--limit", type=int, default=0)
+ap.add_argument("--full", action="store_true", help="train all weights instead of LoRA; for small encoders")
+ap.add_argument("--watch", type=float, default=0, help="score the threshold hotels after every such part of an epoch and stop there: for choosing a setting, nothing is written")
 a = ap.parse_args()
 ROOT = Path(__file__).resolve().parents[2]
 D, DEV = ROOT / "data/interim/pair_llm", "cuda"
@@ -84,7 +86,7 @@ def load():
         m.config.use_cache = False
     else:
         m, d = AutoModelForSequenceClassification.from_pretrained(a.base, num_labels=1, dtype=torch.float32).to(DEV), None
-    if not a.zero:
+    if not a.zero and not a.full:
         from peft import LoraConfig, get_peft_model
         if a.four_bit:
             from peft import prepare_model_for_kbit_training
@@ -100,9 +102,10 @@ def load():
     body = (m if a.zero else m.base_model.model).model if a.gen else None
 
     def forward(ids, k):
-        with torch.autocast("cuda", dtype=torch.bfloat16):
-            if not a.gen:
+        if not a.gen:
+            with torch.autocast("cuda", dtype=torch.float16 if a.full else torch.bfloat16):
                 return m(input_ids=ids, attention_mask=k).logits.squeeze(-1).float()
+        with torch.autocast("cuda", dtype=torch.bfloat16):
             h = body(input_ids=ids, attention_mask=k).last_hidden_state
         return h[torch.arange(len(ids), device=ids.device), k.sum(1) - 1].float() @ d
     return m, forward
@@ -143,7 +146,8 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
     par = [q for q in m.parameters() if q.requires_grad]
     opt = torch.optim.AdamW(par, lr=a.lr, weight_decay=0.01)
     steps, g = int(len(T) // a.bs * a.epochs), np.random.default_rng(7 + fold)
-    warm, step, t0, run = max(1, int(0.06 * steps)), 0, time.time(), 0.0
+    warm, step, t0, run, amp = max(1, int(0.06 * steps)), 0, time.time(), 0.0, torch.amp.GradScaler('cuda', init_scale=1024, enabled=a.full)
+    look = max(1, int(len(T) // a.bs * a.watch)) if a.watch else 0
     while step < steps:
         order = g.permutation(len(T))
         for c0 in range(0, len(order) - a.bs + 1, a.bs * 40):
@@ -160,14 +164,22 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
                 for q in opt.param_groups:
                     q["lr"] = a.lr * min((step + 1) / warm, max(0.02, 0.5 * (1 + math.cos(math.pi * max(0, step - warm) / max(1, steps - warm)))))
                 opt.zero_grad(set_to_none=True)
-                loss.backward()
+                amp.scale(loss).backward()
+                amp.unscale_(opt)
                 torch.nn.utils.clip_grad_norm_(par, 1.0)
-                opt.step()
+                amp.step(opt)
+                amp.update()
                 step += 1
+                if look and step % look == 0:
+                    log(f"fold {fold} epoch {step * a.bs / len(T):.2f}: threshold hotels, average precision {average_precision_score(VA['y'], score(m, forward, VA)):.4f}, loss {run:.4f}")
                 run = 0.98 * run + 0.02 * loss.item() if run else loss.item()
                 if step % 100 == 0 or step == 10:
                     v = step * a.bs / (time.time() - t0)
                     log(f"fold {fold} step {step}/{steps} loss {run:.4f} {v:.0f} pairs/s, {(steps - step) * a.bs / v / 60:.0f} min left, {torch.cuda.max_memory_allocated() / 2**30:.1f} GB")
+    if a.watch:
+        del m, forward, opt, par
+        torch.cuda.empty_cache()
+        continue
     z = score(m, forward, VA)
     log(f"fold {fold}: threshold hotels, average precision {average_precision_score(VA['y'], z):.4f}")
     t = time.time()
