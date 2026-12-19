@@ -1,6 +1,7 @@
 """The heavier judge for hotels: stack a judge's score on today's model, and compare by the rules of reports/models/pair_llm_protocol.md.
 
 dev    choose: development tiles only (train tiles, group 4), stacker cross-fitted by tile
+save   write the stacker of each version, with its bars from the threshold tiles, for use outside this script (data/processed/pair_llm/stack.json)
 open   final: stacker fitted on the development pairs, threshold from the threshold tiles, result on the test tiles with bootstrap ranges by tile. Once per finalist
 
 Judges are the files <name>_scores.parquet (and <name>_sealed_test.parquet) of kaggle/pair_llm/judge.py.
@@ -23,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 from canon.pair_llm import CHEAP, cheap_features, in_band, kind_of  # noqa: E402
 
 ap = argparse.ArgumentParser()
-ap.add_argument("mode", choices=["cheap", "dev", "open"])
+ap.add_argument("mode", choices=["cheap", "dev", "save", "open"])
 ap.add_argument("--judge", action="append", default=[], help="name of a judge, or several joined by + to use them together")
 ap.add_argument("--out", default="")
 a = ap.parse_args()
@@ -81,14 +82,16 @@ STACK = {**LGB, "learning_rate": 0.03, "num_leaves": 7, "min_data_in_leaf": 80, 
 FEW = ["lp", "f_dist_m", "f_tok_cos", "f_tri_contain", "f_tok_unmatched_max", "f_density", "f_number_conflict", "f_n_tok_min"]
 
 
-def stack(cols, fit, use):
-    """Probabilities for `use`, learnt on `fit`. The score columns of judges are in log odds and may only push one way. Average over 5 seeds."""
+def stackers(cols, fit):
+    """Five small models learnt on `fit`, alike except for the seed. The score columns of judges are in log odds and may only push one way."""
     X = P[FEW + cols]
     mono = [1 if c in cols or c == "lp" else 0 for c in X]
-    z = np.zeros(len(use))
-    for s in range(5):
-        z += lgb.train({**STACK, "seed": s, "monotone_constraints": mono}, lgb.Dataset(X.iloc[fit], y[fit]), 220).predict(X.iloc[use]) / 5
-    return z
+    return [lgb.train({**STACK, "seed": s, "monotone_constraints": mono}, lgb.Dataset(X.iloc[fit], y[fit]), 220) for s in range(5)]
+
+
+def stack(cols, fit, use):
+    X = P[FEW + cols].iloc[use]
+    return np.mean([m.predict(X) for m in stackers(cols, fit)], axis=0)
 
 
 def final_score(cols, fit, use):
@@ -142,6 +145,16 @@ if a.mode == "dev":
     raise SystemExit
 
 thr, te = np.flatnonzero(P.role == "thr"), np.flatnonzero(P.role == "test")
+if a.mode == "save":
+    f = ROOT / "data/processed/pair_llm/stack.json"
+    out = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    for nme, cols in VARIANTS.items():
+        if cols is not None:
+            z = final_score(cols, fit_all, thr)
+            out[nme] = {"columns": FEW + cols, "bars": {str(t): lowest(y[thr], z, t) for t in (0.95, 0.98, 0.99)}, "models": [m.model_to_string() for m in stackers(cols, fit_all)]}
+            print(nme, out[nme]["bars"])
+    f.write_text(json.dumps(out), encoding="utf-8")
+    raise SystemExit
 for j in JUDGES:
     miss = P[j].isna().to_numpy() & band
     assert not miss[te].any() and not miss[thr].any() and not miss[fit_all].any(), f"{j}: scores missing"

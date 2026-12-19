@@ -1,0 +1,1 @@
+{"both": [["train", "--base", "BAAI/bge-reranker-v2-m3", "--name", "judge_bge", "--bs", 16, "--eval-bs", 256, "--lr", 1.5e-5, "--epochs", 2, "--minutes", 300, "--test"]]}

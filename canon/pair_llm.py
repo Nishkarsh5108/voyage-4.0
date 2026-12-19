@@ -123,3 +123,56 @@ def iter_same(x: str, y: str):
         if u != v:
             return
         yield u
+
+
+# ------------------------------------------------------------------------------------------------- running a judge
+class Judge:
+    """One fine-tuned judge on one GPU or on the CPU. `score` returns log odds of "same property". Needs torch and transformers, which the rest of Canon does not."""
+
+    def __init__(self, folder, base: str = "", device: str = "", four_bit: bool = False, max_len: int = 160):
+        import os
+        os.environ.setdefault("USE_HUB_KERNELS", "0")
+        import torch
+        from transformers import AutoModelForCausalLM, AutoModelForSequenceClassification, AutoTokenizer
+        self.torch, self.max_len, self.gen = torch, max_len, bool(base)
+        self.dev = device or ("cuda" if torch.cuda.is_available() else "cpu")
+        self.tok = AutoTokenizer.from_pretrained(folder)
+        half = torch.float32 if self.dev == "cpu" else torch.float16
+        if self.gen:  # a LoRA adapter on its base model, read as yes against no
+            from peft import PeftModel
+            kw = {}
+            if four_bit:
+                from transformers import BitsAndBytesConfig
+                kw = {"quantization_config": BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4", bnb_4bit_compute_dtype=half), "device_map": {"": 0}}
+            m = AutoModelForCausalLM.from_pretrained(base, dtype=half, **kw)
+            m = m if four_bit else m.to(self.dev)
+            W = m.get_output_embeddings().weight
+            self.diff = W[self.tok.convert_tokens_to_ids("yes")].detach().float() - W[self.tok.convert_tokens_to_ids("no")].detach().float()
+            self.m = PeftModel.from_pretrained(m, folder).eval()
+            self.body = self.m.base_model.model.model
+        else:
+            self.m = AutoModelForSequenceClassification.from_pretrained(folder, dtype=half).to(self.dev).eval()
+
+    def score(self, a: list, b: list, d: list, batch: int = 64) -> np.ndarray:
+        """a, b: record texts from say(); d: distances from metres()."""
+        torch = self.torch
+        if self.gen:
+            ids = self.tok([prompt(x, y, z, "short") for x, y, z in zip(a, b, d)], truncation=True, max_length=self.max_len, add_special_tokens=False)["input_ids"]
+        else:
+            ids = self.tok([f"{z} ; {x}" for x, z in zip(a, d)], b, truncation="longest_first", max_length=self.max_len)["input_ids"]
+        out, order = np.zeros(len(ids), np.float32), np.argsort([-len(x) for x in ids], kind="stable")
+        with torch.inference_mode():
+            for s in range(0, len(order), batch):
+                k = order[s:s + batch]
+                n = max(len(ids[i]) for i in k)
+                t, m = torch.full((len(k), n), self.tok.pad_token_id), torch.zeros((len(k), n), dtype=torch.long)
+                for r, i in enumerate(k):
+                    t[r, :len(ids[i])], m[r, :len(ids[i])] = torch.tensor(ids[i]), 1
+                t, m = t.to(self.dev), m.to(self.dev)
+                if self.gen:
+                    h = self.body(input_ids=t, attention_mask=m).last_hidden_state
+                    z = h[torch.arange(len(k), device=t.device), m.sum(1) - 1].float() @ self.diff
+                else:
+                    z = self.m(input_ids=t, attention_mask=m).logits.squeeze(-1)
+                out[k] = z.float().cpu().numpy()
+        return out

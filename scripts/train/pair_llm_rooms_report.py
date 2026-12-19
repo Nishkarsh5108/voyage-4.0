@@ -1,0 +1,228 @@
+"""Does a room judge make better rooms on whole hotels? Compared by the rules of reports/models/pair_llm_protocol.md, section "Rooms".
+
+Every version is today's small room model, with the judge's score as one more feature or without it. All rules of canon/roomgroup.py stay. A hotel is always grouped by models that never
+saw it: threshold and test hotels by models of the training hotels, a training hotel by models fitted without its third. Photos and sizes are read only to check the result.
+
+Input : data/interim/{tbo_rooms,room_pairs}.parquet, data/interim/pair_llm/room_<judge>_{0,1,2}.parquet, data/interim/room_vec_*.npy (our earlier e5 encoder, for comparison)
+Output: reports/models/pair_llm_rooms.json (counts only)
+Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\pair_llm_rooms_report.py --judge bge --judge qwen06 [--judge bge+qwen06] [--no-e5] [--threshold-only]
+"""
+import argparse
+import hashlib
+import json
+import sys
+import time
+from itertools import combinations
+from pathlib import Path
+
+import lightgbm as lgb
+import numpy as np
+import pandas as pd
+from sklearn.metrics import average_precision_score
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from canon.roomgroup import PAIR_FEATURES, HotelRooms, family_key, group  # noqa: E402
+from canon.rooms import normalise  # noqa: E402
+from canon.verify import FAR, MIN_COVER, MIN_SHARED, SAME, SET_MIN, check_hotel  # noqa: E402
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--judge", action="append", default=[])
+ap.add_argument("--no-e5", action="store_true")
+ap.add_argument("--threshold-only", action="store_true", help="while developing: threshold hotels only, the other hotels stay closed")
+ap.add_argument("--out", default="reports/models/pair_llm_rooms.json")
+a = ap.parse_args()
+T0 = time.time()
+log = lambda *x: print(f"[{time.time() - T0:5.0f}s]", *x, flush=True)  # noqa: E731
+STOPS, LEAST, THREADS = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95), 20, 6  # the rule of room_choose.py: at least 20 checkable merges
+bucket = lambda c: int(hashlib.md5(c.encode()).hexdigest()[:8], 16) % 100  # noqa: E731  split of room_truth.py
+fold_of = lambda c: int(hashlib.md5(("fold" + c).encode()).hexdigest()[:8], 16) % 3  # noqa: E731  thirds of room_encoders.py
+R = pd.read_parquet(ROOT / "data/interim/tbo_rooms.parquet", columns=["code", "hotel", "name", "ft", "imgs"])
+P = pd.read_parquet(ROOT / "data/interim/room_pairs.parquet")
+P["fold"] = P["code"].map(fold_of)
+G = {c: g for c, g in R.groupby("code", sort=True) if g["name"].nunique() > 1}
+JUDGES = sorted({j for x in a.judge for j in x.split("+")})
+LOOK: dict = {}
+for j in JUDGES:
+    S = [pd.read_parquet(ROOT / f"data/interim/pair_llm/room_{j}_{f}.parquet") for f in range(3)]
+    assert all((s["name_a"] == S[0]["name_a"]).all() and (s["code"] == S[0]["code"]).all() for s in S)
+    Z, code = np.column_stack([s["logit"] for s in S]), S[0]["code"].to_numpy()
+    tr = np.array([bucket(c) < 60 for c in code])
+    z = np.where(tr, Z[np.arange(len(Z)), [fold_of(c) for c in code]], Z.mean(1))
+    d: dict = {}
+    for c, x, w, v in zip(code, S[0]["name_a"], S[0]["name_b"], z):
+        d.setdefault(c, {})[x, w] = float(v)
+    LOOK[j] = d
+if not a.no_e5:
+    vn = {n: i for i, n in enumerate(pd.read_parquet(ROOT / "data/interim/room_vec_names.parquet")["name"])}
+    V = [np.load(ROOT / f"data/interim/room_vec_{f}.npy", mmap_mode="r") for f in range(3)]
+
+
+class Hotel(HotelRooms):
+    """Remembers its features, so that several stopping points cost one run of the model."""
+
+    def prepare(self, code, extra):
+        self.code, self.extra, self.memo = code, extra, {}
+        own = set(normalise(self.hotel or "").split())
+        ids: dict = {}
+        self.node = np.array([ids.setdefault(family_key(p, int(c), own), len(ids)) for p, c in zip(self.parsed, self.cap)])
+        return self
+
+    def column(self, name, x, y):
+        if name == "e5":
+            ix = [vn[n] for n in self.names]
+            vec = [np.asarray(V[f][ix], dtype=np.float32) for f in ([fold_of(self.code)] if bucket(self.code) < 60 else range(3))]
+            return np.mean([np.einsum("ij,ij->i", v[x], v[y]) for v in vec], axis=0)
+        d, n = LOOK[name].get(self.code, {}), self.names
+        z = np.array([d.get((n[i], n[j]) if n[i] < n[j] else (n[j], n[i]), np.nan) for i, j in zip(x, y)])
+        gap = np.isnan(z)
+        if gap.any() and not gap.all():  # the judge read two names of each family; they speak for the rest of it
+            k = self.node[x].astype(np.int64) * len(n) + self.node[y]
+            z = np.where(gap, pd.Series(z).groupby(k).transform("mean").to_numpy(), z)
+        return z
+
+    def features(self, x, y):
+        x, y = np.asarray(x), np.asarray(y)
+        key = (len(x), int(x.sum()), int(y.sum()))
+        if key not in self.memo:
+            F = self._slot_features(x, y)
+            self.memo[key] = np.column_stack([F] + [self.column(e, x, y) for e in self.extra]) if self.extra else F
+        return self.memo[key]
+
+
+PRM = dict(objective="binary", learning_rate=0.03, num_leaves=31, min_data_in_leaf=60, feature_fraction=0.7, bagging_fraction=0.8, bagging_freq=1, lambda_l2=2.0,
+           verbose=-1, seed=7, deterministic=True, force_row_wise=True, num_threads=THREADS)  # as in room_group.py
+
+
+def models(extra):
+    """Model of all training hotels, and three that each leave one third out. Same recipe as room_group.py."""
+    H = {c: Hotel(G[c]["hotel"].iloc[0], sorted(G[c]["name"].unique())).prepare(c, extra) for c in sorted(P["code"].unique())}
+    at = {c: {n: i for i, n in enumerate(h.names)} for c, h in H.items()}
+    Q = P.assign(ia=[at[c][n] for c, n in zip(P["code"], P["name_a"])], ib=[at[c][n] for c, n in zip(P["code"], P["name_b"])]).sort_values(["code", "ia", "ib"], kind="stable").reset_index(drop=True)
+    X = np.vstack([H[c].features(g["ia"], g["ib"]) for c, g in Q.groupby("code", sort=True)])
+    y, s, f = Q["y"].to_numpy(), Q["split"].to_numpy(), Q["fold"].to_numpy()
+    va, names = s == "val", PAIR_FEATURES + extra
+
+    def fit(tr):
+        return lgb.train(PRM, lgb.Dataset(X[tr], y[tr], feature_name=names), 2000, valid_sets=[lgb.Dataset(X[va], y[va])], callbacks=[lgb.early_stopping(80, verbose=False)])
+    full = fit(s == "train")
+    r = {"pair_average_precision_threshold_hotels": round(float(average_precision_score(y[va], full.predict(X[va]))), 4)}
+    if not a.threshold_only:
+        r["pair_average_precision_test_hotels"] = round(float(average_precision_score(y[s == "test"], full.predict(X[s == "test"]))), 4)
+    return {"full": full, **({} if a.threshold_only else {k: fit((s == "train") & (f != k)) for k in range(3)})}, r
+
+
+COLS = ("names", "joined_groups", "checkable_groups", "contradicted_groups", "names_in_joined_groups", "same_words", "same_words_two_sizes", "joins", "confirmed", "contradicted")
+
+
+def joins(parts):
+    """(all, confirmed, contradicted) pairs of differently worded families inside one room, with the limits of canon/verify.py."""
+    ok = bad = 0
+    for p, q in combinations(parts, 2):
+        both, least = len(p["photos"] & q["photos"]), min(len(p["photos"]), len(q["photos"]))
+        ratio = min(p["size"], q["size"]) / max(p["size"], q["size"]) if p["size"] and q["size"] else 0.0
+        if ratio and (ratio < FAR or (ratio < SAME and least >= SET_MIN and not both)):
+            bad += 1
+        elif (both >= MIN_SHARED and both >= MIN_COVER * least) or ratio >= SAME:
+            ok += 1
+    return len(parts) * (len(parts) - 1) // 2, ok, bad
+
+
+def run(M, extra, codes):
+    """Counts per hotel and stopping point."""
+    out = np.zeros((len(STOPS), len(codes), len(COLS)), dtype=np.int32)
+    for h, c in enumerate(codes):
+        g = G[c]
+        H = Hotel(g["hotel"].iloc[0], sorted(g["name"].unique())).prepare(c, extra)
+        m, memo = M[fold_of(c)] if bucket(c) < 60 else M["full"], {}
+        own = set(normalise(H.hotel or "").split())
+        K = {n: family_key(p, int(x), own) for n, p, x in zip(H.names, H.parsed, H.cap)}
+        entries = list(zip(g["name"], g["ft"], g["imgs"]))
+
+        def score(F):
+            if "p" not in memo:
+                memo["p"] = m.predict(F, num_threads=THREADS)
+            return memo["p"]
+        last = None
+        for i, t in enumerate(STOPS):
+            lab = group(H, score, t)
+            if last is not None and (lab == last).all():
+                out[i, h] = out[i - 1, h]
+                continue
+            last = lab
+            L = dict(zip(H.names, lab))
+            E = check_hotel(entries, lambda n: None if L[n] < 0 else int(L[n]), K.get)
+            r = dict.fromkeys(COLS, 0)
+            r["names"] = len(lab)
+            for v in E.values():
+                if len(v["parts"]) > 1:
+                    n, ok, bad = joins(v["parts"])
+                    r["joined_groups"] += 1
+                    r["names_in_joined_groups"] += v["names"]
+                    r["checkable_groups"] += bool(v["links"] or v["against"])
+                    r["contradicted_groups"] += bool(v["against"])
+                    r["joins"] += n
+                    r["confirmed"] += ok
+                    r["contradicted"] += bad
+                elif v["names"] > 1 and v["parts"][0]["size"]:
+                    r["same_words"] += 1
+                    r["same_words_two_sizes"] += bool(v["inside"])
+            out[i, h] = [r[k] for k in COLS]
+    return out
+
+
+def total(x):
+    s = dict(zip(COLS, (int(v) for v in x.sum(0))))
+    return {**s, "contradicted_share_of_groups": round(s["contradicted_groups"] / max(s["checkable_groups"], 1), 4), "noise_share": round(s["same_words_two_sizes"] / max(s["same_words"], 1), 4),
+            "contradicted_share_of_joins": round(s["contradicted"] / max(s["confirmed"] + s["contradicted"], 1), 4)}
+
+
+def choose(rows):
+    """The rule of room_choose.py, for one version by itself."""
+    ok = [r for r in rows if r["checkable_groups"] >= LEAST and r["contradicted_share_of_groups"] <= r["noise_share"]]
+    return max(ok, key=lambda r: r["names_in_joined_groups"])["stop"] if ok else min((r for r in rows if r["checkable_groups"] >= LEAST), key=lambda r: r["contradicted_share_of_groups"])["stop"]
+
+
+VERSIONS = {"in use": [], **({} if a.no_e5 else {"earlier e5 encoder": ["e5"]}), **{x: x.split("+") for x in a.judge}}
+val = [c for c in G if 60 <= bucket(c) < 75]
+rest = [c for c in G if not 60 <= bucket(c) < 75]
+is_test = np.array([bucket(c) >= 75 for c in rest])
+res, D = {"hotels": {"threshold": len(val), "checked": len(rest), "of_those_test": int(is_test.sum())}, "versions": {}}, {}
+for nme, extra in VERSIONS.items():
+    M, r = models(extra)
+    rows = [{"stop": t, **total(x)} for t, x in zip(STOPS, run(M, extra, val))]
+    r["threshold_hotels"], r["stop"] = rows, choose(rows)
+    log(nme, r["pair_average_precision_threshold_hotels"], "stop", r["stop"], [(q["stop"], q["confirmed"], q["contradicted"], q["checkable_groups"], q["contradicted_groups"]) for q in rows])
+    if not a.threshold_only:
+        x = run(M, extra, rest)
+        i = STOPS.index(r["stop"])
+        D[nme] = x[i]
+        r["all_checked_hotels"], r["test_hotels"], r["training_hotels_by_models_that_never_saw_them"] = total(x[i]), total(x[i][is_test]), total(x[i][~is_test])
+        r["all_checked_hotels_by_stop"] = [{"stop": t, **{k: v for k, v in total(z).items() if k in ("joins", "confirmed", "contradicted", "contradicted_share_of_joins", "joined_groups")}} for t, z in zip(STOPS, x)]
+        log(nme, "all", r["all_checked_hotels"])
+        log(nme, "test", r["test_hotels"])
+    res["versions"][nme] = r
+if not a.threshold_only:
+    rng, n = np.random.default_rng(11), len(rest)
+    W = np.stack([np.bincount(rng.integers(0, n, n), minlength=n) for _ in range(2000)])
+    ok, bad = COLS.index("confirmed"), COLS.index("contradicted")
+
+    def draw(nme, keep):
+        s = (W * keep) @ D[nme][:, [ok, bad]]
+        return s[:, 0], s[:, 1] / np.maximum(s.sum(1), 1)
+    res["against_in_use"] = {}
+    for nme in D:
+        if nme != "in use":
+            res["against_in_use"][nme] = {}
+            for part, keep in (("all_checked_hotels", np.ones(n, int)), ("test_hotels", is_test.astype(int))):
+                (c1, s1), (c0, s0) = draw(nme, keep), draw("in use", keep)
+                x, w = res["versions"][nme][part], res["versions"]["in use"][part]
+                res["against_in_use"][nme][part] = {
+                    "confirmed_joins": {"difference": x["confirmed"] - w["confirmed"], "range_95": [float(v) for v in np.percentile(c1 - c0, (2.5, 97.5))]},
+                    "contradicted_share": {"difference": round(x["contradicted_share_of_joins"] - w["contradicted_share_of_joins"], 4), "range_95": [round(float(v), 4) for v in np.percentile(s1 - s0, (2.5, 97.5))]}}
+            v = res["against_in_use"][nme]["all_checked_hotels"]
+            res["against_in_use"][nme]["better_by_the_protocol"] = bool(v["confirmed_joins"]["range_95"][0] > 0 and v["contradicted_share"]["difference"] <= 0 and v["contradicted_share"]["range_95"][1] <= 0.02
+                                                                        and res["against_in_use"][nme]["test_hotels"]["confirmed_joins"]["difference"] >= 0)
+            log(nme, json.dumps(res["against_in_use"][nme]))
+(ROOT / a.out).write_text(json.dumps(res, indent=1), encoding="utf-8")
+log("done")
