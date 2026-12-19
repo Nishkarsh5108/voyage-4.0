@@ -35,6 +35,7 @@ ap.add_argument("--epochs", type=float, default=2)
 ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--rank", type=int, default=16)
 ap.add_argument("--smooth", type=float, default=0.05)
+ap.add_argument("--seeds", type=int, default=1, help="judges per fold; their scores are averaged, because single runs differ by 2 to 3 points")
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--full", action="store_true", help="train all weights instead of LoRA; for small encoders")
 ap.add_argument("--freeze-words", action="store_true", help="keep the word table as it is; saves memory")
@@ -73,8 +74,8 @@ def batch(ids):
     return t.to(DEV), m.to(DEV)
 
 
-def load():
-    torch.manual_seed(7)
+def load(seed=7):
+    torch.manual_seed(seed)
     if a.gen:
         kw = {}
         if a.four_bit:
@@ -143,54 +144,58 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
     if done.exists() and not a.limit:
         log("fold", fold, "exists")
         continue
-    m, forward = load()
     T = TR[TR["fold"] != fold]
     H, A, B, y = T["hotel"].tolist(), T["name_a"].tolist(), T["name_b"].tolist(), T["y"].to_numpy(np.float32) * (1 - a.smooth) + a.smooth / 2
-    par = [q for q in m.parameters() if q.requires_grad]
-    opt = torch.optim.AdamW(par, lr=a.lr, weight_decay=0.01)
-    steps, g = int(len(T) // a.bs * a.epochs), np.random.default_rng(7 + fold)
-    warm, step, t0, run, amp = max(1, int(0.06 * steps)), 0, time.time(), 0.0, torch.amp.GradScaler('cuda', init_scale=1024, enabled=a.full)
-    look = max(1, int(len(T) // a.bs * a.watch)) if a.watch else 0
-    while step < steps:
-        order = g.permutation(len(T))
-        for c0 in range(0, len(order) - a.bs + 1, a.bs * 40):
-            c = order[c0:c0 + a.bs * 40]
-            sw = g.random(len(c)) < 0.5
-            ids = encode([H[i] for i in c], [B[i] if s else A[i] for i, s in zip(c, sw)], [A[i] if s else B[i] for i, s in zip(c, sw)])
-            o = np.argsort([len(x) for x in ids], kind="stable")
-            for s in g.permutation(len(o) // a.bs):
-                if step >= steps:
-                    break
-                k = o[s * a.bs:(s + 1) * a.bs]
-                m.train()
-                loss = torch.nn.functional.binary_cross_entropy_with_logits(forward(*batch([ids[i] for i in k])), torch.from_numpy(y[c[k]]).to(DEV))
-                for q in opt.param_groups:
-                    q["lr"] = a.lr * min((step + 1) / warm, max(0.02, 0.5 * (1 + math.cos(math.pi * max(0, step - warm) / max(1, steps - warm)))))
-                opt.zero_grad(set_to_none=True)
-                amp.scale(loss).backward()
-                amp.unscale_(opt)
-                torch.nn.utils.clip_grad_norm_(par, 1.0)
-                amp.step(opt)
-                amp.update()
-                step += 1
-                if look and step % look == 0:
-                    log(f"fold {fold} epoch {step * a.bs / len(T):.2f}: threshold hotels, average precision {average_precision_score(VA['y'], score(m, forward, VA)):.4f}, loss {run:.4f}")
-                run = 0.98 * run + 0.02 * loss.item() if run else loss.item()
-                if step % 100 == 0 or step == 10:
-                    v = step * a.bs / (time.time() - t0)
-                    log(f"fold {fold} step {step}/{steps} loss {run:.4f} {v:.0f} pairs/s, {(steps - step) * a.bs / v / 60:.0f} min left, {torch.cuda.max_memory_allocated() / 2**30:.1f} GB")
-    if a.watch:
+    Zv, Zn = [], []
+    for seed in range(a.seeds):
+        m, forward = load(7 + seed)
+        par = [q for q in m.parameters() if q.requires_grad]
+        opt = torch.optim.AdamW(par, lr=a.lr, weight_decay=0.01)
+        steps, g = int(len(T) // a.bs * a.epochs), np.random.default_rng(7 + fold + 100 * seed)
+        warm, step, t0, run, amp = max(1, int(0.06 * steps)), 0, time.time(), 0.0, torch.amp.GradScaler('cuda', init_scale=1024, enabled=a.full)
+        look = max(1, int(len(T) // a.bs * a.watch)) if a.watch else 0
+        while step < steps:
+            order = g.permutation(len(T))
+            for c0 in range(0, len(order) - a.bs + 1, a.bs * 40):
+                c = order[c0:c0 + a.bs * 40]
+                sw = g.random(len(c)) < 0.5
+                ids = encode([H[i] for i in c], [B[i] if s else A[i] for i, s in zip(c, sw)], [A[i] if s else B[i] for i, s in zip(c, sw)])
+                o = np.argsort([len(x) for x in ids], kind="stable")
+                for s in g.permutation(len(o) // a.bs):
+                    if step >= steps:
+                        break
+                    k = o[s * a.bs:(s + 1) * a.bs]
+                    m.train()
+                    loss = torch.nn.functional.binary_cross_entropy_with_logits(forward(*batch([ids[i] for i in k])), torch.from_numpy(y[c[k]]).to(DEV))
+                    for q in opt.param_groups:
+                        q["lr"] = a.lr * min((step + 1) / warm, max(0.02, 0.5 * (1 + math.cos(math.pi * max(0, step - warm) / max(1, steps - warm)))))
+                    opt.zero_grad(set_to_none=True)
+                    amp.scale(loss).backward()
+                    amp.unscale_(opt)
+                    torch.nn.utils.clip_grad_norm_(par, 1.0)
+                    amp.step(opt)
+                    amp.update()
+                    step += 1
+                    if look and step % look == 0:
+                        log(f"fold {fold} epoch {step * a.bs / len(T):.2f}: threshold hotels, average precision {average_precision_score(VA['y'], score(m, forward, VA)):.4f}, loss {run:.4f}")
+                    run = 0.98 * run + 0.02 * loss.item() if run else loss.item()
+                    if step % 100 == 0 or step == 10:
+                        v = step * a.bs / (time.time() - t0)
+                        log(f"fold {fold} step {step}/{steps} loss {run:.4f} {v:.0f} pairs/s, {(steps - step) * a.bs / v / 60:.0f} min left, {torch.cuda.max_memory_allocated() / 2**30:.1f} GB")
+        if a.watch:
+            del m, forward, opt, par
+            torch.cuda.empty_cache()
+            continue
+        z = score(m, forward, VA)
+        Zv.append(z)
+        log(f"fold {fold} seed {seed}: threshold hotels, average precision {average_precision_score(VA['y'], z):.4f}, mean so far {average_precision_score(VA['y'], np.mean(Zv, axis=0)):.4f}")
+        t = time.time()
+        Zn.append(score(m, forward, N, both=False))
+        log(f"fold {fold} seed {seed}: {len(N):,} pairs read in {time.time() - t:.0f}s")
+        if not a.limit:
+            m.save_pretrained(ROOT / f"data/processed/pair_llm/room_{a.name}_{fold}_{seed}")
         del m, forward, opt, par
         torch.cuda.empty_cache()
-        continue
-    z = score(m, forward, VA)
-    log(f"fold {fold}: threshold hotels, average precision {average_precision_score(VA['y'], z):.4f}")
-    t = time.time()
-    s = score(m, forward, N, both=False)
-    log(f"fold {fold}: {len(N):,} pairs read in {time.time() - t:.0f}s")
-    if not a.limit:
-        N[["code", "name_a", "name_b"]].assign(logit=s).to_parquet(done, index=False)
-        m.save_pretrained(ROOT / f"data/processed/pair_llm/room_{a.name}_{fold}")
-    del m, forward, opt, par
-    torch.cuda.empty_cache()
+    if not a.limit and not a.watch:
+        N[["code", "name_a", "name_b"]].assign(logit=np.mean(Zn, axis=0)).to_parquet(done, index=False)
 log("done")
