@@ -96,7 +96,7 @@ RES["real_search"] = clock(cat, answer, 300)
 print(json.dumps(RES, indent=1), flush=True)
 
 rnd = random.Random(11)
-codes = [c for (s, c) in D["hotels"]]
+codes = [c for (s, c), cid in D["hotels"].items() if cid in D["books"]]
 lists = {}
 for c in codes:
     b = D["books"][D["hotels"][("tbo", c)]]

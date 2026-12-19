@@ -98,7 +98,7 @@ The noise floor: 8.6% of the groups whose names all say the same words also stat
 
 ## 5. Merging at search time
 
-On one core of this laptop (Intel i5-13420H), merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated.
+On one core of this laptop (Intel i5-13420H), merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated. Timed on the idle laptop on 16 Dec; the room mapping was corrected on 19 Dec, which changes the number of room blocks by less than 1.2% in each case.
 
 | Search | Offers | Hotels | Median (ms) | Slowest 1 % (ms) | Searches per second |
 |---|---:|---:|---:|---:|---:|

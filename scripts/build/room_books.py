@@ -52,7 +52,7 @@ for cid, g in R.groupby("cid", sort=True):
     placed = sum(1 for t in B.family_titles if not t.endswith("type not stated"))
     rows.append((cid, g["city"].iloc[0], len(g), len(nm), placed, len(B.slots)))
 S = pd.DataFrame(rows, columns=["cid", "city", "entries", "names", "families", "versions"])
-hotels = {("tbo", c): to.get(c, c) for c in R["code"].unique()}
+hotels = {("tbo", c): to.get(c, c) for c in [*R["code"].unique(), *to]}  # also codes without a room list: they can be duplicates too
 with open(ROOT / f"data/processed/{TAG}.pkl", "wb") as fh:
     pickle.dump({"hotels": hotels, "books": books, "names": names}, fh, protocol=5)
 big = S[S["entries"] > 500]

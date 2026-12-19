@@ -89,7 +89,7 @@ if E := J.get("room_evidence"):
          "conflict": "evidence against, for a person", "single": "one name, nothing merged"}
     table(["Verdict", "Room groups", "Names"], [[w, n(a["groups"].get(k, 0)), n(a["names"].get(k, 0))] for k, w in W.items()])
 if V := J.get("serve"):
-    o += ["## 5. Merging at search time", "", f"On {V['cpu']}, merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated.", ""]
+    o += ["## 5. Merging at search time", "", f"On {V['cpu']}, merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated. Timed on the idle laptop on 16 Dec; the room mapping was corrected on 19 Dec, which changes the number of room blocks by less than 1.2% in each case.", ""]
     table(["Search", "Offers", "Hotels", "Median (ms)", "Slowest 1 % (ms)", "Searches per second"],
           [[k, n(v["offers"]), n(v["cards"]), f"{v['p50_ms']:.1f}", f"{v['p99_ms']:.1f}", f"{v['searches_per_second_per_core']:.1f}"] for k, v in
            [("TBO, all of Dubai", V["real_search"]), ("5 suppliers, 2,000 hotel answers", V["typical_2000_hotel_answers"])] + [(f"{x['suppliers']} suppliers, whole city", x) for x in V["simulated"]]])
