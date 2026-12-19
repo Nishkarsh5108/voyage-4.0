@@ -1,77 +1,61 @@
-// 05 · Evidence. Every value is read from submission/round1/numbers.json; every number carries what it was measured against.
+// 05 · Proof. Every value is read from numbers.json (copied from reports/models/*.json); every number says what it was measured against.
 import { $, esc, fmt, tag } from "./util.js";
 
 export function initEvidence(N) {
-  dumbbell(N);
-  const R = N.rooms, T = N.sightseeing, F = N.fsq_benchmark, O = N.ota_transfer, Dt = N.data, M = N.matching;
-  const F2 = N.fsq_v2, M2 = N.matching_stage2, RS = N.rooms_semantic, TH = N.sightseeing_heldout;  // 20 Nov upgrades (absent keys: cells skipped)
+  speedChart(N.world);
+  const { quality: Q, rooms: R, judges: J, tbo: T, search: S, world: W } = N;
   const bar = (label, v, cls = "", txt) => `<div class="hb"><span>${esc(label)}</span><span class="t"><i class="${cls}" style="width:${(v * 100).toFixed(1)}%"></i></span><b class="num">${txt ?? fmt.pct0(v)}</b></div>`;
+  const row = (label, v) => `<div class="hb"><span>${esc(label)}</span><span></span><b class="num">${v}</b></div>`;
+  const of = x => `${x.right} of ${x.judged}`, range = x => `${fmt.pct0(x.low)} to ${fmt.pct0(x.high)}`;
+  const typical = S.rows.at(-1);
   const cells = [
-    { tag: tag("sim"), h: "Rooms: renamed rooms mapped to the right room", stat: `${fmt.pct0(R.parser_coverage)}<small>vs ${fmt.pct0(R.best_fuzzy_coverage)} best fuzzy matcher</small>`,
-      body: `${bar("room/rate parser", R.parser_coverage)}${bar("best fuzzy", R.best_fuzzy_coverage, "alt")}`,
-      p: `Real room lists of ${fmt.int(R.hotels)} hotels (${fmt.int(R.rooms)} rooms); the second supplier is ${fmt.int(R.renamed_strings)} rule-based rewrites. The headline is coverage, not a precision claim.` },
-    { tag: tag("sim"), h: "Tours: what a plain deduplicator merges into the base product", stat: `${fmt.pct0(T.dedup_merges_variants)}<small>of variants · ${fmt.pct0(T.dedup_merges_combos)} of combos</small>`,
-      body: `${bar("variants merged", T.dedup_merges_variants, "sig")}${bar("combos merged", T.dedup_merges_combos, "sig")}`,
-      p: `${fmt.int(T.products)} real Klook Singapore products, ${fmt.int(T.pairs)} pairs against a simulated second supplier. Canon's typed relations score ${fmt.pct0(T.accuracy)} on the same pairs, but the rules were tuned on them: ${tag("insample")}` },
-    F2 ? { tag: tag("comp"), h: "Labelled place-matching benchmark at competition density", stat: `${fmt.dec3(F2.v2_best_iou)}<small>IoU · 1st place of 1,079 teams: ${fmt.dec3(F2.published_first_place_cv.with_post_processing)} (their CV)</small>`,
-      body: `${bar("Canon v2", F2.v2_best_iou, "", fmt.dec3(F2.v2_best_iou))}${bar("published 1st place", F2.published_first_place_cv.with_post_processing, "alt", fmt.dec3(F2.published_first_place_cv.with_post_processing))}${bar("our v1 recipe, same data", F2.v1_recipe_iou, "alt", fmt.dec3(F2.v1_recipe_iou))}${bar("best rule", F2.best_rule_iou, "alt", fmt.dec3(F2.best_rule_iou))}`,
-      p: `Foursquare Location Matching (public competition, research use): ${fmt.int(F2.records_per_world)} records per half, split by place. Models and thresholds are fitted on one half and scored on the other. The winners' CV folds differ from ours, so read it as the same league, not a rank.` }
-    : { tag: tag("comp"), h: "Labelled place-matching benchmark, unseen places", stat: `${fmt.dec2(F.model_iou)}<small>cluster IoU vs ${fmt.dec2(F.best_rule_iou)} best rule</small>`,
-      body: `${bar("pair model", F.model_iou, "", fmt.dec2(F.model_iou))}${bar("best rule", F.best_rule_iou, "alt", fmt.dec2(F.best_rule_iou))}${bar("blocking ceiling", F.blocking_ceiling_iou, "alt", fmt.dec2(F.blocking_ceiling_iou))}`,
-      p: `${fmt.int(F.records)} labelled places from a public competition (research use), ${fmt.int(F.test_records)} held-out test records. Blocking caps what any model can reach at ${fmt.dec2(F.blocking_ceiling_iou)}.` },
-    { tag: tag("nolabel"), h: "Two real Indian OTA feeds, no retraining", stat: `${fmt.int(O.goibibo_with_twin)}<small>Goibibo hotels with a MakeMyTrip twin</small>`,
-      body: `<div class="hbar"><div class="hb"><span>accepted pairs</span><span></span><b class="num">${fmt.int(O.accepted_pairs)}</b></div><div class="hb"><span>median distance</span><span></span><b class="num">${fmt.int(O.median_dist_m)} m</b></div><div class="hb"><span>naive rule misses</span><span></span><b class="num">${fmt.int(O.missed_by_naive_rule)}</b></div></div>`,
-      p: `${fmt.int(O.makemytrip)} MakeMyTrip and ${fmt.int(O.goibibo)} Goibibo properties, matched by the model trained on open data only. There are no labels for these feeds yet, so no precision is quoted.` },
-    { tag: tag("count"), h: "The open-data benchmark itself", stat: `${fmt.int(Dt.listings_total)}<small>listings · ${Dt.sources} sources · ${Dt.cities} cities</small>`,
-      body: `<div class="hbar"><div class="hb"><span>lodging</span><span></span><b class="num">${fmt.int(Dt.lodging_listings)}</b></div><div class="hb"><span>attractions</span><span></span><b class="num">${fmt.int(Dt.attraction_listings)}</b></div><div class="hb"><span>key-linked pairs</span><span></span><b class="num">${fmt.int(Dt.key_linked_pairs)}</b></div></div>`,
-      p: `Overture, OpenStreetMap, Wikidata and Wikivoyage. ${fmt.millions(M.candidate_pairs)} candidate pairs after blocking; ${fmt.pct0(M.cascade_shares["Key rules"] + M.cascade_shares["Cheap model, confident"])} settled without an expensive model.` },
-    { tag: tag("notmeasured"), h: "Offer choice and ranking", stat: `—<small>nothing to report yet</small>`, body: "",
-      p: `The offer panel shows the mechanism with simulated prices and failure rates. Ranking is designed and waits on a benchmark whose rules need accepting on Kaggle. Neither has a number, so neither gets one here.` },
+    { t: tag("keys"), h: "Hotels: true matches found", stat: `${fmt.pct0(Q.rows[0].recall)}<small>when 95% of the joins must be right</small>`,
+      body: Q.rows.map((r, i) => bar(r.name, r.recall, i ? "alt" : "")).join(""),
+      p: `${fmt.int(Q.test_pairs)} pairs from parts of the world the model never saw. Truth: a phone number or website that ties two records together. Canon is never shown either. The other three are the usual text methods with the same distance rule.` },
+    { t: tag("keys"), h: "Rooms: telling one room from another", stat: `${fmt.dec2(R.rows[0].ap)}<small>average precision, 1 is perfect</small>`,
+      body: R.rows.map((r, i) => bar(r.name, r.ap, i ? "alt" : "", fmt.dec2(r.ap))).join(""),
+      p: `${fmt.int(R.test_pairs)} pairs from hotels the model never saw. Truth: shared rare photos and stated sizes, not the names. The last row is a well-known language model as anyone can download it.` },
+    { t: tag("keys"), h: "Rooms: do photos and sizes object?", stat: `${R.contradicted} of ${R.checkable}<small>merges that can be checked are contradicted</small>`,
+      body: bar("Canon's merges", R.contradicted_share, "", fmt.pct1(R.contradicted_share)) + bar("names that are alike", R.noise, "alt", fmt.pct1(R.noise)),
+      p: `Merges of different wording in hotels kept aside for the test. Even names that say the same words state two sizes ${fmt.pct1(R.noise)} of the time, because suppliers mistype, so this is as low as the check can see.` },
+    { t: tag("judge"), h: "Hotels: an independent check", stat: `${of(J.hotels_after)}<small>joins confirmed · ${of(J.hotels_before)} before the last fixes</small>`,
+      body: bar("now", J.hotels_after.right / J.hotels_after.judged, "", of(J.hotels_after)) + bar("before", J.hotels_before.right / J.hotels_before.judged, "alt", of(J.hotels_before)),
+      p: `${J.judges} AI models from three companies judged ${J.pairs} new decisions on TBO's catalogue, each alone, without seeing ours. The majority counts. They only check; Canon itself calls none of them.` },
+    { t: tag("judge"), h: "Rooms: the same check", stat: `${fmt.pct0(J.rooms_after.share)}<small>of room joins confirmed, range ${range(J.rooms_after)}</small>`,
+      body: bar("now", J.rooms_after.share, "", fmt.pct1(J.rooms_after.share)) + bar("before", J.rooms_before.share, "alt", fmt.pct1(J.rooms_before.share)),
+      p: `No change beyond chance. The stricter rules avoid some wrong joins and give up some right ones: a room shown twice is the cheaper mistake. Any two judges agree with each other on ${fmt.pct0(J.agree_low)} to ${fmt.pct0(J.agree_high)} of the pairs.` },
+    { t: tag("count"), h: "TBO's own test catalogue", stat: `${fmt.int(T.extra)}<small>codes that repeat a hotel already listed, in Dubai and Delhi</small>`,
+      body: row("hotel codes", fmt.int(T.codes)) + row("hotels behind them", fmt.int(T.hotels)) + row("pairs left to a person", fmt.int(T.held)),
+      p: `A model trained only on open data, at its strictest setting. A few address and chain-label rules were then written from TBO's lists.` },
   ];
-  if (M2) cells.push({ tag: tag("keys"), h: "Second-stage matcher, each city held out", stat: `${fmt.pct0(M2.recall_at_99_precision[1])}<small>recall at 99% precision, was ${fmt.pct0(M2.recall_at_99_precision[0])}</small>`,
-    body: `${bar("AP, stage 2", M2.average_precision[1], "", fmt.dec3(M2.average_precision[1]))}${bar("AP, stage 1", M2.average_precision[0], "alt", fmt.dec3(M2.average_precision[0]))}${bar("P at 95% recall, stage 2", M2.precision_at_95_recall[1])}${bar("P at 95% recall, stage 1", M2.precision_at_95_recall[0], "alt")}`,
-    p: `A second model reads each pair together with the record's competing candidates and two-hop links. Better average precision in ${M2.cities_with_higher_ap} of ${M2.cities} held-out cities, same weak labels.${M2.stage3_average_precision ? ` A fine-tuned ${esc(M2.stage3_model)} cross-encoder on top takes it to ${fmt.dec3(M2.stage3_average_precision)}.` : ""} The live workbench still runs stage 1.` });
-  if (TH) cells.push({ tag: tag("sim"), h: "Tours on phrasings the rules never saw", stat: TH.cascade_accuracy != null ? `${fmt.pct0(TH.cascade_accuracy)}<small>rules + LLM · rules alone ${fmt.pct0(TH.rules_accuracy)}</small>` : `${fmt.pct0(TH.rules_accuracy)}<small>rules alone, held out</small>`,
-    body: `${TH.cascade_accuracy != null ? bar("rules + LLM", TH.cascade_accuracy) + bar("LLM alone", TH.llm_accuracy, "alt") : ""}${bar("rules alone", TH.rules_accuracy, "alt")}${bar("rules, in-sample", T.accuracy, "alt")}`,
-    p: `${fmt.int(TH.pairs)} pairs written with new templates after the rules were frozen. The gap to the in-sample ${fmt.pct0(T.accuracy)} is the size of the lexicon's blind spots${TH.llm ? `; an open model (${esc(TH.llm.split("/").pop())}) closes part of it` : ""}.` });
-  if (RS) cells.push({ tag: tag("sim"), h: "Rooms: parser first, sentence embedding for the rest", stat: `${fmt.pct1(RS.cascade_correct)}<small>mapped right · precision ${fmt.pct1(RS.cascade_precision)}</small>`,
-    body: `${bar("parser + embedding", RS.cascade_correct, "", fmt.pct1(RS.cascade_correct))}${bar("parser alone", RS.parser_correct, "alt", fmt.pct1(RS.parser_correct))}${bar("embedding alone", RS.embedding_correct, "alt", fmt.pct1(RS.embedding_correct))}`,
-    p: `Same renamed rooms, thresholds picked on 20% of hotels and scored on the other 80%. On its own, a multilingual embedding confuses sibling rooms (twin vs double); behind the parser it only takes what the parser leaves.` });
-  $("#evGrid").innerHTML = cells.map(c => `<div class="ev-cell">${c.tag}<h4>${c.h}</h4><div class="stat num">${c.stat}</div>${c.body ? `<div class="hbar">${c.body}</div>` : ""}<p>${c.p}</p></div>`).join("");
+  $("#evGrid").innerHTML = cells.map(c => `<div class="ev-cell">${c.t}<h4>${c.h}</h4><div class="stat num">${c.stat}</div><div class="hbar">${c.body}</div><p>${c.p}</p></div>`).join("");
   $("#cannotList").innerHTML = [
-    [tag("nolabel"), "No hotel-matching accuracy against human labels. The sheet of pairs for people to label is prepared and not labelled."],
-    [tag("keys"), "Matching numbers are against independent keys (Wikidata ID, rare phone or website), at the rule's own precision, on cities held out from training."],
-    [tag("sim"), "Room and tour numbers use real catalogues and a simulated second supplier. They measure robustness to renaming, not a live feed."],
-    [tag("insample"), TH ? `The ${fmt.pct0(T.accuracy)} typed-relation accuracy is in-sample. On templates written after the rules were frozen the rules score ${fmt.pct0(TH.rules_accuracy)}.` : "The typed-relation accuracy is in-sample: its rules were tuned on the pairs it is scored on."],
-    [tag("notmeasured"), "No ranking or conversion number, and the offer panel is not a result."],
-    [tag("count"), `Counts such as Dubai's ${fmt.int(N.matching.dubai.lodging_listings)} listings becoming ${fmt.int(N.matching.dubai.canonical_entities)} hotels are pipeline output, not accuracy.`],
+    [tag("sim"), `TBO's test API returns one merged stream and does not name suppliers. Searches with ${S.rows[1].suppliers} to ${typical.suppliers} suppliers use real hotels and room names, but who sells what is invented.`],
+    [tag("judge"), "AI judges are not hotel experts, and they read text only. One person from the team judged 117 room pairs as well; the report keeps the two apart."],
+    [tag("keys"), "The automatic truth has errors of its own: suppliers mistype sizes, reuse photos and share phone numbers."],
+    [tag("real"), "TBO's catalogue was open to us for Dubai and Delhi. The worldwide test runs on open data."],
   ].map(([t, s]) => `<li>${t}<br>${esc(s)}</li>`).join("");
 }
 
-function dumbbell(N) {
-  const fc = N.matching.fair_comparison;
-  const cities = Object.keys(fc).filter(c => c !== "all 12 cities").sort((a, b) => fc[b].model_recall_at_rule_precision - fc[a].model_recall_at_rule_precision);
-  const rows = ["all 12 cities", ...cities];
-  const svg = $("#dumbbell"), W = 620, rowH = 30, top = 56, left = 116, right = 70, H = top + rows.length * rowH + 30;
-  const x = v => left + v * (W - left - right);
-  const big = c => fc[c].model_recall_at_rule_precision - fc[c].rule_recall;
-  const maxGap = Math.max(...cities.map(big));
-  let s = `<g font-family="Plex Mono" font-size="10.5" fill="#87827a">`;
-  for (const v of [0, .25, .5, .75, 1]) s += `<line x1="${x(v)}" y1="${top - 12}" x2="${x(v)}" y2="${H - 26}" stroke="rgba(21,20,15,.12)"/><text x="${x(v)}" y="${top - 18}" text-anchor="middle">${v * 100}%</text>`;
-  s += `</g><text x="${left}" y="12" font-family="Archivo" font-size="10" font-weight="600" letter-spacing="1.4" fill="#4f4b43">RECALL AT THE RULE'S OWN PRECISION · EACH CITY HELD OUT</text>`;
-  rows.forEach((c, i) => {
-    const y = top + i * rowH + (i ? 10 : 0), v = fc[c], hot = c !== "all 12 cities" && big(c) === maxGap, all = c === "all 12 cities";
-    const col = hot ? "#ff4f00" : "#15140f";
-    s += `<g class="${all ? "all" : ""}"><text class="cn" x="${left - 12}" y="${y + 4}" text-anchor="end" font-size="${all ? 14 : 13}" ${hot ? 'fill="#c03a00"' : ""}>${esc(all ? "All 12 cities" : c[0].toUpperCase() + c.slice(1))}</text>
-      <line x1="${x(v.rule_recall)}" y1="${y}" x2="${x(v.model_recall_at_rule_precision)}" y2="${y}" stroke="${col}" stroke-width="${all ? 3 : 2}"/>
-      <circle cx="${x(v.rule_recall)}" cy="${y}" r="${all ? 6 : 5}" fill="#efebe1" stroke="${col}" stroke-width="1.6"/>
-      <circle cx="${x(v.model_recall_at_rule_precision)}" cy="${y}" r="${all ? 6.5 : 5.5}" fill="${col}"/>
-      <text x="${x(v.model_recall_at_rule_precision) + 10}" y="${y + 4}" ${hot ? 'fill="#c03a00"' : ""}>${fmt.pct0(v.model_recall_at_rule_precision)}</text>
-      <text x="${x(v.rule_recall) - 10}" y="${y + 4}" text-anchor="end">${fmt.pct0(v.rule_recall)}</text>
-      <text x="${W - 4}" y="${y + 4}" text-anchor="end" font-size="9.5">${fmt.int(v.matches)}</text></g>`;
-    if (all) s += `<line x1="0" y1="${y + 18}" x2="${W}" y2="${y + 18}" stroke="#15140f"/>`;
+// seconds against records: real records filled, records of simulated suppliers hollow
+function speedChart(W) {
+  const svg = $("#speedChart"), small = svg.clientWidth < 520, w = small ? 400 : 720, h = small ? 280 : 340, l = small ? 46 : 64, r = small ? 62 : 96, t = 34, b = 46;
+  const mx = W.most * 1.04, my = Math.ceil(W.most_seconds / 250) * 250;
+  const x = v => l + v / mx * (w - l - r), y = v => h - b - v / my * (h - t - b);
+  const short = v => (v / 1e6).toFixed(v < 1e6 || v % 1e6 ? 1 : 0) + " M";
+  let s = `<g class="ax">`;
+  for (let v = 0; v <= my; v += 250) s += `<line x1="${l}" y1="${y(v)}" x2="${w - r}" y2="${y(v)}"/><text x="${l - 10}" y="${y(v) + 4}" text-anchor="end">${fmt.int(v)}</text>`;
+  for (let v = 0; v <= W.most; v += small ? 4e6 : 2e6) s += `<text x="${x(v)}" y="${h - b + 20}" text-anchor="middle">${v / 1e6} M</text>`;
+  s += `<text x="${l - 10}" y="${t - 16}" text-anchor="end">seconds</text><text x="${w - r}" y="${h - 8}" text-anchor="end">hotel records matched from nothing</text></g>`;
+  const pt = W.speed.map(p => [x(p.records), y(p.seconds)]);
+  const cut = W.speed.findIndex(p => !p.real);
+  const path = a => "M" + a.map(q => q.map(v => v.toFixed(1)).join(" ")).join("L");
+  s += `<path d="${path(pt.slice(0, cut))}" class="ln"/><path d="${path(pt.slice(cut - 1))}" class="ln sim"/>`;
+  W.speed.forEach((p, i) => {
+    const main = p.records === W.records, last = i === W.speed.length - 1;
+    s += `<circle cx="${pt[i][0]}" cy="${pt[i][1]}" r="${main ? 7 : 4.5}" class="${main ? "hot" : p.real ? "" : "hollow"}"><title>${fmt.int(p.records)} records: ${fmt.sec1(p.seconds)}</title></circle>`;
+    if (main) s += `<text class="lb hot" text-anchor="end" x="${pt[i][0] - 6}" y="${pt[i][1] - 34}">${short(p.records)} real records</text><text class="lb hot" text-anchor="end" x="${pt[i][0] - 6}" y="${pt[i][1] - 17}">${fmt.sec0(p.seconds)}</text>`;
+    if (last) s += `<text class="lb" x="${pt[i][0] + 12}" y="${pt[i][1] + 1}">${short(p.records)}</text><text class="lb" x="${pt[i][0] + 12}" y="${pt[i][1] + 17}">${fmt.sec0(p.seconds)}</text>`;
   });
-  s += `<g font-family="Plex Mono" font-size="10.5" fill="#4f4b43"><circle cx="${left + 4}" cy="${H - 8}" r="5" fill="#15140f"/><text x="${left + 14}" y="${H - 4}">pair model</text>
-    <circle cx="${left + 104}" cy="${H - 8}" r="4.5" fill="#efebe1" stroke="#15140f" stroke-width="1.6"/><text x="${left + 114}" y="${H - 4}">name JW ≥ 0.9 and &lt; 200 m</text><text x="${W - 4}" y="${H - 4}" text-anchor="end">matches</text></g>`;
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.innerHTML = s;
+  svg.setAttribute("viewBox", `0 0 ${w} ${h}`); svg.innerHTML = s;
 }

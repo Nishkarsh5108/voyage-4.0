@@ -1,6 +1,6 @@
-// 01 · The collapse. 5,187 real Dubai lodging listings at their true coordinates; on scroll, the pairs the pipeline accepted draw
-// as hairlines and every multi-record cluster slides into one canonical point. Positions, edges and clusters come from
-// web/static/data/landing.json (clusters.parquet + pairs.parquet); the counter is computed from those clusters as they merge.
+// 01 · The collapse. Dubai's real open hotel listings at their true coordinates; on scroll, the pairs Canon joined draw as hairlines and
+// every group slides into one hotel. Positions, pairs and groups come from web/static/data/landing.json (web/build_site_data.py); the
+// counter is computed from those groups as they merge.
 
 import { MapGL, hexRGBA, segmentsFrom } from "./gl.js";
 import { $, el, esc, clamp, fmt, reduced, projector, SHAPE_ID, SOURCES, srcBadge, mark, drawMark, shapeOf, labelOf } from "./util.js";
@@ -21,7 +21,7 @@ export function initLanding(D, N) {
   const CX = new Float32Array(nc), CY = new Float32Array(nc);
   for (let c = 0; c < nc; c++) { CX[c] = P.x(D.clusters.lon[c]) - ox; CY[c] = P.y(D.clusters.lat[c]) - oy; }
 
-  // merge schedule: a west-to-east sweep over cluster centroids (the workbench scores pairs in the same order)
+  // merge schedule: a west-to-east sweep over cluster centroids 
   const multi = []; for (let c = 0; c < nc; c++) if (D.clusters.n[c] > 1) multi.push(c);
   let xmin = Infinity, xmax = -Infinity; for (const c of multi) { xmin = Math.min(xmin, CX[c]); xmax = Math.max(xmax, CX[c]); }
   const ctau = new Float32Array(nc).fill(-1);
@@ -30,7 +30,7 @@ export function initLanding(D, N) {
   const cum = []; let acc = 0; for (const [, k] of sorted) { acc += k; cum.push(acc); }
 
   // assertions against numbers.json: the animation must end on the published counts
-  const want0 = N.matching.dubai.lodging_listings, want1 = N.matching.dubai.canonical_entities;
+  const want0 = N.dubai.listings, want1 = N.dubai.hotels;
   if (n !== want0 || nc !== want1) console.warn(`landing data (${n} → ${nc}) does not match numbers.json (${want0} → ${want1})`);
 
   // points: members (+ one canonical mark per multi cluster, shown once its members have arrived)
@@ -62,7 +62,7 @@ export function initLanding(D, N) {
   // legend with per-source counts (counted from the data shown)
   const bySrc = D.sources.map((s, i) => D.src.filter(v => v === i).length);
   $("#heroLegend").innerHTML = D.sources.map((s, i) => srcBadge(s, i, `<em class="num">${fmt.int(bySrc[i])}</em>`)).join("") +
-    `<span class="src"><span class="mk"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="5" r="1.4" fill="currentColor"/></svg></span>Canonical hotel</span>`;
+    `<span class="src"><span class="mk"><svg viewBox="0 0 10 10"><circle cx="5" cy="5" r="4.3" fill="none" stroke="currentColor" stroke-width="1.4"/><circle cx="5" cy="5" r="1.4" fill="currentColor"/></svg></span>One hotel</span>`;
 
   // ---------------------------------------------------------------- view + neatline ticks
   function layout() {
@@ -115,7 +115,7 @@ export function initLanding(D, N) {
     counter.textContent = fmt.int(count);
     if (merged === 0) what.innerHTML = `listings from ${D.sources.length} sources`;
     else if (count === nc) what.innerHTML = `hotels · <b>${fmt.int(merged)}</b> listings merged`;
-    else what.innerHTML = `entities · <b>${fmt.int(merged)}</b> merged so far`;
+    else what.innerHTML = `hotels · <b>${fmt.int(merged)}</b> merged so far`;
   }
   function frame() {
     if (!visible) { requestAnimationFrame(frame); return; }

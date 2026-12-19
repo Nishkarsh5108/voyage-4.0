@@ -1,4 +1,4 @@
-// WebGL2 map renderer shared by the landing collapse and the workbench.
+// WebGL2 map renderer for the landing collapse.
 // Points carry a source shape and an optional merge target; edges are instanced quads (WebGL line width is 1px everywhere),
 // so they can thicken, dash and follow their endpoints when records snap into a cluster. Positions are relative to an origin
 // chosen on the CPU, so float32 stays precise at street zoom.

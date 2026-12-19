@@ -1,4 +1,4 @@
-// Shared helpers: DOM, formatting, numbers.json binding, source marks, relation lines, the reveal ("raw underneath") interaction.
+// Shared helpers: DOM, formatting, numbers.json binding, source marks, truth tags.
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -31,8 +31,10 @@ export const fmt = {
   dec2: v => Number(v).toFixed(2),
   dec3: v => Number(v).toFixed(3),
   millions: v => (v / 1e6).toFixed(2).replace(/\.?0+$/, "") + " million",
-  millionsShort: v => (v / 1e6).toFixed(2) + "M",
-  billions: v => (v / 1e9).toFixed(1) + " billion",
+  trillions: v => (v / 1e12).toFixed(1) + " trillion",
+  sec0: v => Math.round(v) + " s",
+  sec1: v => v.toFixed(1) + " s",
+  ms: v => (v < 10 ? v.toFixed(1) : fmt.int(v)) + " ms",
 };
 export function auto(v) { return Number.isInteger(v) ? fmt.int(v) : fmt.dec2(v); }
 export function bindNumbers(N, root = document) {
@@ -44,25 +46,17 @@ export function bindNumbers(N, root = document) {
     node.title = node.title || `numbers.json · ${node.dataset.n}`;
   }
 }
-// derived values are computed from numbers.json at runtime, never typed
-export function derive(N) {
-  const n = N.matching.records;
-  N.calc = { all_pairs: fmt.billions(n * (n - 1) / 2) };
-  return N;
-}
-
 // ---------------------------------------------------------------- source marks: four sources, four shapes
 export const SOURCES = {
   overture: { label: "Overture", shape: "circle" },
   osm: { label: "OpenStreetMap", shape: "square" },
   wikidata: { label: "Wikidata", shape: "triangle" },
   wikivoyage: { label: "Wikivoyage", shape: "diamond" },
-  makemytrip: { label: "MakeMyTrip", shape: "circle" },
-  goibibo: { label: "Goibibo", shape: "square" },
 };
 export const SHAPES = ["circle", "square", "triangle", "diamond", "ring", "box", "plus", "cross"];
 export const SHAPE_ID = Object.fromEntries(SHAPES.map((s, i) => [s, i]));
 export function shapeOf(src, i = 0) { return (SOURCES[src] || {}).shape || SHAPES[i % SHAPES.length]; }
+export const SUPPLIER = ["A", "B", "C", "D"]; // section 02: the four open sources stand in for four suppliers
 export function labelOf(src) { return (SOURCES[src] || {}).label || src; }
 export function markSVG(shape, color = "currentColor") {
   const f = `fill="${color}"`, s = `fill="none" stroke="${color}" stroke-width="1.6"`;
@@ -91,54 +85,8 @@ export function drawMark(ctx, shape, x, y, r) {
   if (shape === "ring" || shape === "box" || shape === "plus" || shape === "cross") ctx.stroke(); else ctx.fill();
 }
 
-// ---------------------------------------------------------------- typed relations: four line styles
-export const REL = {
-  SAME_AS: { label: "Same as", dash: "", arrow: false },
-  VARIANT_OF: { label: "Variant of", dash: "7 4", arrow: false },
-  INCLUDES: { label: "Includes", dash: "", arrow: true },
-  INCLUDED_IN: { label: "Included in", dash: "", arrow: true },
-  DIFFERENT: { label: "Different", dash: "1.5 4", arrow: false },
-};
-export function relSample(rel, w = 54) {
-  const r = REL[rel] || REL.DIFFERENT;
-  const cap = rel === "DIFFERENT" ? ' stroke-linecap="round"' : "";
-  const arrow = r.arrow ? `<path d="M${w - 7} 1 ${w} 5 ${w - 7} 9" fill="none" stroke="currentColor" stroke-width="1.5"/>` : "";
-  return `<svg viewBox="0 0 ${w} 10" width="${w}" height="10" aria-hidden="true"><line x1="1" y1="5" x2="${w - (r.arrow ? 1 : 1)}" y2="5" stroke="currentColor" stroke-width="${rel === "DIFFERENT" ? 2 : 1.5}" stroke-dasharray="${r.dash}"${cap}/>${arrow}</svg>`;
-}
-
-// ---------------------------------------------------------------- reveal: any canonical thing opens to show its raw records
-const rv = () => document.getElementById("reveal");
-export function showReveal(html, x, y, dark = false) {
-  const r = rv(); r.innerHTML = html; r.classList.toggle("dark", dark); r.classList.add("on");
-  const w = r.offsetWidth, h = r.offsetHeight;
-  let left = x + 18, top = y + 18;
-  if (left + w > innerWidth - 8) left = x - w - 18;
-  if (top + h > innerHeight - 8) top = y - h - 18;
-  r.style.left = Math.max(8, left) + "px"; r.style.top = Math.max(8, top) + "px";
-}
-export function hideReveal() { rv().classList.remove("on"); }
-export function revealHTML(title, rows, foot) {
-  return `<div class="rv-h">${esc(title)}</div>${rows.map(r => `<div class="rv-row">${mark(r.src, r.i)}<span>${esc(r.name)}</span></div>`).join("")}${foot ? `<div class="rv-foot">${esc(foot)}</div>` : ""}`;
-}
-// Delegated: elements with data-reveal="<key>" look the key up in a registry of {title, rows, foot}
-export const revealRegistry = new Map();
-export function initReveal() {
-  let holdTimer = null;
-  const show = (t, x, y) => { const item = revealRegistry.get(t.dataset.reveal); if (item) showReveal(revealHTML(item.title, item.rows, item.foot), x, y, !!t.closest(".ink-ground")); };
-  document.addEventListener("pointerover", e => { const t = e.target.closest("[data-reveal]"); if (t && e.pointerType === "mouse") show(t, e.clientX, e.clientY); });
-  document.addEventListener("pointermove", e => { const t = e.target.closest("[data-reveal]"); if (t && e.pointerType === "mouse") show(t, e.clientX, e.clientY); });
-  document.addEventListener("pointerout", e => { if (e.target.closest("[data-reveal]")) hideReveal(); });
-  document.addEventListener("pointerdown", e => { const t = e.target.closest("[data-reveal]"); if (t && e.pointerType !== "mouse") { holdTimer = setTimeout(() => show(t, e.clientX, e.clientY), 260); } });
-  document.addEventListener("pointerup", () => { clearTimeout(holdTimer); setTimeout(hideReveal, 1600); });
-  document.addEventListener("focusin", e => { const t = e.target.closest("[data-reveal]"); if (t) { const b = t.getBoundingClientRect(); show(t, b.right, b.top); } });
-  document.addEventListener("focusout", hideReveal);
-}
-
 // ---------------------------------------------------------------- truth tags
-export const TAGS = {
-  keys: "Independent keys", comp: "Competition labels", sim: "Simulated supplier", insample: "In-sample",
-  nolabel: "Not labelled yet", notmeasured: "Not measured", count: "Pipeline output", notbuilt: "Designed, not built",
-};
+export const TAGS = { keys: "Independent truth", sim: "Simulated", judge: "AI judges", count: "Counted", real: "Real data" };
 export const tag = (k, text) => `<span class="tag ${k}"><i></i>${esc(text || TAGS[k])}</span>`;
 
 // ---------------------------------------------------------------- local projection for city-scale maps

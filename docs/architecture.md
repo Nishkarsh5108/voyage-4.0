@@ -30,7 +30,7 @@ results themselves are never stored or reused: what is prepared is the mapping o
 1. **Candidates.** The world is cut into small map squares. Each hotel looks only at its neighbours within 1 km and keeps the few most alike by name and
    the few nearest. The work grows with the number of hotels, not with its square. A separate step finds equal, rare names that lie further apart,
    because some suppliers place a pin kilometres off.
-2. **Evidence per pair.** 22 numbers: distance, shared letters, shared words, numbers that differ, postcode, and others. Each word is weighed by how rare it
+2. **Evidence per pair.** 21 numbers: distance, shared letters, shared words, numbers that differ, postcode, and others. Each word is weighed by how rare it
    is *around there*: "Marina" says little in Dubai Marina and a lot in Delhi.
 3. **Decision.** A small tree model gives a probability. It learnt from open data in which a phone number or website ties two records together. It is
    never shown phones or websites, so they can also be used to check it.

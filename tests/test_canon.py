@@ -192,3 +192,13 @@ def test_a_postcode_from_elsewhere_marks_a_wrong_pin():
     assert out_of_place(post, lat, np.full(n + 3, 77.2)).nonzero()[0].tolist() == [n]
     anywhere = [f"{(i * 7919) % 900000 + 100000}" for i in range(n + 3)]                  # a city without postcodes: random numbers prove nothing
     assert not out_of_place(anywhere, lat, np.full(n + 3, 55.2)).any()
+
+
+# ---------------------------------------------------------------- website
+def test_the_website_runs_the_same_rules():
+    root = Path(__file__).resolve().parents[1]
+    copies = [p for p in (root / "web/static/py").rglob("*.py")]
+    assert len(copies) == 6
+    for p in copies:
+        original = root / "web/playground.py" if p.name == "playground.py" else root / "canon" / p.name
+        assert p.read_text(encoding="utf-8") == original.read_text(encoding="utf-8"), f"{p.name} changed: run web/build_site_data.py"
