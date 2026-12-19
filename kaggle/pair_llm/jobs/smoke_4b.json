@@ -1,0 +1,2 @@
+{"both": [["train", "--base", "Qwen/Qwen3-Reranker-4B", "--name", "smoke_4b", "--gen", "--limit", 600, "--bs", 8, "--eval-bs", 48, "--lr", 1e-4, "--epochs", 1, "--test", "--score-extra", 600],
+          ["train", "--base", "BAAI/bge-reranker-v2-m3", "--name", "smoke_bge", "--limit", 1500, "--bs", 16, "--lr", 1.5e-5, "--epochs", 1]]}

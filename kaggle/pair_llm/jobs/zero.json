@@ -1,0 +1,4 @@
+{"0": [["zero", "--base", "Qwen/Qwen3-Reranker-4B", "--name", "zero_qwen3_reranker_4b", "--gen", "--style", "official", "--eval-bs", 48]],
+ "1": [["zero", "--base", "BAAI/bge-reranker-v2-m3", "--name", "zero_bge_reranker_v2_m3"],
+       ["zero", "--base", "Qwen/Qwen3-Reranker-0.6B", "--name", "zero_qwen3_reranker_0_6b", "--gen", "--style", "official", "--eval-bs", 96],
+       ["train", "--base", "FacebookAI/xlm-roberta-base", "--name", "old_recipe_xlmr_base", "--old-recipe", "--max-len", 96, "--bs", 32, "--lr", 2e-5, "--epochs", 2, "--test"]]}

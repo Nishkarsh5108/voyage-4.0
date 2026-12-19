@@ -18,6 +18,7 @@ ap.add_argument("--source", action="append", default=[], help="kernel of the sam
 ap.add_argument("--dataset", action="append", default=[])
 ap.add_argument("--env", action="append", default=[])
 ap.add_argument("--gpu", action="store_true")
+ap.add_argument("--jobs", default="", help="job file of run_jobs.py, for example kaggle/pair_llm/jobs/zero.json")
 ap.add_argument("--user", default="anujchaubey")
 ap.add_argument("--timeout", type=int, default=0)
 ap.add_argument("--no-push", action="store_true")
@@ -28,6 +29,8 @@ head = ["# built by kaggle/pair_llm/push.py from the repository, do not edit", "
 head += [f"  {k!r}: {v!r}," for k, v in files.items()] + ["}", "for _k, _v in _F.items():", "    (_W / _k).parent.mkdir(parents=True, exist_ok=True)",
          "    (_W / _k).write_text(_v, encoding='utf-8')", "    if '/' in _k: (_W / _k).with_name('__init__.py').touch()", "sys.path.insert(0, str(_W))",
          "os.environ['PYTHONPATH'] = str(_W)"]
+if a.jobs:
+    a.env.append("CANON_JOBS=" + json.dumps(json.loads((ROOT / a.jobs).read_text(encoding="utf-8"))))
 head += [f"os.environ[{e.split('=', 1)[0]!r}] = {e.split('=', 1)[1]!r}" for e in a.env]
 body = (ROOT / "kaggle/pair_llm" / a.script).read_text(encoding="utf-8")
 out = ROOT / "data/interim/pair_llm/push" / a.title
