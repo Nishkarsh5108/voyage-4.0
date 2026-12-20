@@ -1,0 +1,30 @@
+{
+ "version": "student_small, with cheap",
+ "judge": "one AI judge (Claude), from the text and the distance, blind to scores and decisions; not a human label",
+ "only the judge joins": {
+  "pairs_in_test": 2368,
+  "judged": 100,
+  "same": 91,
+  "different": 3,
+  "unsure": 6,
+  "share_same": 0.9681,
+  "interval_95": [
+   0.9103,
+   0.9891
+  ],
+  "share_same_by_the_phone_and_website_labels": 0.87
+ },
+ "only today's model joins": {
+  "pairs_in_test": 439,
+  "judged": 100,
+  "same": 65,
+  "different": 18,
+  "unsure": 17,
+  "share_same": 0.7831,
+  "interval_95": [
+   0.683,
+   0.8582
+  ],
+  "share_same_by_the_phone_and_website_labels": 0.34
+ }
+}

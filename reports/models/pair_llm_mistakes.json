@@ -1,0 +1,83 @@
+{
+ "version": "student_small, with cheap",
+ "counts": {
+  "joined, but phone or website differ": 1527,
+  "kept apart, but phone or website agree": 1585
+ },
+ "examples": {
+  "joined, but phone or website differ": [
+   {
+    "a": "Rodeway Inn & Suites Omak - Okanogan [Choice Hotels] | motel | 122 N Main St, 98841 Omak, US",
+    "b": "Rodeway Inn & Suites | motel | Main Street North 122, 98841 Omak",
+    "pins_apart": "30 m",
+    "today": 0.957,
+    "with_the_judge": 0.962
+   },
+   {
+    "a": "Timhotel Odessa Montparnasse | hotel | 8 Rue d'Odessa, 75014 Paris, FR",
+    "b": "Timhotel | hotel | Rue d'Odessa 8, Paris",
+    "pins_apart": "10 m",
+    "today": 0.6,
+    "with_the_judge": 0.932
+   },
+   {
+    "a": "Country Inn and Suites by Radisson | hotel | 5997 E Valley Center Rd, 59715 Bozeman, US",
+    "b": "Country Inn & Suites | hotel | East Valley Center Road 5997, 59715 Bozeman",
+    "pins_apart": "10 m",
+    "today": 0.916,
+    "with_the_judge": 0.9
+   },
+   {
+    "a": "Pelion Esties | 25ης Μαρτίου 44, 370 10 Μηλιές, GR",
+    "b": "Pelion-Villas | chalet | 25ης Μαρτίου 44, 37010 Καλά Νερά",
+    "pins_apart": "10 m",
+    "today": 0.772,
+    "with_the_judge": 0.851
+   },
+   {
+    "a": "Mountain View Hotel Karaoglanoglu | hotel | Orhan Dural Stadyumum Yani, Karaoglanoglu, Girne, Turkey, 99320 Karaoğlanoğlu, CY",
+    "b": "Mountain View Hotel | hotel | Mete Adanir Stadyumu",
+    "pins_apart": "20 m",
+    "today": 0.893,
+    "with_the_judge": 0.775
+   }
+  ],
+  "kept apart, but phone or website agree": [
+   {
+    "a": "Icelandair Hotel Akureyri | hotel | Þingvallastræti 23, 600 Akureyrarbær, IS",
+    "b": "Berjaya Akureyri Hotel [Iceland Hotel Collection by Berjaya] | hotel | Þingvallastræti 21, 600 Akureyri",
+    "pins_apart": "20 m",
+    "today": 0.12,
+    "with_the_judge": 0.097
+   },
+   {
+    "a": "Casa rural cal Rei | holiday rental home | Carrer Travessera, 16, 25726 Lles de Cerdanya, ES",
+    "b": "Cal Rei - Turisme Rural | chalet | Carrer la Travessera 16, 25726 Lles de Cerdanya",
+    "pins_apart": "10 m",
+    "today": 0.34,
+    "with_the_judge": 0.209
+   },
+   {
+    "a": "Hotel Argo | hotel | 85700 Κάρπαθος, GR",
+    "b": "Cavo Marelia | hotel",
+    "pins_apart": "10 m",
+    "today": 0.418,
+    "with_the_judge": 0.356
+   },
+   {
+    "a": "カオサン東京オリガミ | hostel | 浅草3-4-12, 111-0032 Taitō, JP",
+    "b": "Khaosan Tokyo Origami | hostel | 12, 111-0032 台東区",
+    "pins_apart": "10 m",
+    "today": 0.155,
+    "with_the_judge": 0.485
+   },
+   {
+    "a": "Αγγέλων Καταφύγιο | resort | Ασπραγγέλους, 44007 Ioánnina, GR",
+    "b": "Αγγέλων Καταφύγιο | hotel",
+    "pins_apart": "2.3 km",
+    "today": 0.718,
+    "with_the_judge": 0.585
+   }
+  ]
+ }
+}
