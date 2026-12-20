@@ -28,5 +28,20 @@
   "parameters_million": 140.6,
   "gpu_memory_gb": null,
   "cpu_load_before_percent": 17.1
+ },
+ "large judge (Qwen3-Reranker-4B, 4 bit), laptop GPU": {
+  "pairs": 1000,
+  "device": "NVIDIA GeForce RTX 4050 Laptop GPU",
+  "torch_threads": 8,
+  "seconds": [
+   49.89,
+   49.95,
+   49.98
+  ],
+  "pairs_per_second": 20.0,
+  "hours_per_million_pairs": 13.876,
+  "parameters_million": 2238.2,
+  "gpu_memory_gb": 3.89,
+  "cpu_load_before_percent": 8.3
  }
 }
