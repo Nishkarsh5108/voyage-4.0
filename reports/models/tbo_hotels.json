@@ -68,5 +68,26 @@
  "of_those_accepted": {
   "at_99": 0.027491408934707903,
   "at_95": 0.04776632302405498
+ },
+ "second_look": {
+  "judge": "mmBERT-small, taught by our fine-tuned Qwen3-Reranker-4B on open data",
+  "pairs_read": 6807,
+  "bar_to_join": 0.9872176051139832,
+  "bar_for_the_list": 0.7422363430828647,
+  "joined": 0,
+  "kept_apart_by_a_rule": {
+   "unit": 11,
+   "page": 3,
+   "tower": 1,
+   "number": 1
+  },
+  "possible_pairs": 224,
+  "already_one_hotel_through_another_code": 4,
+  "possible_by_city": {
+   "delhi": 169,
+   "dubai": 55
+  },
+  "own_phone_agrees": 18,
+  "own_phone_differs": 29
  }
 }
