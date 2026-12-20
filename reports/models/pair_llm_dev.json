@@ -254,6 +254,34 @@
    "band_auc": 0.9407,
    "recall_where_curve_has_95": 0.96612,
    "recall_where_curve_has_99": 0.64727
+  },
+  "student_small": {
+   "average_precision": 0.98443,
+   "band_average_precision": 0.95318,
+   "band_auc": 0.92846,
+   "recall_where_curve_has_95": 0.95216,
+   "recall_where_curve_has_99": 0.62125
+  },
+  "student_small, with cheap": {
+   "average_precision": 0.98619,
+   "band_average_precision": 0.96119,
+   "band_auc": 0.94037,
+   "recall_where_curve_has_95": 0.96586,
+   "recall_where_curve_has_99": 0.66415
+  },
+  "student_base": {
+   "average_precision": 0.98442,
+   "band_average_precision": 0.95287,
+   "band_auc": 0.92862,
+   "recall_where_curve_has_95": 0.9529,
+   "recall_where_curve_has_99": 0.61615
+  },
+  "student_base, with cheap": {
+   "average_precision": 0.98614,
+   "band_average_precision": 0.95982,
+   "band_auc": 0.94019,
+   "recall_where_curve_has_95": 0.96591,
+   "recall_where_curve_has_99": 0.65024
   }
  }
 }

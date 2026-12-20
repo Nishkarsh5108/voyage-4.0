@@ -98,6 +98,9 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
   mmBERT-small stacked with the cheap control, namely the distilled student if its average precision on the development tiles, stacked the same way, is above that of `small_s11`, which had no teacher (0.98576), and
   `small_s11` otherwise. No average of several models, because on the development tiles three were no better than one. Each candidate without the cheap control, the control itself and today's model are shown with them.
 
+- 20 Dec, 10:15: the students are scored on the development tiles. `student_small` reaches 0.98619 and `small_s11` 0.98576, so the rule above makes `student_small` the small candidate. **The hotel test is opened now,
+  once, with `judge_4b` and `student_small`.**
+
 ## Room result, opened on 20 Dec, 07:34
 
 The room candidate does **not** pass: joins proved by photos rise from 202 to 1,093, but the contradicted share rises from 7.3 % to 8.6 % (range of the difference -2.0 to +4.4 points), and the rule allows no
