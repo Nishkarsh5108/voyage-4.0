@@ -89,6 +89,11 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
 - The one room candidate is mmBERT-small trained on the real decisions, on top of today's features, with positives proved by photos. It was chosen on the threshold hotels. Two controls without a
   language model are opened with it: the same labels, and the labels that also accept an agreeing size. The judge is "worth its cost" if it beats the control with the same labels.
 
+- 20 Dec, 07:55, hotels, test tiles still sealed: in a random look at 12 development pairs that the judges join with confidence and the labels call different, all 12 are the same hotel, some of them written in two
+  scripts. Two phone numbers for one hotel make a wrong label. The main rule stays as it is, on the labels as they are. One secondary check is added: from the test tiles, 100 random pairs that only the final
+  candidate joins and 100 that only today's model joins, each at its own 95 % bar, are mixed, stripped of scores and decisions, and judged from the text and the distance alone by an AI judge (Claude). These are AI
+  labels of open data, not human ones. The check is reported next to the main result and cannot replace it.
+
 ## Room result, opened on 20 Dec, 07:34
 
 The room candidate does **not** pass: joins proved by photos rise from 202 to 1,093, but the contradicted share rises from 7.3 % to 8.6 % (range of the difference -2.0 to +4.4 points), and the rule allows no
