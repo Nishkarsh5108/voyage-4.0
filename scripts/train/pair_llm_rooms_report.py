@@ -50,6 +50,7 @@ if a.smoke:
 G = {c: g for c, g in R.groupby("code", sort=True) if g["name"].nunique() > 1}
 E = pd.read_parquet(ROOT / "data/interim/pair_llm/room_evidence_pairs.parquet") if a.real else None
 if a.real:
+    E = E[E["code"].isin(set(P["code"]))].reset_index(drop=True) if a.smoke else E
     E["fold"] = E["code"].map(fold_of)
     E["w"] = 1 / E.groupby("family_pair")["y"].transform("size")  # one vote for each pair of families, however many names it has
     E_PHOTO = E[(E["y"] == 0) | (E["kind"] == "photos")].reset_index(drop=True)  # positives proved by photos only

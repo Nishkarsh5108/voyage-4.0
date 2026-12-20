@@ -1,0 +1,2 @@
+{"0": [["train", "--base", "jhu-clsp/mmBERT-small", "--name", "small_no_teacher", "--bs", 64, "--eval-bs", 256, "--lr", 5e-5, "--epochs", 3, "--watch", 0.25, "--minutes", 240]],
+ "1": [["train", "--base", "BAAI/bge-reranker-v2-m3", "--name", "bge_watch", "--bs", 32, "--eval-bs", 256, "--lr", 2e-5, "--epochs", 1.5, "--easy", 100000, "--watch", 0.25, "--minutes", 240, "--test"]]}
