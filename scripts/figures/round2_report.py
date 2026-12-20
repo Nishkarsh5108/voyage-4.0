@@ -56,10 +56,10 @@ if T := J.get("tbo_hotels"):
     table(["Setting", "TBO codes", "Hotels", "Extra codes", "Pairs joined", "by the chain rule", "Model's pairs: phone agrees", "phone differs"],
           [[f"{k[3:]} % precision setting", n(v["tbo_codes"]), n(v["canonical_hotels"]), n(v["codes_that_are_extra"]), n(v["tbo_pairs_accepted"]), n(v["joined_by_the_chain_rule"]), n(v["phone_agrees"]), n(v["phone_differs"])] for k, v in T["by_threshold"].items()])
     h = T["by_threshold"]["at_99"]["held_back_by_the_guard"]
-    o += [f"After the model has scored names and pins, TBO's own addresses have a say. {n(sum(h.values()))} pairs above the 99 % setting are held back for a person ("
+    o += [f"After the model has scored names and pins, TBO's own addresses have a say. {n(sum(h.values()))} pairs above the 99 % setting are kept apart by rule ("
           + ", ".join(f"{k} {n(v)}" for k, v in sorted(h.items(), key=lambda z: -z[1])) + "). One hotel listed under two chain labels is joined when its own name and its street number agree. "
           "No call to any service is needed for either.", ""]
-    o += ["Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
+    o += ["Canon merges at the 99 % setting. What the 95 % setting would add stays apart, because nobody can review such pairs by hand: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
 
 if G := J.get("room_group"):
     g = G["grouping"]
@@ -86,12 +86,14 @@ if E := J.get("room_evidence"):
     a = E["all"]
     o += ["## 4. Rooms: evidence for every group in TBO's catalogue", "", f"{n(E['distinct_names'])} distinct names in {n(E['hotels'])} hotels. {n(E['names_without_a_stated_type'])} names state no room type.", ""]
     W = {"facts": "same room facts in every name", "photos": "different wording, proved by shared photos", "sizes": "different wording, stated sizes agree", "names_only": "different wording, nothing to check with",
-         "conflict": "evidence against, for a person", "single": "one name, nothing merged"}
+         "two_sizes": "same words, two sizes stated: one category, the range is shown", "single": "one name, nothing merged"}
     table(["Verdict", "Room groups", "Names"], [[w, n(a["groups"].get(k, 0)), n(a["names"].get(k, 0))] for k, w in W.items()])
+    o += [f"**Nothing waits for a person.** {n(E['split_by_rule'])} groups that joined different wording were contradicted by sizes or photos, and the rule split them again. A group whose names all say the same but state two sizes stays one room "
+          "category, because no name could tell a guest which of the two is meant.", ""]
 if V := J.get("serve"):
-    o += ["## 5. Merging at search time", "", f"On {V['cpu']}, merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated. Timed on the idle laptop on 16 Dec; the room mapping was corrected on 19 Dec, which changes the number of room blocks by less than 1.2% in each case.", ""]
-    table(["Search", "Offers", "Hotels", "Median (ms)", "Slowest 1 % (ms)", "Searches per second"],
-          [[k, n(v["offers"]), n(v["cards"]), f"{v['p50_ms']:.1f}", f"{v['p99_ms']:.1f}", f"{v['searches_per_second_per_core']:.1f}"] for k, v in
+    o += ["## 5. Merging at search time", "", f"On {V['cpu']}, merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated. Every offer is placed by hotel, room category, meals and cancellation policy. Timed on 20 Dec; the laptop was {V['cpu_load_before']:.0f} % busy with other work just before.", ""]
+    table(["Search", "Offers", "Hotels", "Room categories", "Rate plans", "Median (ms)", "Slowest 1 % (ms)", "Searches per second"],
+          [[k, n(v["offers"]), n(v["cards"]), n(v["room_blocks"]), n(v["rate_plans"]), f"{v['p50_ms']:.1f}", f"{v['p99_ms']:.1f}", f"{v['searches_per_second_per_core']:.1f}"] for k, v in
            [("TBO, all of Dubai", V["real_search"]), ("5 suppliers, 2,000 hotel answers", V["typical_2000_hotel_answers"])] + [(f"{x['suppliers']} suppliers, whole city", x) for x in V["simulated"]]])
     if L := V.get("where_live_offers_land"):
         kinds = ["known room, known wording", "known room, new wording", "new room", "no room type stated", "hotel without a room list"]
@@ -165,7 +167,7 @@ if (A := J.get("ai_labels_first")) and (N := A.get("today")):
     h = d["hotels joined"]
     o += [f"**What the fixes cost.** Today's Canon on the first set again. This is no blind test, because the rules were made from these answers. Of the {n(sum(k['joined'].values()) + sum(k['apart'].values()))} rooms joined under different wording, "
           f"{n(sum(k['joined'].values()))} are still joined ({s_(k['joined'])}) and {n(sum(k['apart'].values()))} are now kept apart ({s_(k['apart'])}). So the stricter rules avoid wrong joins, and they also give up joins the judges would make. "
-          f"Of the {n(sum(h['joined'].values()) + sum(h['apart'].values()))} hotel pairs, {n(sum(h['joined'].values()))} are still joined ({s_(h['joined'])}) and {n(sum(h['apart'].values()))} now go to a person ({s_(h['apart'])}).", ""]
+          f"Of the {n(sum(h['joined'].values()) + sum(h['apart'].values()))} hotel pairs, {n(sum(h['joined'].values()))} are still joined ({s_(h['joined'])}) and {n(sum(h['apart'].values()))} are now kept apart by rule ({s_(h['apart'])}).", ""]
     if U := J.get("room_rules"):
         a, b = U["training_hotels"], U["other_hotels"]
         o += [f"The largest group among the {n(sum(k['apart'].values()))} are the {n(sum(t.values()))} pairs where only one name says \"triple\": the judges would join {n(t.get('judges_join', 0))} of them. They read the text only. Photos and stated sizes, "

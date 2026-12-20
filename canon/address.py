@@ -3,7 +3,7 @@
 canon/scale.py never reads these fields, because open data states them too rarely. A supplier's own catalogue states them for most hotels, and there they
 settle two kinds of mistakes the model cannot see:
 
-  held_back              the names agree, but the addresses speak of two flats, two towers or two places: no merge without a person
+  held_back              the names agree, but the addresses speak of two flats, two towers or two places: they stay two hotels, whatever the score
   same_behind_a_chain    "OYO 12345 Hotel Marigold" and "Marigold Hotel" at one street number: one hotel under two labels
   out_of_place           the postcode belongs to another region than the postcodes around the pin: the pin is wrong, so nearness proves nothing
 """
@@ -41,7 +41,7 @@ def streets(addr: str) -> set:
 
 
 def held_back(name_a: str, name_b: str, addr_a: str, addr_b: str, web_a: str = "", web_b: str = "") -> str:
-    """Why two records with matching names still need a person, or an empty string. Names and addresses as plain() returns them.
+    """Why two records with matching names must not be merged, or an empty string. Names and addresses as plain() returns them.
 
     page      both have a page on booking.com and it is not the same page: one operator, two listings
     tower     the addresses name two towers or buildings ("Tower 3", "Tower 5")

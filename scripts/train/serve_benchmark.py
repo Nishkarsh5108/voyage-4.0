@@ -5,7 +5,7 @@ Simulated      S suppliers answer the same city search at once. Each sells a ran
                5 rooms per hotel with names drawn from that hotel's real list, at random prices. Supplier behaviour is invented; hotels and names are real.
 First sight    the same search when no live room name has been seen before, so each new name is read by the parser once.
 
-Times cover merging and writing the first page (50 hotels) as JSON. Waiting for suppliers and parsing their JSON are not included; the second is
+Every offer is placed by hotel, room category, meals and cancellation. Times cover merging and writing the first page (50 hotels) as JSON. Waiting for suppliers and parsing their JSON are not included; the second is
 measured separately. Run it on an otherwise idle machine.
 
 Output: reports/models/serve.json
@@ -45,13 +45,13 @@ def clock(cat, answers, runs):
     for _ in range(runs):
         t = time.perf_counter()
         cards = cat.merge(answers)
-        to_json(cards, cat.names)
+        to_json(cards, cat)
         ts.append(1000 * (time.perf_counter() - t))
     gc.enable()
     offers = sum(len(r) for _, hs in answers for _, r in hs)
     ts = np.array(ts)
     return {"suppliers": len(answers), "hotel_answers": sum(len(h) for _, h in answers), "offers": offers, "cards": len(cards),
-            "room_blocks": sum(len(c[2]) for c in cards), "p50_ms": float(np.percentile(ts, 50)), "p99_ms": float(np.percentile(ts, 99)),
+            "room_blocks": sum(len(c[2]) for c in cards), "rate_plans": sum(len(r[2]) for c in cards for r in c[2]), "p50_ms": float(np.percentile(ts, 50)), "p99_ms": float(np.percentile(ts, 99)),
             "searches_per_second_per_core": float(1000 / ts.mean()), "runs": runs}
 
 

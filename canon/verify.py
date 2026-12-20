@@ -1,13 +1,16 @@
 """Does anything besides the names say that a room group is right?
 
 The model decides from names. It is shown neither photos nor stated sizes, so they can check its work afterwards (a large size gap may forbid a merge; see roomgroup.group). Every group of
-one hotel gets a verdict with its reasons, and the groups with evidence against them go to a person:
+one hotel gets a verdict with its reasons. Nobody has to look at them: with millions of hotels nobody could. A fixed rule settles each case:
 
   photos      the names differ in wording and shared photos tie all of them together: independent proof
   facts       all names state the same room facts (type, class, bedrooms, proper words, capacity) and nothing speaks against it
   sizes       different wording, no shared photos for at least one part, but the stated sizes agree within 8 %
   names_only  different wording and nothing to check with: no photos or sizes on one side. The model's probability is all there is
-  conflict    evidence against: stated sizes more than 20 % apart, or sizes more than 8 % apart and two full photo sets with nothing in common
+  conflict    evidence against a merge of different wording: stated sizes more than 20 % apart, or sizes more than 8 % apart and two full photo sets with
+              nothing in common. The merge is undone (`split`): when in doubt, two categories
+  two_sizes   every name says the same, but the stated sizes are more than 20 % apart. It stays one category, because no name could tell a guest which of
+              the two is meant, and the category shows the whole range of sizes
   single      one name only, nothing was merged
 
 A photo counts only when it is rare in the hotel (on at most 8 room entries): lobby and pool pictures hang on every room.
@@ -20,7 +23,7 @@ import numpy as np
 
 HUB, MIN_SHARED, MIN_COVER, SET_MIN = 8, 2, 0.6, 3
 SAME, FAR = 0.92, 0.80
-VERDICTS = ("conflict", "names_only", "sizes", "facts", "photos", "single")
+VERDICTS = ("conflict", "two_sizes", "names_only", "sizes", "facts", "photos", "single")
 
 
 def _median(v):
@@ -68,7 +71,7 @@ def _judge(ps: list) -> dict:
     names = sum(len(q["names"]) for q in ps)
     out = {"names": names, "entries": sum(q["entries"] for q in ps), "parts": ps, "links": [], "against": [], "inside": inside}
     if n == 1:
-        out["verdict"] = "single" if names == 1 else "conflict" if inside else "facts"
+        out["verdict"] = "single" if names == 1 else "two_sizes" if inside else "facts"
         return out
     root = list(range(n))
 
@@ -98,8 +101,21 @@ def _judge(ps: list) -> dict:
             root[find(i)] = find(j)
             out["links"].append((i, j, "size", round(ps[i]["size"])))
     joined = len({find(i) for i in range(n)}) == 1
-    out["verdict"] = "conflict" if out["against"] or inside else "photos" if proved else "sizes" if joined else "names_only"
+    out["verdict"] = "conflict" if out["against"] else "two_sizes" if inside else "photos" if proved else "sizes" if joined else "names_only"
     return out
+
+
+def split(v: dict) -> list:
+    """The parts of a contradicted group, sorted into groups without a contradiction inside: the part with most entries first, each into the first group it fits."""
+    bad = {frozenset(x[:2]) for x in v["against"]}
+    groups: list = []
+    for i in sorted(range(len(v["parts"])), key=lambda i: (-v["parts"][i]["entries"], i)):
+        g = next((g for g in groups if not any(frozenset((i, j)) in bad for j in g)), None)
+        if g is None:
+            groups.append([i])
+        else:
+            g.append(i)
+    return groups
 
 
 def summary(results) -> dict:

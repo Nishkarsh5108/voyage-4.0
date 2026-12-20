@@ -50,9 +50,9 @@ The same model, trained on open data only, applied to TBO's Dubai and Delhi list
 | 99 % precision setting | 10,938 | 10,694 | 244 | 256 | 108 | 61 | 58 |
 | 95 % precision setting | 10,938 | 10,302 | 636 | 561 | 71 | 132 | 255 |
 
-After the model has scored names and pins, TBO's own addresses have a say. 14 pairs above the 99 % setting are held back for a person (page 8, flat 3, tower 1, address 1, postcode 1). One hotel listed under two chain labels is joined when its own name and its street number agree. No call to any service is needed for either.
+After the model has scored names and pins, TBO's own addresses have a say. 14 pairs above the 99 % setting are kept apart by rule (page 8, flat 3, tower 1, address 1, postcode 1). One hotel listed under two chain labels is joined when its own name and its street number agree. No call to any service is needed for either.
 
-Only the 99 % setting merges by itself. What the 95 % setting adds needs a person: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.
+Canon merges at the 99 % setting. What the 95 % setting would add stays apart, because nobody can review such pairs by hand: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.
 
 ## 3. Rooms: are two names one room?
 
@@ -89,31 +89,33 @@ The noise floor: 8.6% of the groups whose names all say the same words also stat
 
 | Verdict | Room groups | Names |
 |---|---:|---:|
-| same room facts in every name | 20,050 | 147,159 |
+| same room facts in every name | 20,052 | 147,166 |
 | different wording, proved by shared photos | 174 | 1,385 |
-| different wording, stated sizes agree | 118 | 1,032 |
-| different wording, nothing to check with | 2,050 | 11,737 |
-| evidence against, for a person | 599 | 12,518 |
-| one name, nothing merged | 23,464 | 23,464 |
+| different wording, stated sizes agree | 119 | 1,035 |
+| different wording, nothing to check with | 2,051 | 11,781 |
+| same words, two sizes stated: one category, the range is shown | 596 | 12,461 |
+| one name, nothing merged | 23,467 | 23,467 |
+
+**Nothing waits for a person.** 4 groups that joined different wording were contradicted by sizes or photos, and the rule split them again. A group whose names all say the same but state two sizes stays one room category, because no name could tell a guest which of the two is meant.
 
 ## 5. Merging at search time
 
-On one core of this laptop (Intel i5-13420H), merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated. Timed on the idle laptop on 16 Dec; the room mapping was corrected on 19 Dec, which changes the number of room blocks by less than 1.2% in each case.
+On one core of this laptop (Intel i5-13420H), merging and writing the first page of results. Waiting for suppliers is not included. Suppliers beyond TBO are simulated. Every offer is placed by hotel, room category, meals and cancellation policy. Timed on 20 Dec; the laptop was 18 % busy with other work just before.
 
-| Search | Offers | Hotels | Median (ms) | Slowest 1 % (ms) | Searches per second |
-|---|---:|---:|---:|---:|---:|
-| TBO, all of Dubai | 3,029 | 634 | 7.5 | 11.1 | 137.2 |
-| 5 suppliers, 2,000 hotel answers | 10,000 | 938 | 25.2 | 28.9 | 41.5 |
-| 5 suppliers, whole city | 67,280 | 6,090 | 113.4 | 135.1 | 8.9 |
-| 20 suppliers, whole city | 270,080 | 6,655 | 330.9 | 357.0 | 3.1 |
-| 70 suppliers, whole city | 942,065 | 6,655 | 1008.3 | 1100.7 | 1.0 |
+| Search | Offers | Hotels | Room categories | Rate plans | Median (ms) | Slowest 1 % (ms) | Searches per second |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| TBO, all of Dubai | 3,029 | 634 | 1,220 | 2,192 | 9.9 | 16.4 | 104.7 |
+| 5 suppliers, 2,000 hotel answers | 10,000 | 936 | 5,016 | 7,544 | 29.8 | 50.6 | 35.3 |
+| 5 suppliers, whole city | 68,155 | 6,085 | 14,971 | 34,204 | 152.8 | 180.2 | 6.7 |
+| 20 suppliers, whole city | 272,205 | 6,596 | 23,961 | 63,757 | 437.0 | 471.7 | 2.3 |
+| 70 suppliers, whole city | 952,410 | 6,596 | 33,246 | 92,059 | 1272.8 | 1349.6 | 0.8 |
 
 **Where do live offers land?** The dictionaries are built from static content before any search. One saved live search per city; "known room" means the name states the same room facts as a room in the dictionary.
 
 | City | Offers | Known room, known wording | Known room, new wording | New room | No room type stated | Hotel without a room list |
 |---|---:|---:|---:|---:|---:|---:|
 | Dubai | 3,029 | 17.1% | 72.1% | 1.9% | 8.0% | 0.9% |
-| Delhi | 2,117 | 10.5% | 82.7% | 2.2% | 3.5% | 1.1% |
+| Delhi | 2,117 | 10.5% | 83.1% | 2.2% | 3.6% | 0.6% |
 
 ## 6. Independent judges
 
@@ -171,7 +173,7 @@ Every judge on the second set:
 
 Two judges agree on 88.6% to 93.3% of the pairs that both could decide (kappa 0.74 to 0.85). On 344 of 400 pairs nobody who was sure contradicts another.
 
-**What the fixes cost.** Today's Canon on the first set again. This is no blind test, because the rules were made from these answers. Of the 110 rooms joined under different wording, 70 are still joined (58 they would join, 6 they would keep apart, 6 they cannot tell) and 40 are now kept apart (28 they would join, 10 they would keep apart, 2 they cannot tell). So the stricter rules avoid wrong joins, and they also give up joins the judges would make. Of the 70 hotel pairs, 62 are still joined (62 they would join, 0 they would keep apart, 0 they cannot tell) and 8 now go to a person (2 they would join, 6 they would keep apart, 0 they cannot tell).
+**What the fixes cost.** Today's Canon on the first set again. This is no blind test, because the rules were made from these answers. Of the 110 rooms joined under different wording, 70 are still joined (58 they would join, 6 they would keep apart, 6 they cannot tell) and 40 are now kept apart (28 they would join, 10 they would keep apart, 2 they cannot tell). So the stricter rules avoid wrong joins, and they also give up joins the judges would make. Of the 70 hotel pairs, 62 are still joined (62 they would join, 0 they would keep apart, 0 they cannot tell) and 8 are now kept apart by rule (2 they would join, 6 they would keep apart, 0 they cannot tell).
 
 The largest group among the 40 are the 18 pairs where only one name says "triple": the judges would join 17 of them. They read the text only. Photos and stated sizes, which the rules do not read either, say something else. Two names of one hotel, alike except for this one fact:
 
