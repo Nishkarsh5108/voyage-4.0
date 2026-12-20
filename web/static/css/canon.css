@@ -399,6 +399,22 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
 .gd.yes p b { color: var(--ink); }
 .gd .tie { background: var(--ink); }
 
+.beat .pane > .again { justify-content: center; }
+.ag-h { font: 400 13px/1.5 var(--mono); color: var(--ink-2); padding-bottom: 10px; border-bottom: 1px solid var(--ink); }
+.ag-h b { color: var(--ink); font-weight: 600; }
+.again .gd { grid-template-columns: minmax(0, 1fr) 128px minmax(0, 1fr); gap: 3px 14px; }
+.again .gd:nth-child(2) { border-top: 0; }
+.again .gd .src { display: inline-flex; margin-bottom: 4px; font-size: 11px; }
+.again .gd .raw { display: block; overflow-wrap: anywhere; text-align: left; }
+.again .gd > div:nth-child(3) .raw { text-align: right; }
+.again .ag-s { display: grid; grid-template-columns: auto 1fr auto; gap: 2px 8px; align-items: center; font: 640 19px/1 var(--display); letter-spacing: -.01em; }
+.again .ag-s > span:first-child { color: var(--ink-3); }
+.again .ag-s i { height: 2px; background: var(--ink); position: relative; }
+.again .ag-s i::after { content: ""; position: absolute; right: -1px; top: -3.5px; border-left: 7px solid var(--ink); border-top: 4.5px solid transparent; border-bottom: 4.5px solid transparent; }
+.again .ag-s small { grid-column: 1 / -1; text-align: center; }
+.again .gd.joined p b { color: var(--ink); }
+.again .tiny { margin: 12px 0 0; color: var(--ink-2); }
+
 .beat .pane > .nms { gap: 0; }
 .nm1 { padding: 20px 0; border-top: 1px solid var(--hair-2); }
 .nm1:first-child { border-top: 0; }
@@ -518,6 +534,12 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
   .ev2 .shap { grid-template-columns: 120px 1fr 44px; }
   .gd { grid-template-columns: 1fr 34px 1fr; padding: 7px 0; }
   .gd .raw, .gd p { font-size: 12px; }
+  .again .gd { grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); gap: 2px 8px; padding: 6px 0; }
+  .again .ag-s { font-size: 14px; gap: 2px 5px; }
+  .again .gd .src { font-size: 9.5px; margin-bottom: 2px; }
+  .again .gd small { font-size: 9.5px; line-height: 1.3; }
+  .ag-h { font-size: 11px; padding-bottom: 6px; }
+  .again .gd:nth-child(3), .again .gd:nth-child(5), .again .tiny { display: none; }  /* three of the five examples fit */
   .nm1 { padding: 10px 0; }
   .nm1-raw { font-size: 12.5px; }
   .nl-v { font-size: 13.5px; }

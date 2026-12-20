@@ -6,7 +6,7 @@ import { chips } from "./try.js";
 
 export function initStory(S, N) {
   const stage = $("#storyStage"), steps = $$("#story .step");
-  const beats = { blocking: blockingBeat(S), evidence: evidenceBeat(S), guards: guardsBeat(S), names: namesBeat(S), list: listBeat(S), plans: plansBeat(S), proof: proofBeat(N), search: searchBeat(N) };
+  const beats = { blocking: blockingBeat(S), evidence: evidenceBeat(S), second: secondBeat(S, N), guards: guardsBeat(S), names: namesBeat(S), list: listBeat(S), plans: plansBeat(S), proof: proofBeat(N), search: searchBeat(N) };
   let active = null;
   function activate(name) {
     if (name === active) return;
@@ -139,7 +139,22 @@ function evidenceBeat(S) {
   return { enter() { if (!drawn) { render(); drawn = true; } } };
 }
 
-// =====================================================================================================  3.3 guards
+// =====================================================================================================  3.3 the second look
+const AGAIN = [["Joined.", "Two alphabets. The second look also reads the other names a source gives."], ["Joined.", "One name is shorter, but brand and street agree."],
+               ["Taken apart.", "A lounge inside the hotel is not the hotel."], ["Taken apart.", "Neither is its gym."],
+               ["Still two hotels.", "The second look would join them. The rules of the next step have the last word."]];
+function secondBeat(S, N) {
+  const root = $("#secondBeat"), X = N.second;
+  const side = r => `<div>${srcBadge(r.src)}<span class="raw">${esc(r.name)}</span><small>${esc([r.also && "also: " + r.also, r.street].filter(Boolean).join(" · ") || "no address given")}</small></div>`;
+  root.innerHTML = `<div class="guards again"><div class="ag-h"><b class="num">${fmt.int(X.read)}</b> uncertain pairs between Overture and OpenStreetMap read again in Dubai: <b class="num">${X.won}</b> joined, <b class="num">${X.lost}</b> taken apart</div>
+    ${S.second.map((r, i) => `<div class="gd ${r.verdict}">${side(r.a)}<div class="ag-s"><span class="num">${r.p.toFixed(2)}</span><i></i><span class="num">${r.z.toFixed(2)}</span><small>${r.m} m apart</small></div>${side(r.b)}<p><b>${AGAIN[i][0]}</b> ${AGAIN[i][1]}</p></div>`).join("")}
+    <p class="tiny">Left the first model's score, right the score after the second look. Real pairs, picked as examples.</p></div>`;
+  const rows = $$(".gd", root);
+  const show = v => rows.forEach((r, i) => r.classList.toggle("in", v * 1.6 * rows.length >= i || reduced()));
+  return { progress: show, enter() { show(0); } };
+}
+
+// =====================================================================================================  3.4 guards
 const WHY = {
   number: ["Different numbers", "Two buildings of one complex."], serviced: ["Hotel against residences", "Same brand, same street, two front desks."],
   unit: ["Single flats", "Operators list dozens of near-identical flats in one tower."], no_name: ["No real name", "One of them only says what kind of place it is."],
@@ -155,7 +170,7 @@ function guardsBeat(S) {
   return { progress: show, enter() { show(0); } };
 }
 
-// =====================================================================================================  3.4 one name
+// =====================================================================================================  3.5 one name
 function namesBeat(S) {
   const root = $("#namesBeat");
   const lane = (cls, t, sub, x) => `<div class="nl ${cls}"><div class="label ink">${t}</div><div class="nl-v">${esc(x)}</div><small>${sub}</small></div>`;
@@ -167,7 +182,7 @@ function namesBeat(S) {
   return { progress: show, enter() { show(0); } };
 }
 
-// =====================================================================================================  3.5 a hotel's list
+// =====================================================================================================  3.6 a hotel's list
 function listBeat(S) {
   const root = $("#listBeat"), L = S.list, flat = L.rooms.flatMap((r, ri) => r.versions.flatMap(v => v.names.map(n => ({ n, ri }))));
   const order = L.names.map(x => flat.find(q => q.n.name === x));
@@ -195,7 +210,7 @@ function linkBeat(root, left, right, head = "") {
   return { progress(v) { p = v; draw(); }, enter: draw, resize: draw };
 }
 
-// =====================================================================================================  3.6 one category, its rate plans
+// =====================================================================================================  3.7 one category, its rate plans
 function plansBeat(S) {
   const L = S.plans, at = i => L.plans.findIndex(p => p.offers.includes(i));
   return linkBeat($("#plansBeat"), L.offers.map((o, i) => `<div class="raw" data-r="${at(i)}"><small>${o.supplier}</small> ${chips(o.tokens)}<small class="sent">${o.sent ? "sent as " + esc(o.sent) : "terms only in the name"} · ${fmt.int(o.price)}</small></div>`),
@@ -203,7 +218,7 @@ function plansBeat(S) {
     `<h4>${esc(L.room)}</h4>`);
 }
 
-// =====================================================================================================  3.7 what backs each room
+// =====================================================================================================  3.8 what backs each room
 function proofBeat(N) {
   const V = { ...N.rooms.verdicts, conflict: N.rooms.split }, EACH = 50;
   const kinds = [["facts", "Every name states the same facts"], ["photos", "Worded differently, shared photos prove it"], ["sizes", "Worded differently, the stated sizes agree"],
@@ -218,7 +233,7 @@ function proofBeat(N) {
   return { progress: show, enter() { show(0); } };
 }
 
-// =====================================================================================================  3.8 search time
+// =====================================================================================================  3.9 search time
 function searchBeat(N) {
   const R = N.search.rows, root = $("#searchBeat"), mx = Math.max(...R.map(r => r.ms));
   const box = (t, xs) => `<div class="label ink">${t}</div><ol>${xs.map(x => `<li>${x}</li>`).join("")}</ol>`;

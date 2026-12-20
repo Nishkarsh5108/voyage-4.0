@@ -3,15 +3,16 @@ import { $, esc, fmt, tag } from "./util.js";
 
 export function initEvidence(N) {
   speedChart(N.world);
-  const { quality: Q, rooms: R, judges: J, tbo: T, search: S, world: W } = N;
+  const { quality: Q, second: X, rooms: R, judges: J, tbo: T, search: S } = N;
   const bar = (label, v, cls = "", txt) => `<div class="hb"><span>${esc(label)}</span><span class="t"><i class="${cls}" style="width:${(v * 100).toFixed(1)}%"></i></span><b class="num">${txt ?? fmt.pct0(v)}</b></div>`;
   const row = (label, v) => `<div class="hb"><span>${esc(label)}</span><span></span><b class="num">${v}</b></div>`;
   const of = x => `${x.right} of ${x.judged}`, range = x => `${fmt.pct0(x.low)} to ${fmt.pct0(x.high)}`;
   const typical = S.rows.at(-1);
   const cells = [
-    { t: tag("keys"), h: "Hotels: true matches found", stat: `${fmt.pct0(Q.rows[0].recall)}<small>when 95% of the joins must be right</small>`,
-      body: Q.rows.map((r, i) => bar(r.name, r.recall, i ? "alt" : "")).join(""),
-      p: `${fmt.int(Q.test_pairs)} pairs from parts of the world the model never saw. Truth: a phone number or website that ties two records together. Canon is never shown either. The other three are the usual text methods with the same distance rule.` },
+    { t: tag("keys"), h: "Hotels: true matches found", stat: `${fmt.pct1(X.both)}<small>when 95% of the joins must be right</small>`,
+      body: bar("Canon", X.both, "", fmt.pct1(X.both)) + bar("checks only", X.checks, "alt", fmt.pct1(X.checks)) + bar("first model", X.first, "alt", fmt.pct1(X.first)) +
+        Q.rows.slice(1).map(r => bar(r.name, r.recall, "alt", fmt.pct1(r.recall))).join(""),
+      p: `${fmt.int(X.test_pairs)} pairs from parts of the world no model had seen. Truth: a phone number or website that ties two records together; Canon is never shown either. "Checks only" is the second look without our language model, which adds ${(100 * X.model_adds).toFixed(1)} points. The last three are the usual text methods with the same distance rule.` },
     { t: tag("keys"), h: "Rooms: telling one room from another", stat: `${fmt.dec2(R.rows[0].ap)}<small>average precision, 1 is perfect</small>`,
       body: R.rows.map((r, i) => bar(r.name, r.ap, i ? "alt" : "", fmt.dec2(r.ap))).join(""),
       p: `${fmt.int(R.test_pairs)} pairs from hotels the model never saw. Truth: shared rare photos and stated sizes, not the names. The last row is a well-known language model as anyone can download it.` },
@@ -33,6 +34,8 @@ export function initEvidence(N) {
     [tag("sim"), `TBO's test API returns one merged stream and does not name suppliers. Searches with ${S.rows[1].suppliers} to ${typical.suppliers} suppliers use real hotels and room names, but who sells what is invented.`],
     [tag("judge"), "AI judges are not hotel experts, and they read text only. One person from the team judged 117 room pairs as well; the report keeps the two apart."],
     [tag("keys"), "The automatic truth has errors of its own: suppliers mistype sizes, reuse photos and share phone numbers."],
+    [tag("keys"), "The second look is in use for hotels only. For rooms the same idea did not pass the rule we had written down before the test."],
+    [tag("count"), `In TBO's own list the second look joins nothing by itself. It finds ${X.tbo_possible} more pairs likely; they stay two hotels until better evidence arrives.`],
     [tag("real"), "TBO's catalogue was open to us for Dubai and Delhi. The worldwide test runs on open data."],
   ].map(([t, s]) => `<li>${t}<br>${esc(s)}</li>`).join("");
 }

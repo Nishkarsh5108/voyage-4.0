@@ -1,7 +1,8 @@
 """Build everything the website draws or quotes, for web/static/. No number on the page is typed by hand.
 
 numbers.json   every quoted figure, copied from reports/models/*.json
-landing.json   Dubai's open hotel listings before and after today's matcher (canon/scale.py with the model in data/processed/scale)
+landing.json   Dubai's open hotel listings before and after today's matcher: canon/scale.py with the model in data/processed/scale, then the second look of
+               canon/pair_llm.py at the uncertain pairs between Overture and OpenStreetMap, the two sources it was tested on
 story.json     real candidate pairs, pair evidence, room names read by canon/, and the search page of section 02
 py/            exact copies of the canon/ files that the page runs inside the visitor's browser (section 04)
 
@@ -9,7 +10,7 @@ What is open data: hotel names and positions (Overture, OpenStreetMap, Wikidata,
 which supplier sells what. TBO's records never enter these files; about TBO's catalogue the page only says counts.
 
 Input : data/interim/listings.parquet, data/processed/world_demo.parquet, data/processed/scale/*, data/processed/room_group/*, reports/models/*.json,
-        submission/round1/demo/basemap.js (OpenStreetMap coast and roads)
+        submission/round1/demo/basemap.js (OpenStreetMap coast and roads), data/processed/pair_llm/* (our language model; it runs in .venv-llm, requirements-judge.txt)
 Usage : .venv\\Scripts\\python.exe -X utf8 web\\build_site_data.py
 """
 import json
@@ -27,6 +28,7 @@ from shapely.geometry import LineString
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "web")]
 from canon.address import held_back, plain, same_behind_a_chain  # noqa: E402
+from canon.pair_llm import BAND, SecondLook, ask, clean, fields, in_band, metres, rivals, say  # noqa: E402
 from canon.scale import FEATURES, NORMALISE_SQL, HotelIndex, veto  # noqa: E402
 from canon.plans import Plans  # noqa: E402
 from canon.serve import Catalogue, build_book  # noqa: E402
@@ -68,12 +70,37 @@ T95, T99 = S["quality"]["ours"]["at_95"]["threshold"], S["quality"]["ours"]["at_
 nn, names = D["nn"].to_numpy(), D["name"].to_numpy()
 A, B = C["a"], C["b"]
 assert max(A.max(), B.max()) < n, "a pair leaves the city"
-why = np.array([veto(nn[a], nn[b]) if p >= 0.5 else "" for a, b, p in zip(A, B, P)], dtype=object)
-lab, _ = I.cluster(C, np.where(why != "", 0, P), T95)
+
+# ---- the second look: simple checks and our language model read the uncertain pairs between Overture and OpenStreetMap again, as in the test (reports/models/pair_llm.md)
+src = D["src"].to_numpy()
+two = np.flatnonzero((src[A] < 2) & (src[B] < 2))                                  # rivals are counted among these two sources only, as in the test
+unsure = two[in_band(P[two]) & (src[A[two]] != src[B[two]])]
+raw = con.execute(f"""SELECT 'overture' AS source, id AS src_id, array_to_string(map_values(names.common), ' | ') AS alt, array_to_string(taxonomy.hierarchy, '/') AS category, addresses[1].freeform AS street, NULL::VARCHAR AS no,
+        addresses[1].locality AS city, addresses[1].postcode AS postcode, addresses[1].country AS country, brand.names.primary AS brand, NULL::VARCHAR AS stars
+    FROM '{(ROOT / "data/raw/overture/dubai.parquet").as_posix()}' UNION ALL
+    SELECT 'osm', osm_type || '/' || osm_id, tags['name:en'], tags['tourism'], tags['addr:street'], tags['addr:housenumber'], tags['addr:city'], tags['addr:postcode'], NULL, tags['brand'], tags['stars']
+    FROM '{(ROOT / "data/raw/osm/dubai.parquet").as_posix()}'""").df()                # the same fields as scripts/build/world_second_look.py, from the city's own files
+R = D[["source", "src_id", "name"]].merge(raw, on=["source", "src_id"], how="left", validate="1:1", indicator=True)
+assert (R["_merge"] == "both")[src < 2].all(), "a listing is missing from the raw files"
+for c in ("name", "alt", "street"):
+    R[c] = [clean(x) for x in R[c]]
+text = [say(fields(*r[1:])) for r in R[["name", "alt", "category", "street", "no", "city", "postcode", "country", "brand", "stars"]].itertuples()]
+L = SecondLook(checks=True)
+riv = {c: v[np.isin(two, unsure)] for c, v in rivals(A[two], B[two], P[two].astype(np.float32), src).items()}
+check = L.check(P[unsure].astype(np.float32), F[unsure], R.loc[A[unsure]].reset_index(drop=True), R.loc[B[unsure]].reset_index(drop=True), riv)
+Z, first = P.copy(), P >= T95
+Z[unsure] = L.score(P[unsure], F[unsure], ask([text[k] for k in A[unsure]], [text[k] for k in B[unsure]], [metres(x) for x in F[unsure, 0]]), check)
+yes = first.copy()
+yes[unsure] = Z[unsure] >= L.bars[0.95]
+why = np.array([veto(nn[a], nn[b]) if p >= 0.5 or y else "" for a, b, p, y in zip(A, B, P, yes)], dtype=object)
+before = pd.factorize(I.cluster(C, np.where(why != "", 0, P), T95)[0][:n])[0]      # what the first model alone would make of the city
+lab, _ = I.cluster(C, np.where(yes & (why == ""), Z, 0), 1e-6)
 D["cl"] = pd.factorize(lab[:n])[0]
-joined = np.flatnonzero((P >= T95) & (why == "") & (D["cl"].to_numpy()[A] == D["cl"].to_numpy()[B]))
+joined = np.flatnonzero(yes & (why == "") & (D["cl"].to_numpy()[A] == D["cl"].to_numpy()[B]))
 cent = D.groupby("cl").agg(lat=("lat", "mean"), lon=("lon", "mean"), n=("src", "size")).sort_index()
-print(f"Dubai: {n} listings, {len(A)} pairs scored, {len(cent)} hotels, {int((why != '').sum())} held back")
+won, lost = np.flatnonzero(yes & ~first & (why == "")), np.flatnonzero(first & ~yes & (why == ""))
+print(f"Dubai: {n} listings, {len(A)} pairs scored, {len(unsure)} read again, {len(won)} joined and {len(lost)} taken apart by the second look, {int((why != '').sum())} held back, "
+      f"{len(cent)} hotels (first model alone {before.max() + 1})")
 
 
 def thin_line(pts, tol):
@@ -108,7 +135,7 @@ def pair(x, y, verdict):
     hit = [k for k in range(len(A)) if {names[A[k]], names[B[k]]} == {x, y}]
     k = max(hit, key=lambda q: P[q])
     c = M.predict(F[[k]][:, cols], pred_contrib=True)[0]
-    got = "held" if why[k] else "joined" if P[k] >= T95 else "apart"
+    got = "held" if why[k] else "joined" if yes[k] and first[k] else "apart" if not yes[k] and not first[k] else "second look"
     assert got == verdict, (x, y, got, P[k])
     f = dict(zip(FEATURES, (None if np.isnan(v) else round(float(v), 4) for v in F[k])))
     return {"a": {"name": names[A[k]], "src": SRC[D["src"].iloc[A[k]]]}, "b": {"name": names[B[k]], "src": SRC[D["src"].iloc[B[k]]]}, "p": round(float(P[k]), 4), "verdict": verdict,
@@ -119,7 +146,21 @@ pairs = [pair("Anantara The Palm Dubai Resort", "Anantara Dubai The Palm Resort 
          pair("Savoy Central Hotel", "Savoy Central Hotel Apartments", "held"),
          pair("Rose Tower", "Rose Rayhaan by Rotana", "apart")]
 
-# ============================================================================ 03.3 what never merges on its own (the rules answer, the examples are invented)
+# ============================================================================ 03.3 the second look (real pairs, picked by hand to show the kinds of case)
+def again(x, y, verdict):
+    k = next(q for q in unsure if {names[A[q]], names[B[q]]} == {x, y})
+    got = ("rule" if why[k] else "joined" if not first[k] else "still joined") if yes[k] else "apart" if first[k] else "still apart"
+    assert got == verdict, (x, y, got, P[k], Z[k])
+    side = lambda i: {"name": names[i], "src": SRC[src[i]], "also": R["alt"][i] if R["alt"][i].lower() != names[i].lower() else "",  # noqa: E731
+                      "street": " ".join(x for x in (R["street"][i], R["no"][i]) if isinstance(x, str)).strip(" -,")}
+    return {"a": side(A[k]), "b": side(B[k]), "m": round(float(F[k, 0])), "p": round(float(P[k]), 2), "z": round(float(Z[k]), 2), "verdict": verdict}
+
+
+second = [again("فندق موسكو", "Moscow Hotel", "joined"), again("Waldorf Astoria Dubai International Financial Centre", "Waldorf Astoria", "joined"),
+          again("InterContinental Dubai Festival City", "Club Lounge, 26th Floor, Intercontinental Hotel, Dubai", "apart"), again("Jumeirah Zabeel Saray", "Zabeel Saray Gym", "apart"),
+          again("Savoy Central Hotel Apartments", "Savoy Central Hotel", "rule")]
+
+# ============================================================================ 03.4 what never merges on its own (the rules answer, the examples are invented)
 guards = []
 for a, b, aa, ab in [("Marina View Tower Block 5", "Marina View Tower Block 6", "", ""), ("Palm Crest Hotel", "Palm Crest Hotel Residences", "", ""),
                      ("2BR near the Fountain", "2 Bedroom by the Fountain", "", ""), ("The Guest House", "Old Town Guest House", "", ""),
@@ -131,7 +172,7 @@ chain = {"a": "OYO 10412 Hotel Marigold", "b": "Marigold Hotel", "aa": "27 Lake 
 chain["joined"] = bool(same_behind_a_chain(plain(chain["a"]), plain(chain["b"]), plain(chain["aa"]), plain(chain["ab"]), 40.0))
 assert chain["joined"]
 
-# ============================================================================ 03.4 and 03.5 rooms
+# ============================================================================ 03.5 and 03.6 rooms
 FOCUS = ["DLX KING RM SEA VIEW - BB - 20% off spa", "Executive Suite with Terrace, 2 Twin Beds (Free Cancellation)", "STNDRD DBL CV NRF"]
 LIST = ["Deluxe Room, 1 King Bed, Sea View", "DLX KING SV - BB", "Delux Twin Room, City View", "DELUXE ROOM KING SEA VIEW 15% off on F&B", "Executive Suite", "EXEC STE SV - HB",
         "Triple Executive Suite", "STNDRD RM", "Standard Double Room Non Smoking", "Deluxe Room with Private Pool", "Run of House", "Room"]
@@ -192,7 +233,7 @@ for h, title in enumerate(SHOW):
     search.append({"hotel": title, "offers": offers})
 print("search page:", len(search), "hotels,", sum(len(x["offers"]) for x in search), "offers")
 
-# ============================================================================ 03.6 one category, many terms (invented offers, merged by canon/serve.py)
+# ============================================================================ 03.7 one category, many terms (invented offers, merged by canon/serve.py)
 SENT = [("A", "Executive Suite", 980, "Room_Only", False), ("B", "EXEC STE - BB - NRF", 1065, "", None), ("C", "Executive Suite, 1 King Bed", 1010, "Without breakfast", False),
         ("D", "EXECUTIVE SUITE KING", 1120, "Bed & Breakfast", True), ("E", "Exec Suite with Breakfast (Free Cancellation)", 1150, "", None),
         ("F", "Executive Suite", 1045, "BreakFast", False), ("G", "EXEC STE KING - RO - Refundable", 1035, "", None)]
@@ -212,7 +253,7 @@ PRESETS = [{"label": "One suite, many terms", "hotel": HOTEL, "names": ["Executi
                                                                                "Two Bedroom Suite", "One Bedroom Suite", "Suite"]}]
 for x in PRESETS:
     x["rooms"] = group_names(x["hotel"], x["names"])
-write("data/story.json", {"sources": SRC, "t_join": T95, "t_sure": T99, "blocking": blocking, "pairs": pairs, "guards": guards, "chain": chain,
+write("data/story.json", {"sources": SRC, "t_join": T95, "t_sure": T99, "blocking": blocking, "pairs": pairs, "second": second, "guards": guards, "chain": chain,
                           "names": [read_name(x) | {"room": group_names("", [x])[0]["room"]} for x in FOCUS], "list": {"hotel": HOTEL, "names": LIST, "rooms": groups}, "plans": plans,
                           "search": search, "presets": PRESETS})
 
@@ -220,6 +261,11 @@ write("data/story.json", {"sources": SRC, "t_join": T95, "t_sure": T99, "blockin
 Q, E, RG, RC, RE, SV, TH = S["quality"], S["end_to_end"], report("room_group"), report("room_choice"), report("room_evidence"), report("serve"), report("tbo_hotels")
 J1, J2 = report("ai_labels_first")["one_per_maker"], report("ai_labels_second")["one_per_maker"]
 rules = report("room_rules")["other_hotels"]
+J, speed = report("pair_llm"), report("pair_llm_speed")
+recall = lambda k: J["results"][k]["recall_at_threshold"]  # noqa: E731
+X = json.loads((ROOT / "data/interim/pair_llm/export/export.json").read_text(encoding="utf-8"))["p_histogram_all"]  # how sure the first model was about every pair of the world run
+UNSURE = sum(k for k, lo in zip(X["pairs"], X["edges"]) if BAND[0] <= lo < BAND[1])
+per_s = speed["small judge (mmBERT-small), laptop GPU"]["pairs_per_second"]
 full = next(x for x in S["speed"] if x["records"] == S["records"]["total"] and x["threads"] == 4)
 h99 = TH["by_threshold"]["at_99"]
 ev, tested = RE["all"], RC["test_hotels"][RC["chosen"]["version"]]
@@ -247,6 +293,10 @@ numbers = {
                 (("Canon", "ours"), ("Fuzzy token set", "fuzzy token set, distance-damped"), ("Jaro-Winkler", "Jaro-Winkler, distance-damped"), ("Fuzzy ratio", "fuzzy ratio, distance-damped"))],
                 "language_model_ap": S["embedding_baseline"]["multilingual-e5-small, distance-damped"]["average_precision"], "same_pairs_ap": S["embedding_baseline"]["ours on the same pairs"]["average_precision"],
                 "language_model_names_per_second": S["embedding_baseline"]["names_per_second"]},
+    "second": {"test_pairs": J["pairs"], "unsure": J["in_band"], "first": recall("today"), "checks": recall("cheap: fields and rivals"), "both": recall("student_small, with cheap"),
+               "gain": J["against_today"]["student_small, with cheap"]["recall_at_threshold"]["difference"], "model_adds": J["against_cheap_control"]["student_small, with cheap"]["recall_at_threshold"]["difference"],
+               "per_second": per_s, "world_pairs": UNSURE, "world_share": UNSURE / full["pairs"], "world_minutes": UNSURE / per_s / 60, "tbo_possible": TH["second_look"]["possible_pairs"],
+               "read": len(unsure), "won": len(won), "lost": len(lost), "by_rule": int((yes & ~first & (why != "")).sum())},
     "tbo": {"codes": h99["tbo_codes"], "hotels": h99["canonical_hotels"], "extra": h99["codes_that_are_extra"], "held": sum(h99["held_back_by_the_guard"].values()), "room_names": RE["distinct_names"],
             "room_hotels": RE["hotels"], "no_type": RE["names_without_a_stated_type"], "chain": h99["joined_by_the_chain_rule"]},
     "rooms": {"test_pairs": RG["pairs"]["test"], "rows": [{"name": k, "ap": RG["pairwise"][v]["average_precision"]} for k, v in
@@ -258,7 +308,7 @@ numbers = {
                "agree_low": min(x["agree"] for x in A2), "agree_high": max(x["agree"] for x in A2)},
     "search": {"rows": [{"suppliers": x["suppliers"], "offers": x["offers"], "ms": x["p50_ms"], "hotels": x["cards"], "rooms": x["room_blocks"], "plans": x["rate_plans"], "real": x is SV["real_search"]} for x in [SV["real_search"], *SV["simulated"]]],
                "typical_ms": SV["typical_2000_hotel_answers"]["p50_ms"], "typical_offers": SV["typical_2000_hotel_answers"]["offers"]},
-    "dubai": {"listings": n, "hotels": len(cent), "pairs": len(A), "held": int((why != "").sum())},
+    "dubai": {"listings": n, "hotels": len(cent), "hotels_first": int(before.max() + 1), "pairs": len(A), "held": int((why != "").sum())},
 }
 write("numbers.json", numbers)
 

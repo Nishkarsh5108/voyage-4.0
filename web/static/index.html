@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canon · one hotel, one room, every supplier</title>
-<meta name="description" content="Suppliers send the same hotel under different codes and the same room under different names. Canon joins them, sorts the offers by rate plan, shows why, and settles the doubtful cases by rule. VoyageHack 4.0, Multi-Supplier Optimization.">
+<meta name="description" content="Suppliers send the same hotel under different codes and the same room under different names. Canon joins them, reads the doubtful pairs a second time, sorts the offers by rate plan, shows why, and settles every case by rule. VoyageHack 4.0, Multi-Supplier Optimization.">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/canon.css">
@@ -40,7 +40,7 @@
         <a class="btn solid" href="#try">Try it on room names →</a>
         <a class="btn" href="#how">See how it works ↓</a>
       </div>
-      <p class="hero-world">The same code on the whole world: <b data-n="world.records" data-f="millions"></b> hotel records from <b data-n="world.countries"></b> countries in <b data-n="world.seconds" data-f="sec0"></b>, on <b data-n="world.threads"></b> CPU threads, without a GPU.</p>
+      <p class="hero-world">Canon's first model has matched the whole world: <b data-n="world.records" data-f="millions"></b> hotel records from <b data-n="world.countries"></b> countries in <b data-n="world.seconds" data-f="sec0"></b>, on <b data-n="world.threads"></b> CPU threads, without a GPU.</p>
     </div>
     <div class="hero-legend" aria-label="Legend">
       <div class="label ink">Four open sources</div>
@@ -99,19 +99,27 @@
           <h3>A word is worth what it tells apart</h3>
           <p>"Marina" says little in Dubai Marina and a lot in Delhi. Canon weighs every word by how rare it is around the hotel, then a small tree model reads <b data-n="quality.features"></b> signals: distance, shared words, the words that do not match, numbers, postcode.</p>
           <div class="fact"><span class="v num" data-n="quality.rows.0.recall" data-f="pct0"></span><span class="w">of the true matches found when 95% of the joins must be right; the best text method finds <b data-n="quality.rows.1.recall" data-f="pct0"></b></span><span class="tag keys"><i></i>Independent truth</span></div>
-          <p class="note"><b>Our own features, our own training data.</b> No language model is asked, so a million pairs cost seconds of CPU and the same input always gives the same answer.</p>
+          <p class="note"><b>Our own features, our own training data.</b> This first step asks no language model, so a million pairs cost seconds of CPU and the same input always gives the same answer.</p>
+        </div></article>
+
+        <article class="step" data-beat="second"><div class="inner">
+          <div class="idx">3.3 · Hotels · Second look</div>
+          <h3>Unsure? Read it again</h3>
+          <p>The first model is sure about most pairs. In the world run, <b data-n="second.world_share" data-f="pct0"></b> stayed uncertain. Such pairs are read again with everything the suppliers sent: simple checks compare address, brand, kind of place and rival candidates, and a small language model that we trained ourselves reads both records.</p>
+          <div class="fact"><span class="v num" data-n="second.both" data-f="pct1"></span><span class="w">of the true matches found, before <b data-n="second.first" data-f="pct1"></b>, when 95% of the joins must be right; <b data-n="second.test_pairs"></b> pairs from parts of the world no model had seen</span><span class="tag keys"><i></i>Independent truth</span></div>
+          <p class="note"><b>Most of the gain comes from the simple checks:</b> alone they reach <b data-n="second.checks" data-f="pct1"></b>. The language model learnt from open data and runs on our own machine, <b data-n="second.per_second" data-f="int"></b> pairs a second on a laptop's graphics card. It works offline only: no search waits for it.</p>
         </div></article>
 
         <article class="step" data-beat="guards"><div class="inner">
-          <div class="idx">3.3 · Hotels · Guards</div>
+          <div class="idx">3.4 · Hotels · Guards</div>
           <h3>Some pairs must not join on their own</h3>
-          <p>A high score is not enough. Two flats in one tower, "Block 5" and "Block 6", a hotel and its residences: alike on paper, different at check-in. Rules keep them apart, and the address has a say of its own. Nobody has to look: when in doubt, two hotels stay two.</p>
+          <p>A high score is not enough, not even after a second look. Two flats in one tower, "Block 5" and "Block 6", a hotel and its residences: alike on paper, different at check-in. Rules keep them apart, and the address has a say of its own. Nobody has to look: when in doubt, two hotels stay two.</p>
           <div class="fact"><span class="v num"><span data-n="judges.hotels_after.right"></span><small>of</small><span data-n="judges.hotels_after.judged"></span></span><span class="w">hotel joins confirmed by independent judges since these guards; before, <b data-n="judges.hotels_before.right"></b> of <b data-n="judges.hotels_before.judged"></b></span><span class="tag judge"><i></i>AI judges</span></div>
           <p class="note"><b>The other way round:</b> one hotel listed again under a chain's label is joined when its own name, the place and the street number agree.</p>
         </div></article>
 
         <article class="step" data-beat="names"><div class="inner">
-          <div class="idx">3.4 · Rooms · Reading a name</div>
+          <div class="idx">3.5 · Rooms · Reading a name</div>
           <h3>One name says three things</h3>
           <p>What the room is. Which version of it: bed, view, smoking. And what belongs to the offer: breakfast, refund, a discount. Canon takes them apart, short codes and typing mistakes included.</p>
           <div class="fact"><span class="v num" data-n="rooms.rows.0.ap" data-f="dec2"></span><span class="w">average precision on room pairs from unseen hotels; a well-known language model as downloaded reaches <b data-n="rooms.rows.3.ap" data-f="dec2"></b></span><span class="tag keys"><i></i>Independent truth</span></div>
@@ -119,7 +127,7 @@
         </div></article>
 
         <article class="step" data-beat="list"><div class="inner">
-          <div class="idx">3.5 · Rooms · Grouping a hotel</div>
+          <div class="idx">3.6 · Rooms · Grouping a hotel</div>
           <h3>Join what is stated, never guess</h3>
           <p>Names that state the same facts become one room. A small model joins the ones that word it differently, and weighs each word by how well it tells this hotel's rooms apart. A triple, a terrace or a private pool is never joined with a name that leaves it out.</p>
           <div class="fact"><span class="v num" data-n="tbo.no_type"></span><span class="w">of <b data-n="tbo.room_names"></b> names in TBO's test catalogue do not say which room they are. They are shown as they are</span><span class="tag count"><i></i>Counted</span></div>
@@ -127,7 +135,7 @@
         </div></article>
 
         <article class="step" data-beat="plans"><div class="inner">
-          <div class="idx">3.6 · Rooms · Rate plans</div>
+          <div class="idx">3.7 · Rooms · Rate plans</div>
           <h3>One room, sold on different terms</h3>
           <p>Inside a room category two things tell the offers apart: the meals and the cancellation policy. Suppliers write them as "BreakFast", "BB" or "Bed &amp; Breakfast", or hide them in the room name. Canon reads them all as one word and shows each plan once, best price first.</p>
           <div class="fact"><span class="v num" data-n="search.rows.0.plans"></span><span class="w">rate plans in <b data-n="search.rows.0.rooms"></b> room categories: what is left of <b data-n="search.rows.0.offers"></b> offers in a real search for Dubai</span><span class="tag real"><i></i>Real data</span></div>
@@ -135,7 +143,7 @@
         </div></article>
 
         <article class="step" data-beat="proof"><div class="inner">
-          <div class="idx">3.7 · Rooms · Evidence for every join</div>
+          <div class="idx">3.8 · Rooms · Evidence for every join</div>
           <h3>The check runs by itself</h3>
           <p>The model decides from the names. It never sees the photos, so they can testify: the same rare photo on two names, or the same stated size, speaks for the join. Two sizes far apart speak against it, and the join is undone. Nobody can review millions of hotels by hand, so nothing waits for a person.</p>
           <div class="fact"><span class="v num" data-n="rooms.split"></span><span class="w">joins in <b data-n="rooms.groups"></b> room groups were contradicted and split again by the rule</span><span class="tag count"><i></i>Counted</span></div>
@@ -143,7 +151,7 @@
         </div></article>
 
         <article class="step" data-beat="search"><div class="inner">
-          <div class="idx">3.8 · Search time</div>
+          <div class="idx">3.9 · Search time</div>
           <h3>Seventy suppliers in <span data-n="search.rows.3.ms" data-f="msec"></span></h3>
           <p>Every supplier is still asked at every search. When the answers come back, Canon looks up the hotel, looks up the room and adds the offer to its rate plan. A name it has never seen is read by the rules on the spot and goes into the next offline run.</p>
           <div class="fact"><span class="v num" data-n="search.typical_ms" data-f="ms"></span><span class="w">to merge <b data-n="search.typical_offers"></b> offers on one laptop core</span><span class="tag sim"><i></i>Suppliers simulated</span></div>
@@ -154,6 +162,7 @@
       <div class="stage" id="storyStage" aria-live="polite">
         <div class="beat" data-beat="blocking"><canvas id="cvBlocking"></canvas><div class="stage-cap"><span class="label ink" id="blkCap">Dubai Marina · every pair</span><span class="tiny" id="blkCount"></span></div><div class="overlay" id="blkLegend" style="left:12px;bottom:12px"></div></div>
         <div class="beat" data-beat="evidence"><div class="stage-cap"><span class="label ink">Three real pairs in Dubai</span><span class="tiny">canon/scale.py</span></div><div class="pane" id="evidenceBeat"></div></div>
+        <div class="beat" data-beat="second"><div class="stage-cap"><span class="label ink">Real pairs in Dubai, read twice</span><span class="tiny">canon/pair_llm.py</span></div><div class="pane" id="secondBeat"></div></div>
         <div class="beat" data-beat="guards"><div class="stage-cap"><span class="label ink">Held back, whatever the score</span><span class="tiny">canon/address.py · names invented</span></div><div class="pane" id="guardsBeat"></div></div>
         <div class="beat" data-beat="names"><div class="stage-cap"><span class="label ink">Room · version · offer</span><span class="tiny">canon/rooms.py</span></div><div class="pane" id="namesBeat"></div></div>
         <div class="beat" data-beat="list"><div class="stage-cap"><span class="label ink" id="listCap"></span><span class="tiny">canon/serve.py · names invented</span></div><div class="pane" id="listBeat"></div></div>
@@ -206,7 +215,8 @@
       <div>
         <span class="label ink">Every hotel record in the open world</span>
         <div class="big-pair"><div><div class="bv num" data-n="world.seconds" data-f="sec0"></div><div class="bl"><span data-n="world.records"></span> records become <span data-n="world.hotels"></span> hotels</div></div></div>
-        <p class="lede" style="font-size:19px">From raw names to finished hotels, in one process on <span data-n="world.threads"></span> CPU threads: about <b data-n="world.per_second" data-f="int"></b> records a second.</p>
+        <p class="lede" style="font-size:19px">From raw names to finished hotels, in one process on <span data-n="world.threads"></span> CPU threads: about <b data-n="world.per_second" data-f="int"></b> records a second. This is the first model alone, at its strictest setting. The rules of step 3.4 and the second look were not part of this run.</p>
+        <p class="small" style="margin-top:14px">The second look is a separate job, also offline. At the speed we measured, our language model would read the <b data-n="second.world_pairs"></b> uncertain pairs of this run in about <b data-n="second.world_minutes" data-f="int"></b> minutes on a laptop's graphics card. We have not run it on the whole world.</p>
         <p class="small" style="margin-top:14px">A new supplier does not start the work again. Matching <b data-n="world.new_feed.2.records"></b> new records against the finished index takes <b data-n="world.new_feed.2.seconds" data-f="sec1"></b>; <b data-n="world.new_feed.0.records"></b> take <b data-n="world.new_feed.0.seconds" data-f="sec1"></b>.</p>
         <p class="small" style="margin-top:10px">A downloaded language model reads <b data-n="quality.language_model_names_per_second" data-f="int"></b> names a second on such a machine, and scores lower on the same pairs: <span data-n="quality.language_model_ap" data-f="dec3"></span> against our <span data-n="quality.same_pairs_ap" data-f="dec3"></span> average precision.</p>
       </div>
@@ -243,7 +253,7 @@
       <div>
         <div class="label ink" style="margin-bottom:8px">In running it</div>
         <ol>
-          <li><span><b>No bill per pair.</b> Ordinary CPUs, no GPU, no paid AI calls, offline or online.</span></li>
+          <li><span><b>No bill per pair.</b> No paid AI calls, offline or online. A search needs ordinary CPUs only; the one language model in use is small, our own, and works offline.</span></li>
           <li><span><b>A new supplier is a small job.</b> Its catalogue is matched against the index; nothing already mapped runs again.</span></li>
           <li><span><b>Clients need not clean up.</b> TBO's API guide asks them to remove duplicates themselves. <span data-n="tbo.extra"></span> repeated hotel codes turned up in two cities.</span></li>
           <li><span><b>Caution is a setting.</b> How sure Canon must be before it joins can be set higher for one market and lower for another.</span></li>
