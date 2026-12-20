@@ -262,6 +262,10 @@ for nme, (extra, labels) in VERSIONS.items():
         r["all_checked_hotels_by_stop"] = [{"stop": t, **{k: v for k, v in total(z).items() if k in ("joins", "confirmed", "contradicted", "contradicted_share_of_joins", "joined_groups")}} for t, z in zip(STOPS, x)]
         log(nme, "all", r["all_checked_hotels"])
         log(nme, "test", r["test_hotels"])
+    if not a.smoke:  # kept outside data/processed/room_group, so that Canon's defaults stay as they are
+        f = ROOT / "data/processed/pair_llm" / ("rooms_" + re.sub(r"[^a-z0-9]+", "_", nme.lower()).strip("_"))
+        M["full"].save_model(str(f) + ".lgb")
+        Path(str(f) + ".json").write_text(json.dumps({"version": nme, "features": PAIR_FEATURES + extra, "stop_probability": r["stop"]}), encoding="utf-8")
     res["versions"][nme] = r
 if not a.threshold_only:
     rng, n = np.random.default_rng(11), len(rest)
