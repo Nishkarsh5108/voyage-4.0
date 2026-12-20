@@ -10,6 +10,7 @@ Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\pair_llm_rooms_report
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from itertools import combinations
@@ -31,6 +32,7 @@ ap.add_argument("--judge", action="append", default=[])
 ap.add_argument("--real", action="append", default=[], help="version trained on the labels of real decisions (pair_llm_rooms_evidence.py): none for today's features alone, or a judge")
 ap.add_argument("--no-e5", action="store_true")
 ap.add_argument("--threshold-only", action="store_true", help="while developing: threshold hotels only, the other hotels stay closed")
+ap.add_argument("--ai", action="append", default=[], choices=["first", "second"], help="also compare with the AI judges; the second set once, at the very end")
 ap.add_argument("--smoke", type=int, default=0, help="only this many labelled hotels, two threads: checks the code, the numbers mean nothing")
 ap.add_argument("--out", default="reports/models/pair_llm_rooms.json")
 a = ap.parse_args()
@@ -118,7 +120,7 @@ def models(extra, P):
     r = {"pair_average_precision_threshold_hotels": round(float(average_precision_score(y[va], full.predict(X[va]), sample_weight=w[va])), 4)}
     if not a.threshold_only:
         r["pair_average_precision_test_hotels"] = round(float(average_precision_score(y[s == "test"], full.predict(X[s == "test"]), sample_weight=w[s == "test"])), 4)
-    return {"full": full, **({} if a.threshold_only else {k: fit((s == "train") & (f != k)) for k in range(3)})}, r
+    return {"full": full, **({} if a.threshold_only and not a.ai else {k: fit((s == "train") & (f != k)) for k in range(3)})}, r
 
 
 COLS = ("names", "joined_groups", "checkable_groups", "contradicted_groups", "names_in_joined_groups", "same_words", "same_words_two_sizes", "joins", "confirmed", "contradicted")
@@ -186,6 +188,49 @@ def total(x):
             "contradicted_share_of_joins": round(s["contradicted"] / max(s["confirmed"] + s["contradicted"], 1), 4)}
 
 
+def ai_votes(which):
+    """Room pairs of one label set with the majority of the AI judges that were sure: (hotel code, name, name, decision of Canon when drawn, would join). These are AI labels, not human ones."""
+    L = ROOT / "data/processed/labels" / which
+    K = pd.read_parquet(L / "key.parquet")
+    K = K[K["id"].str.startswith("room")]
+    said = [{i: v["answer"] for i, v in json.loads((L / "our_judge.json").read_text(encoding="utf-8"))["answers"].items()}]
+    for f in sorted((L / "answers").glob("*.*")):
+        got = {}
+        for x in re.findall(r"\{[^{}]*\"id\"[^{}]*\}", f.read_text(encoding="utf-8-sig")):
+            try:
+                x = json.loads(x, strict=False)
+                got[x["id"]] = str(x["answer"]).lower()
+            except (ValueError, KeyError):
+                pass
+        said.append(got)
+    can = pd.read_parquet(ROOT / "data/processed/tbo_canonical.parquet")
+    of = can.groupby("canonical")["code"].apply(list).to_dict()
+    names = {c: set(g["name"]) for c, g in G.items()}
+    out, lost = [], 0
+    for r in K.itertuples():
+        v = [s[r.id] in ("same", "version") for s in said if r.id in s and s[r.id] != "unsure"]
+        code = next((c for c in of.get(str(r.cid), [str(r.cid)]) if r.a in names.get(c, ()) and r.b in names.get(c, ())), None)
+        if not v or 2 * sum(v) == len(v) or code is None:
+            lost += 1
+        else:
+            out.append((code, r.a, r.b, r.kind, 2 * sum(v) > len(v)))
+    return out, lost
+
+
+def against_ai(M, extra, stop, votes):
+    """What this version does with the pairs the AI judges decided. Each hotel is grouped by a model that never saw it."""
+    r, lab = {"joined, judges agree": 0, "joined, judges do not": 0, "apart, judges agree": 0, "apart, judges would join": 0}, {}
+    for code, x, y, _, yes in votes:
+        if code not in lab:
+            g = G[code]
+            H = Hotel(g["hotel"].iloc[0], sorted(g["name"].unique())).prepare(code, extra)
+            m = M[fold_of(code)] if bucket(code) < 60 else M["full"]
+            lab[code] = dict(zip(H.names, group(H, lambda F, m=m: m.predict(F, num_threads=THREADS), stop)))
+        j = lab[code][x] == lab[code][y] and lab[code][x] >= 0
+        r[("joined, " if j else "apart, ") + (("judges agree" if yes else "judges do not") if j else ("judges would join" if yes else "judges agree"))] += 1
+    return r
+
+
 def choose(rows):
     """The rule of room_choose.py, for one version by itself."""
     ok = [r for r in rows if r["checkable_groups"] >= LEAST and r["contradicted_share_of_groups"] <= r["noise_share"]]
@@ -199,12 +244,16 @@ twin = pd.read_parquet(ROOT / "data/interim/pair_llm/room_twins.parquet")
 twin = set(twin["code"][twin["mixed"]])  # TBO lists some hotels twice; a copy of a hotel in another part is no fair check
 rest = [c for c in G if not 60 <= bucket(c) < 75 and c not in twin]
 is_test = np.array([bucket(c) >= 75 for c in rest])
+VOTES = {w: ai_votes(w) for w in a.ai}
 res, D = {"hotels": {"threshold": len(val), "checked": len(rest), "of_those_test": int(is_test.sum()), "left_out_as_twins": sum(c in twin for c in G)}, "versions": {}}, {}
 for nme, (extra, labels) in VERSIONS.items():
     M, r = models(extra, labels)
     rows = [{"stop": t, **total(x)} for t, x in zip(STOPS, run(M, extra, val))]
     r["threshold_hotels"], r["stop"] = rows, choose(rows)
     log(nme, r["pair_average_precision_threshold_hotels"], "stop", r["stop"], [(q["stop"], q["confirmed"], q["contradicted"], q["checkable_groups"], q["contradicted_groups"]) for q in rows])
+    if a.ai:
+        r["ai_judges"] = {w: {**against_ai(M, extra, r["stop"], v), "not used": lost} for w, (v, lost) in VOTES.items()}
+        log(nme, "AI judges", r["ai_judges"])
     if not a.threshold_only:
         x = run(M, extra, rest)
         i = STOPS.index(r["stop"])
