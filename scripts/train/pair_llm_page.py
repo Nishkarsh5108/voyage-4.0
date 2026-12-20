@@ -31,13 +31,19 @@ else:
     L.append("*The test tiles are still closed.*")
 L += ["", "## Rooms, whole hotels", ""]
 if R and "against_in_use" in R:
-    L += [f"{R['hotels']['checked']:,} TBO hotels, each grouped by models that never saw it ({R['hotels']['of_those_test']:,} of them are the test hotels). A join is two differently worded names put into one room; photos or sizes confirm or "
-          "contradict it, and no model reads those.", "", "| Version | Joins confirmed | Joins contradicted | Contradicted share | Confirmed, change (95% range) | Share, change in points (95% range) | Better by our rule |", "|---|---:|---:|---:|---:|---:|---|"]
+    n0 = R["hotels"]
+    L += [f"{n0['checked']:,} TBO hotels, each grouped by models that never saw it ({n0['of_those_test']:,} of them are the test hotels; {n0['left_out_as_twins']} listed twice are left out). A join is two differently worded names put "
+          "into one room. No model reads photos or sizes; they check the result. Photos are the stronger proof: rooms known to be different still state the same size in 32% of the cases.", "",
+          "| Version | Joins proved by photos | Confirmed by photos or size | Contradicted | Contradicted share | Sizes far apart, of joins with two sizes |", "|---|---:|---:|---:|---:|---:|"]
     for n, v in R["versions"].items():
-        q, d = v["all_checked_hotels"], R["against_in_use"].get(n)
-        c = d and d["all_checked_hotels"]
-        L.append(f"| {n} | {q['confirmed']:,} | {q['contradicted']:,} | {pc(q['contradicted_share_of_joins'])} | " + (f"{c['confirmed_joins']['difference']:+,} ({c['confirmed_joins']['range_95'][0]:+,.0f} to {c['confirmed_joins']['range_95'][1]:+,.0f}) | "
-                 f"{pt(c['contradicted_share']['difference'])} ({pt(c['contradicted_share']['range_95'][0])} to {pt(c['contradicted_share']['range_95'][1])}) | {'yes' if d['better_by_the_protocol'] else 'no'} |" if d else "- | - | - |"))
+        q = v["all_checked_hotels"]
+        L.append(f"| {n} | {q['confirmed_by_photos']:,} | {q['confirmed']:,} | {q['contradicted']:,} | {pc(q['contradicted_share_of_joins'])} | {q['sizes_far_apart']:,} of {q['both_state_a_size']:,} ({pc(q['sizes_far_apart_share'])}) |")
+    L += ["", "Differences with 95% ranges (bootstrap over whole hotels):", "", "| Version | Compared with | Proved by photos | Contradicted share, points | Better by our rule |", "|---|---|---:|---:|---|"]
+    pairs = [(n, "in use", d) for n, d in R["against_in_use"].items()] + [(n, c, d) for n, x in R["against_the_control"].items() for c, d in x.items()]
+    for n, c, d in pairs:
+        q = d["all_checked_hotels"]
+        x, y = q["joins_proved_by_photos"], q["contradicted_share"]
+        L.append(f"| {n} | {c} | {x['difference']:+,.0f} ({x['range_95'][0]:+,.0f} to {x['range_95'][1]:+,.0f}) | {pt(y['difference'])} ({pt(y['range_95'][0])} to {pt(y['range_95'][1])}) | {'yes' if d['better_by_the_protocol'] else 'no'} |")
 else:
     L.append("*Not measured yet.*")
 L += ["", "## TBO's own hotel list", ""]
