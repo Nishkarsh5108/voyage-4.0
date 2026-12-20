@@ -83,3 +83,8 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
   ensures. The grid of stopping points got finer (0.75, 0.85, 0.93, 0.97, 0.98 added) for every version. The rule that chooses among them did not change.
 - The room judge counts as worth its cost only if it beats that control by the same rule, not only today's model.
 - 20 Dec, 06:30, rooms, test hotels still closed: TBO lists some hotels under two codes. Hotels with a copy in another part (`scripts/train/pair_llm_rooms_twins.py`) are left out of the check, for every version.
+- 20 Dec, 07:15, rooms, test hotels still closed: an agreeing size is weaker proof than we assumed. Rooms with contradicting class words state the same size in 32 % of the cases and share photos in 15 %
+  (`reports/models/pair_llm_rooms_proof.json`, training hotels). So "better" now also asks that the joins **proved by photos** rise, with the range above zero, and the share of joins whose sizes are far
+  apart is shown.
+- The one room candidate is mmBERT-small trained on the real decisions, on top of today's features, with positives proved by photos. It was chosen on the threshold hotels. Two controls without a
+  language model are opened with it: the same labels, and the labels that also accept an agreeing size. The judge is "worth its cost" if it beats the control with the same labels.

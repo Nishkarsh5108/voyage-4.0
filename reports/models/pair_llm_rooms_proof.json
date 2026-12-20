@@ -1,0 +1,29 @@
+{
+ "allowed: class words equal": {
+  "pairs_with_sizes": 1919,
+  "hotels_with_sizes": 384,
+  "sizes_agree": 0.56,
+  "sizes_far_apart": 0.278,
+  "pairs_with_photos": 2508,
+  "hotels_with_photos": 465,
+  "photos_shared": 0.338
+ },
+ "allowed: one name adds a class word": {
+  "pairs_with_sizes": 744,
+  "hotels_with_sizes": 126,
+  "sizes_agree": 0.529,
+  "sizes_far_apart": 0.34,
+  "pairs_with_photos": 2486,
+  "hotels_with_photos": 281,
+  "photos_shared": 0.551
+ },
+ "known different: class words contradict": {
+  "pairs_with_sizes": 5589,
+  "hotels_with_sizes": 887,
+  "sizes_agree": 0.317,
+  "sizes_far_apart": 0.389,
+  "pairs_with_photos": 9793,
+  "hotels_with_photos": 1049,
+  "photos_shared": 0.153
+ }
+}

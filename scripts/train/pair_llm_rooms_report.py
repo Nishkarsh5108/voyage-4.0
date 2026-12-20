@@ -52,7 +52,8 @@ E = pd.read_parquet(ROOT / "data/interim/pair_llm/room_evidence_pairs.parquet") 
 if a.real:
     E["fold"] = E["code"].map(fold_of)
     E["w"] = 1 / E.groupby("family_pair")["y"].transform("size")  # one vote for each pair of families, however many names it has
-JUDGES = sorted({j for x in a.judge + [r for r in a.real if r != "none"] for j in x.split("+")} - {"e5"})
+    E_PHOTO = E[(E["y"] == 0) | (E["kind"] == "photos")].reset_index(drop=True)  # positives proved by photos only
+JUDGES = sorted({j for x in a.judge + [r.split(":")[0] for r in a.real] for j in x.split("+")} - {"e5", "none"})
 LOOK: dict = {}
 for j in JUDGES:
     S = [pd.read_parquet(ROOT / f"data/interim/pair_llm/room_{j}_{f}.parquet") for f in range(3)]
@@ -64,7 +65,7 @@ for j in JUDGES:
     for c, x, w, v in zip(code, S[0]["name_a"], S[0]["name_b"], z):
         d.setdefault(c, {})[x, w] = float(v)
     LOOK[j] = d
-if not a.no_e5 or any("e5" in x.split("+") for x in a.judge + a.real):
+if not a.no_e5 or any("e5" in x.split(":")[0].split("+") for x in a.judge + a.real):
     vn = {n: i for i, n in enumerate(pd.read_parquet(ROOT / "data/interim/room_vec_names.parquet")["name"])}
     V = [np.load(ROOT / f"data/interim/room_vec_{f}.npy", mmap_mode="r") for f in range(3)]
 
@@ -123,20 +124,24 @@ def models(extra, P):
     return {"full": full, **({} if a.threshold_only and not a.ai else {k: fit((s == "train") & (f != k)) for k in range(3)})}, r
 
 
-COLS = ("names", "joined_groups", "checkable_groups", "contradicted_groups", "names_in_joined_groups", "same_words", "same_words_two_sizes", "joins", "confirmed", "contradicted")
+COLS = ("names", "joined_groups", "checkable_groups", "contradicted_groups", "names_in_joined_groups", "same_words", "same_words_two_sizes", "joins", "confirmed", "contradicted", "confirmed_by_photos", "both_state_a_size", "sizes_far_apart")
 
 
 def joins(parts):
-    """(all, confirmed, contradicted) pairs of differently worded families inside one room, with the limits of canon/verify.py."""
-    ok = bad = 0
+    """Pairs of differently worded families inside one room, with the limits of canon/verify.py: all, confirmed, contradicted, and three stricter counts. An agreeing size alone is weak
+    proof: rooms known to be different state the same size 32 % of the time (pair_llm_rooms_proof.py). Photos are stronger, and sizes far apart count against a join."""
+    ok = bad = pics = sized = far = 0
     for p, q in combinations(parts, 2):
         both, least = len(p["photos"] & q["photos"]), min(len(p["photos"]), len(q["photos"]))
         ratio = min(p["size"], q["size"]) / max(p["size"], q["size"]) if p["size"] and q["size"] else 0.0
+        sized += ratio > 0
+        far += 0 < ratio < FAR
         if ratio and (ratio < FAR or (ratio < SAME and least >= SET_MIN and not both)):
             bad += 1
         elif (both >= MIN_SHARED and both >= MIN_COVER * least) or ratio >= SAME:
             ok += 1
-    return len(parts) * (len(parts) - 1) // 2, ok, bad
+            pics += both >= MIN_SHARED and both >= MIN_COVER * least
+    return len(parts) * (len(parts) - 1) // 2, ok, bad, pics, sized, far
 
 
 def run(M, extra, codes):
@@ -167,7 +172,10 @@ def run(M, extra, codes):
             r["names"] = len(lab)
             for v in E.values():
                 if len(v["parts"]) > 1:
-                    n, ok, bad = joins(v["parts"])
+                    n, ok, bad, pics, sized, far = joins(v["parts"])
+                    r["confirmed_by_photos"] += pics
+                    r["both_state_a_size"] += sized
+                    r["sizes_far_apart"] += far
                     r["joined_groups"] += 1
                     r["names_in_joined_groups"] += v["names"]
                     r["checkable_groups"] += bool(v["links"] or v["against"])
@@ -185,6 +193,7 @@ def run(M, extra, codes):
 def total(x):
     s = dict(zip(COLS, (int(v) for v in x.sum(0))))
     return {**s, "contradicted_share_of_groups": round(s["contradicted_groups"] / max(s["checkable_groups"], 1), 4), "noise_share": round(s["same_words_two_sizes"] / max(s["same_words"], 1), 4),
+            "sizes_far_apart_share": round(s["sizes_far_apart"] / max(s["both_state_a_size"], 1), 4),
             "contradicted_share_of_joins": round(s["contradicted"] / max(s["confirmed"] + s["contradicted"], 1), 4)}
 
 
@@ -238,7 +247,8 @@ def choose(rows):
 
 
 VERSIONS = {"in use": ([], P), **({} if a.no_e5 else {"earlier e5 encoder": (["e5"], P)}), **{x: (x.split("+"), P) for x in a.judge},
-            **{"today's features, labels of real decisions" if x == "none" else f"{x}, labels of real decisions": ([] if x == "none" else x.split("+"), E) for x in a.real}}
+            **{("today's features" if x.split(":")[0] == "none" else x.split(":")[0]) + ", labels of real decisions" + (", positives by photos" if x.endswith(":photos") else ""):
+               ([] if x.split(":")[0] == "none" else x.split(":")[0].split("+"), E_PHOTO if x.endswith(":photos") else E) for x in a.real}}
 val = [c for c in G if 60 <= bucket(c) < 75]
 twin = pd.read_parquet(ROOT / "data/interim/pair_llm/room_twins.parquet")
 twin = set(twin["code"][twin["mixed"]])  # TBO lists some hotels twice; a copy of a hotel in another part is no fair check
@@ -250,7 +260,7 @@ for nme, (extra, labels) in VERSIONS.items():
     M, r = models(extra, labels)
     rows = [{"stop": t, **total(x)} for t, x in zip(STOPS, run(M, extra, val))]
     r["threshold_hotels"], r["stop"] = rows, choose(rows)
-    log(nme, r["pair_average_precision_threshold_hotels"], "stop", r["stop"], [(q["stop"], q["confirmed"], q["contradicted"], q["checkable_groups"], q["contradicted_groups"]) for q in rows])
+    log(nme, r["pair_average_precision_threshold_hotels"], "stop", r["stop"], [(q["stop"], q["confirmed"], q["contradicted"], q["confirmed_by_photos"], q["both_state_a_size"], q["sizes_far_apart"]) for q in rows])
     if a.ai:
         r["ai_judges"] = {w: {**against_ai(M, extra, r["stop"], v), "not used": lost} for w, (v, lost) in VOTES.items()}
         log(nme, "AI judges", r["ai_judges"])
@@ -270,24 +280,26 @@ for nme, (extra, labels) in VERSIONS.items():
 if not a.threshold_only:
     rng, n = np.random.default_rng(11), len(rest)
     W = np.stack([np.bincount(rng.integers(0, n, n), minlength=n) for _ in range(2000)])
-    ok, bad = COLS.index("confirmed"), COLS.index("contradicted")
+    KEEP = [COLS.index(k) for k in ("confirmed", "contradicted", "confirmed_by_photos", "sizes_far_apart", "both_state_a_size")]
 
     def draw(nme, keep):
-        s = (W * keep) @ D[nme][:, [ok, bad]]
-        return s[:, 0], s[:, 1] / np.maximum(s.sum(1), 1)
-    res["against_in_use"] = {}
-    for nme in D:
-        if nme != "in use":
-            res["against_in_use"][nme] = {}
-            for part, keep in (("all_checked_hotels", np.ones(n, int)), ("test_hotels", is_test.astype(int))):
-                (c1, s1), (c0, s0) = draw(nme, keep), draw("in use", keep)
-                x, w = res["versions"][nme][part], res["versions"]["in use"][part]
-                res["against_in_use"][nme][part] = {
-                    "confirmed_joins": {"difference": x["confirmed"] - w["confirmed"], "range_95": [float(v) for v in np.percentile(c1 - c0, (2.5, 97.5))]},
-                    "contradicted_share": {"difference": round(x["contradicted_share_of_joins"] - w["contradicted_share_of_joins"], 4), "range_95": [round(float(v), 4) for v in np.percentile(s1 - s0, (2.5, 97.5))]}}
-            v = res["against_in_use"][nme]["all_checked_hotels"]
-            res["against_in_use"][nme]["better_by_the_protocol"] = bool(v["confirmed_joins"]["range_95"][0] > 0 and v["contradicted_share"]["difference"] <= 0 and v["contradicted_share"]["range_95"][1] <= 0.02
-                                                                        and res["against_in_use"][nme]["test_hotels"]["confirmed_joins"]["difference"] >= 0)
-            log(nme, json.dumps(res["against_in_use"][nme]))
+        s = (W * keep) @ D[nme][:, KEEP]
+        return {"confirmed_joins": s[:, 0], "contradicted_share": s[:, 1] / np.maximum(s[:, 0] + s[:, 1], 1), "joins_proved_by_photos": s[:, 2], "sizes_far_apart_share": s[:, 3] / np.maximum(s[:, 4], 1)}
+
+    def versus(nme, base, part, keep):
+        now, was, x, w = draw(nme, keep), draw(base, keep), res["versions"][nme][part], res["versions"][base][part]
+        col = {"confirmed_joins": "confirmed", "contradicted_share": "contradicted_share_of_joins", "joins_proved_by_photos": "confirmed_by_photos", "sizes_far_apart_share": "sizes_far_apart_share"}
+        return {k: {"difference": round(x[c] - w[c], 4), "range_95": [round(float(v), 4) for v in np.percentile(now[k] - was[k], (2.5, 97.5))]} for k, c in col.items()}
+
+    def compare(nme, base):
+        v = {part: versus(nme, base, part, keep) for part, keep in (("all_checked_hotels", np.ones(n, int)), ("test_hotels", is_test.astype(int)))}
+        q = v["all_checked_hotels"]
+        v["better_by_the_protocol"] = bool(q["confirmed_joins"]["range_95"][0] > 0 and q["joins_proved_by_photos"]["range_95"][0] > 0 and q["contradicted_share"]["difference"] <= 0
+                                           and q["contradicted_share"]["range_95"][1] <= 0.02 and v["test_hotels"]["confirmed_joins"]["difference"] >= 0)
+        return v
+    controls = [x for x in D if x.startswith("today's features")]
+    res["against_in_use"] = {x: compare(x, "in use") for x in D if x != "in use"}
+    res["against_the_control"] = {x: {c: compare(x, c) for c in controls} for x in D if x != "in use" and x not in controls}
+    log(json.dumps({"in use": res["against_in_use"], "control": res["against_the_control"]}))
 (ROOT / a.out).write_text(json.dumps(res, indent=1), encoding="utf-8")
 log("done")
