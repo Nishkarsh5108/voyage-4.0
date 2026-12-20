@@ -1,0 +1,1 @@
+{"0": [["train", "--base", "jhu-clsp/mmBERT-small", "--name", "smoke_student", "--soft", "old_recipe_xlmr_base_*.parquet", "--limit", 64, "--bs", 16, "--eval-bs", 64, "--lr", 5e-5, "--epochs", 1, "--watch", 0.5, "--test"]]}

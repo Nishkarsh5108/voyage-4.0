@@ -8,7 +8,7 @@ import time
 from pathlib import Path
 
 subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-U", "transformers>=4.57", "peft", "accelerate"], check=True)
-subprocess.run(["nvidia-smi", "-L"])
+subprocess.run("nvidia-smi -L || echo no GPU", shell=True)
 subprocess.run([sys.executable, "-c", "import torch, transformers, peft; print('torch', torch.__version__, 'transformers', transformers.__version__, 'peft', peft.__version__)"])
 W = Path("/tmp/canon_pair")
 JOBS = json.loads(os.environ["CANON_JOBS"])
