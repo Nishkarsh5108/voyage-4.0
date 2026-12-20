@@ -1,10 +1,13 @@
 """Writes reports/models/pair_llm.md, the one page about the heavier judge, from the result files. No number is typed by hand; a part whose file is missing says so.
 
-Input : reports/models/pair_llm{,_rooms,_tbo,_speed,_mistakes,_blind}.json, data/interim/pair_llm/export/export.json
+Input : reports/models/pair_llm{,_rooms,_tbo,_speed,_mistakes,_blind}.json, reports/models/tbo_hotels.json, data/interim/pair_llm/export/export.json,
+        data/processed/tbo_pairs.parquet and the keys of the AI judges' pairs (which pairs they saw, not what they said)
 Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\train\\pair_llm_page.py
 """
 import json
 from pathlib import Path
+
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 M = ROOT / "reports/models"
@@ -27,6 +30,14 @@ U, V0, V1, V2 = R["against_in_use"]["mmbert_real, labels of real decisions, posi
     "in use", "today's features, labels of real decisions", "mmbert_real, labels of real decisions, positives by photos"))
 Z, W0 = T["judges"]["student_small"], lambda v: [sum(v["ai_judges"][w][k] for w in ("first", "second")) for k in ("joined, judges agree", "joined, judges do not")]
 new, dare, was = W0(Z["0.95 precision on open data"]), W0(Z["today's model daring as much as the 0.95 bar"]), W0(T["today"])
+found = Z["0.95 precision on open data"]["new"]["pairs"]
+look = json.loads((M / "tbo_hotels.json").read_text(encoding="utf-8"))["second_look"]
+held, linked, left = sum(look["kept_apart_by_a_rule"].values()), look["already_one_hotel_through_another_code"], look["possible_pairs"]
+assert found == held + linked + left and look["joined"] == 0
+pairs = lambda a, b: {tuple(sorted(x)) for x in zip(a.astype(str), b.astype(str))}  # noqa: E731
+TP, LK = pd.read_parquet(ROOT / "data/processed/tbo_pairs.parquet"), [pd.read_parquet(ROOT / f"data/processed/labels/{w}/key.parquet") for w in ("first", "second")]
+assert new[1] == was[1]  # the judges rejected none of the proposals, so they support every one that is left and that they saw
+seen = sum(len(pairs(TP.code_a[TP.possible], TP.code_b[TP.possible]) & pairs(k.a, k.b)) for k in (x[x.id.str.startswith("hotel")] for x in LK))
 small = S["small judge (mmBERT-small), laptop GPU"]["pairs_per_second"]
 PRICE = 0.526  # US dollars an hour, AWS g4dn.xlarge (one T4, the whole machine), on demand, us-east-1, read on 20 Dec 2026: https://www.doit.com/compute/spot/us-east-1/g4dn.xlarge
 T4 = {}
@@ -45,8 +56,10 @@ L = ["# The heavier judge: one page", "", "Written by `scripts/train/pair_llm_pa
      f"**Most of that gain needs no language model.** Comparing addresses, brands and rival candidates with simple rules brings {pc(share_cheap, 0)} of the gain in recall. The judge adds {rg(c['recall_at_threshold'])} on top: small, but above zero.", "",
      f"**Rooms: no.** The room judge proves far more joins by photos ({V2['confirmed_by_photos']:,} against {V0['confirmed_by_photos']:,} today), but the share of joins that photos or sizes contradict is {pc(V2['contradicted_share_of_joins'])} "
      f"against {pc(V0['contradicted_share_of_joins'])}, and our rule allows no rise. The range of that difference ({pt(U['contradicted_share']['range_95'][0])} to {pt(U['contradicted_share']['range_95'][1])} points) includes zero, so this is \"not proven\", not \"proven worse\".", "",
-     f"**TBO's own list: no automatic change.** At today's bar for joining without a person the judge adds nothing, {T['joined_today']} pairs stay {T['joined_today']}. At the lower 95% bar it proposes {Z['0.95 precision on open data']['new']['pairs']} more. "
-     f"The AI judges had seen {new[0] + new[1] - was[0] - was[1]} of these and support {new[0] - was[0]}; of as many extra joins by today's model they reject {dare[1] - was[1]}. That is few, so these pairs should go to a person first.", "",
+     f"**TBO's own list: no automatic change.** At today's bar for joining without a person the judge adds nothing, {T['joined_today']} pairs stay {T['joined_today']}. At the lower 95% bar it finds {left} more pairs likely. "
+     f"The AI judges had seen {seen} of these and support all {seen}. That is few, so these pairs stay two hotels and are only listed.", "",
+     f"**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`). Every veto and address rule stays on top. Rooms are unchanged.", "",
+     f"**Correction, 20 Dec:** this page first said {found} pairs. Canon's rules had not been asked about pairs that today's model scores below 0.5. Now they are: {held} of the {found} are forbidden by a rule and {linked} are already one hotel through another code.", "",
      f"**One sentence for a judge:** \"For the {pc(share, 0)} of pairs our fast model is unsure about, we trained our own small open model. It reads {small:,.0f} pairs a second on a laptop, costs about {cents:.0f} cents per million pairs on a rented card, and together with "
      f"better address checks it lifts the true matches we find from {pc(o['today']['recall_at_threshold'], 0)} to {pc(o[best]['recall_at_threshold'], 0)} at the same precision.\"", "", "## What we tried", "",
      "- **As downloaded:** Qwen3-Reranker 4B and 0.6B, bge-reranker-v2-m3. On hotels none beats today's model. On rooms bge and the 0.6B stay far behind it: average precision 0.58 and 0.52 on the threshold hotels, today's model 0.87.",
@@ -103,7 +116,9 @@ if T:
         v = r["0.95 precision on open data"]
         L.append(f"| {name(j)} | {v['new']['pairs']} | {v['new']['phones_agree']} / {v['new']['phones_differ']} | {W0(v)[0]} / {W0(v)[1]} |")
     v = Z["today's model daring as much as the 0.95 bar"]
+    tail = f"This table was made before the correction above. With every rule asked, the small judge's {found} become {left}; the other rows would shrink too and were not counted again."
     L.append(f"| today's model with a lower bar, as many joins as the small judge | {v['new']['pairs']} | {v['new']['phones_agree']} / {v['new']['phones_differ']} | {dare[0]} / {dare[1]} |")
+    L += ["", tail]
 else:
     L.append("*Not measured yet.*")
 L += ["", "## Cost", "", f"Share of candidate pairs that reach the judge in the world run: {pc(share)} ({sum(n for n, lo in zip(b, e) if .05 <= lo < .9872):,} of {sum(b):,}).", ""]

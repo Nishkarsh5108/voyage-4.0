@@ -10,7 +10,11 @@ Written by `scripts/train/pair_llm_page.py` from the result files. The rules wer
 
 **Rooms: no.** The room judge proves far more joins by photos (1,093 against 202 today), but the share of joins that photos or sizes contradict is 8.6% against 7.3%, and our rule allows no rise. The range of that difference (-2.00 to +4.37 points) includes zero, so this is "not proven", not "proven worse".
 
-**TBO's own list: no automatic change.** At today's bar for joining without a person the judge adds nothing, 256 pairs stay 256. At the lower 95% bar it proposes 244 more. The AI judges had seen 10 of these and support 10; of as many extra joins by today's model they reject 3. That is few, so these pairs should go to a person first.
+**TBO's own list: no automatic change.** At today's bar for joining without a person the judge adds nothing, 256 pairs stay 256. At the lower 95% bar it finds 224 more pairs likely. The AI judges had seen 7 of these and support all 7. That is few, so these pairs stay two hotels and are only listed.
+
+**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`). Every veto and address rule stays on top. Rooms are unchanged.
+
+**Correction, 20 Dec:** this page first said 244 pairs. Canon's rules had not been asked about pairs that today's model scores below 0.5. Now they are: 16 of the 244 are forbidden by a rule and 4 are already one hotel through another code.
 
 **One sentence for a judge:** "For the 23% of pairs our fast model is unsure about, we trained our own small open model. It reads 1,511 pairs a second on a laptop, costs about 12 cents per million pairs on a rented card, and together with better address checks it lifts the true matches we find from 89% to 94% at the same precision."
 
@@ -97,6 +101,8 @@ Those pairs were drawn from today's Canon, which favours today's joins. Support 
 | **small judge + cheap control** | 434 | 14 / 23 | 150 / 4 |
 | large judge (Qwen3-Reranker-4B) | 295 | 17 / 36 | 152 / 2 |
 | today's model with a lower bar, as many joins as the small judge | 244 | 9 / 32 | 148 / 3 |
+
+This table was made before the correction above. With every rule asked, the small judge's 244 become 224; the other rows would shrink too and were not counted again.
 
 ## Cost
 

@@ -112,3 +112,12 @@ rise. Neither control passes either. Anything read from the curve of stopping po
 
 Both candidates **pass**. `student_small` with the cheap control against today's model: average precision +0.65 points (0.53 to 0.83), recall at 95 % precision +5.40 points (4.20 to 7.36), with 95.1 % precision reached
 on the test tiles. Against the control without a language model: +0.14 (0.10 to 0.19) and +0.55 (0.38 to 0.79), so by the rule the judge is also worth its cost. The control alone already brings +0.51 and +4.85.
+
+## In use, 20 Dec, and one correction
+
+The hotel part is now in Canon (`canon/pair_llm.py`); the library gives exactly the scores that were tested, on all 108,462 test pairs. In TBO's own list the judge works alone, without the cheap checks, because
+their rival features transferred less well there. Joining still needs today's bar, so no pair was joined or parted by it.
+
+**Correction:** the 244 extra pairs reported for TBO's list were counted before Canon's vetoes and address rules had been asked about pairs that today's model scores below 0.5, because the build never asked about those.
+Now every pair the judge would join or propose is put to the rules first: 16 are forbidden, 4 were already one hotel through another code, 224 are left. Of the 10 that the AI judges had seen and supported, 7 are left
+(found from the keys alone, the second set of answers was not read again). The test on open data is not touched by this: it compares scores, for every version without rules.
