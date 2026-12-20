@@ -111,4 +111,59 @@ The architecture is in [docs/architecture.md](docs/architecture.md), the build l
 | "the judge cannot run, missing" | Create `.venv-llm` from `requirements-judge.txt`, or get the model folder `data/processed/pair_llm` from a teammate. Only the hotel builds and the website's data need it, not the app and not the finished website |
 | Odd characters in a Windows console | Keep `-X utf8`; hotel names include Arabic, Thai and Hindi |
 
-Data credits: Overture Maps, © OpenStreetMap contributors (ODbL), Wikidata (CC0), Wikivoyage (CC BY-SA). More in `reports/data-sources.md`.
+## Licences
+
+Every library, model, font and dataset that Canon runs on or ships allows commercial use. Data that does not is used for benchmarks only, and no model trained on it is part of Canon.
+The versions are those in the `requirements*.txt` files; the licence is the one each package states for that version.
+
+**Python libraries**
+
+| Library | Licence | | Library | Licence |
+|---|---|---|---|---|
+| numpy | BSD-3-Clause | | duckdb | MIT |
+| pandas | BSD-3-Clause | | overturemaps | MIT |
+| pyarrow | Apache-2.0 | | mwparserfromhell | MIT |
+| scikit-learn | BSD-3-Clause | | huggingface-hub | Apache-2.0 |
+| lightgbm | MIT | | kaggle | Apache-2.0 |
+| rapidfuzz | MIT | | matplotlib | Matplotlib licence (PSF-based) |
+| joblib | BSD-3-Clause | | seaborn | BSD-3-Clause |
+| shapely | BSD-3-Clause | | scipy | BSD-3-Clause |
+| numba | BSD-2-Clause | | psutil | BSD-3-Clause |
+| requests | Apache-2.0 | | pytest | MIT |
+| torch (`.venv-llm`) | BSD-3-Clause, with bundled Apache-2.0, MIT and BSL-1.0 parts | | transformers (`.venv-llm`) | Apache-2.0 |
+
+**Models**
+
+| Model | Licence | What it does in Canon |
+|---|---|---|
+| Our hotel model (LightGBM) | ours | Scores hotel pairs. Trained on Overture and OpenStreetMap only |
+| [mmBERT-small](https://huggingface.co/jhu-clsp/mmBERT-small) | MIT | The second look at uncertain hotel pairs, after our fine-tuning. Runs offline only |
+| [Qwen3-Reranker-4B](https://huggingface.co/Qwen/Qwen3-Reranker-4B) | Apache-2.0 | Fine-tuned by us as the teacher of mmBERT-small. Not run by Canon |
+| [bge-reranker-v2-m3](https://huggingface.co/BAAI/bge-reranker-v2-m3) | Apache-2.0 | Compared as a teacher, not taken |
+| [multilingual-e5-small](https://huggingface.co/intfloat/multilingual-e5-small), [-base](https://huggingface.co/intfloat/multilingual-e5-base) | MIT | Compared for hotels and rooms. The fine-tuned room encoder is not in use |
+| [Qwen2.5-7B-Instruct](https://huggingface.co/Qwen/Qwen2.5-7B-Instruct) | Apache-2.0 | Round 1 sightseeing experiment only |
+
+The AI judges in [reports/round2_results.md](reports/round2_results.md) were used only to check Canon's decisions. Canon calls none of them.
+
+**Website, fonts and tools**
+
+| What | Licence | Where |
+|---|---|---|
+| Archivo, IBM Plex Sans and Mono | SIL Open Font License 1.1 | `web/static/fonts/`, licence files next to them |
+| Pyodide 0.29.5 | MPL-2.0 | Loaded from cdn.jsdelivr.net by the website's try-it box |
+| PptxGenJS | MIT | Builds the decks (`scripts/deck/`) |
+| Leaflet 1.9.4 | BSD-2-Clause | Round 1 demo only |
+
+**Data**
+
+| Data | Licence | Use |
+|---|---|---|
+| Overture Maps Places | CDLA-Permissive-2.0 | Training and testing the hotel model; the world-scale run |
+| OpenStreetMap | ODbL, © OpenStreetMap contributors | Training and testing the hotel model; the website's map of Dubai |
+| Wikidata | CC0 | Website and Round 1 |
+| Wikivoyage | CC BY-SA | Website and Round 1 |
+| TBO's staging catalogue and searches | Given to hackathon teams by TBO | The demo app and the TBO results. Not in this repository |
+| Foursquare Location Matching (Kaggle 2022) | Competition terms, research only | Benchmark only. No model trained on it is shipped |
+| Klook crawl, Viator sample | None stated, research only | Round 1 sightseeing benchmark only |
+
+More on every source in `reports/data-sources.md`.
