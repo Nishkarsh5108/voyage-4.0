@@ -34,6 +34,7 @@ export const fmt = {
   trillions: v => (v / 1e12).toFixed(1) + " trillion",
   sec0: v => Math.round(v) + " s",
   sec1: v => v.toFixed(1) + " s",
+  msec: v => (v / 1000).toFixed(1) + " s",
   ms: v => (v < 10 ? v.toFixed(1) : fmt.int(v)) + " ms",
 };
 export function auto(v) { return Number.isInteger(v) ? fmt.int(v) : fmt.dec2(v); }

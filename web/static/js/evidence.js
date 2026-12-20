@@ -25,7 +25,7 @@ export function initEvidence(N) {
       body: bar("now", J.rooms_after.share, "", fmt.pct1(J.rooms_after.share)) + bar("before", J.rooms_before.share, "alt", fmt.pct1(J.rooms_before.share)),
       p: `No change beyond chance. The stricter rules avoid some wrong joins and give up some right ones: a room shown twice is the cheaper mistake. Any two judges agree with each other on ${fmt.pct0(J.agree_low)} to ${fmt.pct0(J.agree_high)} of the pairs.` },
     { t: tag("count"), h: "TBO's own test catalogue", stat: `${fmt.int(T.extra)}<small>codes that repeat a hotel already listed, in Dubai and Delhi</small>`,
-      body: row("hotel codes", fmt.int(T.codes)) + row("hotels behind them", fmt.int(T.hotels)) + row("pairs left to a person", fmt.int(T.held)),
+      body: row("hotel codes", fmt.int(T.codes)) + row("hotels behind them", fmt.int(T.hotels)) + row("look-alikes kept apart by rule", fmt.int(T.held)),
       p: `A model trained only on open data, at its strictest setting. A few address and chain-label rules were then written from TBO's lists.` },
   ];
   $("#evGrid").innerHTML = cells.map(c => `<div class="ev-cell">${c.t}<h4>${c.h}</h4><div class="stat num">${c.stat}</div><div class="hbar">${c.body}</div><p>${c.p}</p></div>`).join("");

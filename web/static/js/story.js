@@ -6,7 +6,7 @@ import { chips } from "./try.js";
 
 export function initStory(S, N) {
   const stage = $("#storyStage"), steps = $$("#story .step");
-  const beats = { blocking: blockingBeat(S), evidence: evidenceBeat(S), guards: guardsBeat(S), names: namesBeat(S), list: listBeat(S), proof: proofBeat(N), search: searchBeat(N) };
+  const beats = { blocking: blockingBeat(S), evidence: evidenceBeat(S), guards: guardsBeat(S), names: namesBeat(S), list: listBeat(S), plans: plansBeat(S), proof: proofBeat(N), search: searchBeat(N) };
   let active = null;
   function activate(name) {
     if (name === active) return;
@@ -115,7 +115,7 @@ const SAYS = {
 };
 const TAB = { joined: "Joined", held: "Held back", apart: "Kept apart" };
 const END = {
-  joined: "Sure enough: the two become one hotel.", held: "A high score, but only one name says apartments. Hotels often run both side by side, so a person decides.",
+  joined: "Sure enough: the two become one hotel.", held: "A high score, but only one name says apartments. Hotels often run both side by side, so a rule keeps them apart.",
   apart: "Next door and partly alike, but the words that do not match weigh too much.",
 };
 
@@ -173,9 +173,14 @@ function listBeat(S) {
   const order = L.names.map(x => flat.find(q => q.n.name === x));
   $("#listCap").textContent = `${L.hotel} · ${L.names.length} names, ${L.rooms.filter(r => r.stated).length} rooms`;
   const versions = r => r.versions.map(v => esc(v.version)).filter(v => !v.includes("not stated")).join(" · ") || "one version";
-  root.innerHTML = `<div class="lst"><div class="lst-a">${order.map(q => `<div class="raw" data-r="${q.ri}">${chips(q.n.tokens)}</div>`).join("")}</div><svg aria-hidden="true"></svg>
-    <div class="lst-b">${L.rooms.map((r, i) => `<div class="${r.stated ? "" : "vague"}" data-r="${i}"><b>${esc(r.room)}</b><small>${r.stated ? versions(r) : "shown as sent, never guessed"}</small></div>`).join("")}</div></div>`;
-  const A = $$(".lst-a > div", root), B = $$(".lst-b > div", root), svg = $("svg", root);
+  return linkBeat(root, order.map(q => `<div class="raw" data-r="${q.ri}">${chips(q.n.tokens)}</div>`),
+    L.rooms.map((r, i) => `<div class="${r.stated ? "" : "vague"}" data-r="${i}"><b>${esc(r.room)}</b><small>${r.stated ? versions(r) : "shown as sent, never guessed"}</small></div>`));
+}
+
+// left rows run into the right row with the same number, one after the other as the reader scrolls
+function linkBeat(root, left, right, head = "") {
+  root.innerHTML = `<div class="lst"><div class="lst-a">${left.join("")}</div><svg aria-hidden="true"></svg><div class="lst-b">${head}${right.join("")}</div></div>`;
+  const A = $$(".lst-a > div", root), B = $$(".lst-b > div[data-r]", root), svg = $("svg", root);
   let p = 0;
   function draw() {
     const box = svg.getBoundingClientRect(), w = box.width; if (!w) return;
@@ -183,18 +188,27 @@ function listBeat(S) {
     const shown = reduced() ? A.length : Math.floor(p * 1.35 * A.length);
     const y = e => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 - box.top; };
     svg.innerHTML = A.slice(0, shown).map(a => { const r = +a.dataset.r, y1 = y(a), y2 = y(B[r]);
-      return `<path d="M0 ${y1}C${w * .5} ${y1} ${w * .5} ${y2} ${w} ${y2}" class="${L.rooms[r].stated ? "" : "vague"}"/>`; }).join("");
+      return `<path d="M0 ${y1}C${w * .5} ${y1} ${w * .5} ${y2} ${w} ${y2}" class="${B[r].classList.contains("vague") ? "vague" : ""}"/>`; }).join("");
     A.forEach((a, i) => a.classList.toggle("in", i < shown));
     B.forEach((b, r) => b.classList.toggle("in", A.some((a, i) => i < shown && +a.dataset.r === r)));
   }
   return { progress(v) { p = v; draw(); }, enter: draw, resize: draw };
 }
 
-// =====================================================================================================  3.6 what backs each room
+// =====================================================================================================  3.6 one category, its rate plans
+function plansBeat(S) {
+  const L = S.plans, at = i => L.plans.findIndex(p => p.offers.includes(i));
+  return linkBeat($("#plansBeat"), L.offers.map((o, i) => `<div class="raw" data-r="${at(i)}"><small>${o.supplier}</small> ${chips(o.tokens)}<small class="sent">${o.sent ? "sent as " + esc(o.sent) : "terms only in the name"} · ${fmt.int(o.price)}</small></div>`),
+    L.plans.map((p, i) => `<div class="pl" data-r="${i}"><span><b>${esc(p.meals)}</b><small>${esc(p.cancel)} · ${p.offers.length} offer${p.offers.length > 1 ? "s" : ""}</small></span><strong class="num">${fmt.int(p.from)}</strong></div>`),
+    `<h4>${esc(L.room)}</h4>`);
+}
+
+// =====================================================================================================  3.7 what backs each room
 function proofBeat(N) {
-  const V = N.rooms.verdicts, EACH = 50;
+  const V = { ...N.rooms.verdicts, conflict: N.rooms.split }, EACH = 50;
   const kinds = [["facts", "Every name states the same facts"], ["photos", "Worded differently, shared photos prove it"], ["sizes", "Worded differently, the stated sizes agree"],
-                 ["names_only", "Worded differently, nothing to check with"], ["conflict", "Evidence against: a person decides"]];
+                 ["names_only", "Worded differently, nothing to check with"], ["two_sizes", "Same words, two sizes stated: one room, the range is shown"],
+                 ["conflict", "Worded differently, evidence against: split again"]];
   const cells = kinds.flatMap(([k]) => Array(Math.max(1, Math.round(V[k] / EACH))).fill(k));
   $("#proofBeat").innerHTML = `<div class="prf"><div class="waffle">${cells.map(k => `<i class="${k}"></i>`).join("")}</div>
     <div class="prf-k">${kinds.map(([k, t]) => `<div><i class="${k}"></i><b class="num">${fmt.int(V[k])}</b><span>${t}</span></div>`).join("")}</div>
@@ -204,12 +218,12 @@ function proofBeat(N) {
   return { progress: show, enter() { show(0); } };
 }
 
-// =====================================================================================================  3.7 search time
+// =====================================================================================================  3.8 search time
 function searchBeat(N) {
   const R = N.search.rows, root = $("#searchBeat"), mx = Math.max(...R.map(r => r.ms));
   const box = (t, xs) => `<div class="label ink">${t}</div><ol>${xs.map(x => `<li>${x}</li>`).join("")}</ol>`;
   root.innerHTML = `<div class="sch"><div class="sch-f"><div>${box("Offline, when a catalogue arrives", ["Which codes are one hotel", "Which names are one room", "Photos and sizes check it"])}</div>
-      <div class="arrow"><span>two plain tables</span></div><div class="on">${box("Online, at every search", ["Look up the hotel", "Look up the room", "Add the offer, sort by price"])}</div></div>
+      <div class="arrow"><span>two plain tables</span></div><div class="on">${box("Online, at every search", ["Look up the hotel", "Look up the room", "Add the offer to its rate plan, sort by price"])}</div></div>
     <div class="sch-b">${R.map(r => `<div class="sb"><span><b>${r.suppliers} supplier${r.suppliers > 1 ? "s" : ""}</b><small>${fmt.int(r.offers)} offers${r.real ? ", a real search" : ""}</small></span><span class="t ${r.real ? "" : "sim"}"><i data-w="${r.ms / mx * 100}"></i></span><b class="num">${fmt.ms(r.ms)}</b></div>`).join("")}</div>
     <p class="tiny">Median, from all suppliers' answers to a finished first page. Waiting for the suppliers is not included. Hatched: suppliers beyond TBO are simulated with real hotels and room names.</p></div>`;
   const show = v => $$(".sb i", root).forEach((b, i) => { b.style.width = (reduced() ? 1 : ease(clamp(v * 2.6 - i * .22))) * b.dataset.w + "%"; });

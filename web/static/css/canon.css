@@ -324,6 +324,11 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
 .cards .card.fanned .pr { font-size: 13px; }
 .cards .rblock { position: absolute; left: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 9px; background: var(--ink); color: var(--paper); font: 620 14px/1 var(--display); }
 .cards .rblock small { font: 400 11px/1 var(--mono); opacity: .75; white-space: nowrap; }
+.cards .pblock { position: absolute; left: 0; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 0 9px; background: var(--paper); border: 1px solid var(--ink); }
+.cards .pblock span { min-width: 0; }
+.cards .pblock b { display: block; font: 620 13.5px/1.2 var(--display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cards .pblock small { display: block; margin-top: 3px; font: 400 11px/1.3 var(--mono); color: var(--ink-2); white-space: nowrap; }
+.cards .pblock strong { font: 640 16px/1 var(--display); }
 .problem-note { margin: -50px 0 90px; max-width: 62em; }
 .problem-note .tag { margin-right: 8px; }
 .cards .ccard { left: 0; top: 0; transition: opacity .4s var(--ease); }
@@ -420,6 +425,13 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
 .lst-b b { font: 640 15.5px/1.2 var(--display); display: block; }
 .lst-b small { font: 400 11px/1.35 var(--mono); color: var(--ink-2); display: block; margin-top: 4px; }
 
+.lst-b h4 { margin: 0 0 2px; font: 680 22px/1.1 var(--display); letter-spacing: -.012em; }
+.lst-b .pl { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.lst-b .pl strong { font: 680 19px/1 var(--display); }
+#plansBeat .lst-b { justify-content: center; gap: 10px; }
+.lst-a small { font: 500 11px/1.3 var(--mono); color: var(--ink-2); }
+.lst-a small.sent { display: block; margin-top: 2px; }
+
 .waffle { display: grid; grid-template-columns: repeat(auto-fill, minmax(14px, 1fr)); gap: 3px; }
 .waffle i { aspect-ratio: 1; opacity: 0; transition: opacity .3s var(--ease); }
 .waffle i.in { opacity: 1; }
@@ -427,6 +439,7 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
 .prf i.photos { background: radial-gradient(circle, var(--ink) 38%, transparent 42%); border: 1px solid var(--ink); }
 .prf i.sizes { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); border: 1px solid var(--ink); }
 .prf i.names_only { border: 1px solid var(--ink-3); }
+.prf i.two_sizes { border: 1px solid var(--signal); background: linear-gradient(90deg, var(--signal) 50%, transparent 50%); }
 .prf i.conflict { background: var(--signal); }
 .prf-k > div { display: grid; grid-template-columns: 14px 78px 1fr; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--hair); font-size: 14.5px; line-height: 1.35; }
 .prf-k i { width: 14px; height: 14px; }
@@ -468,6 +481,8 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
 .tr-room.vague h4 { color: var(--signal-text); }
 .tr-ver { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 14px; padding: 5px 0; align-items: baseline; }
 .tr-v { font: 400 12px/1.4 var(--mono); color: var(--fg-2); }
+.tr-v.on { font: 620 14px/1.35 var(--display); color: var(--fg); }
+.tr-ver li small { font: 400 11.5px/1.4 var(--mono); color: var(--fg-2); margin-left: 6px; }
 .tr-ver ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 5px; }
 .tr-ver li { font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; }
 .try-foot { margin: 22px 0 0; max-width: 62em; }
@@ -511,6 +526,13 @@ footer { padding: 18px var(--gutter) 30px; border-top: 1px solid var(--hair-2); 
   .lst-b > div { padding: 5px 7px; }
   .lst-b b { font-size: 12px; }
   .lst-b small { font-size: 9.5px; }
+  #plansBeat > .lst { grid-template-columns: minmax(0, 1.45fr) 18px minmax(0, 1fr); padding: 8px; }
+  #plansBeat .lst-a > div { font-size: 9.5px; line-height: 1.2; }
+  #plansBeat .lst-a [class^="tk-"] { padding: 0 3px; }
+  #plansBeat .lst-a small { font-size: 9px; line-height: 1.2; }
+  #plansBeat .lst-b { gap: 6px; }
+  .lst-b h4 { font-size: 15px; }
+  .lst-b .pl strong { font-size: 13px; }
   .waffle { grid-template-columns: repeat(auto-fill, minmax(9px, 1fr)); gap: 2px; }
   .prf-k > div { font-size: 12.5px; padding: 5px 0; grid-template-columns: 12px 58px 1fr; }
   .prf-k b { font-size: 15px; }

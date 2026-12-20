@@ -28,7 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "web")]
 from canon.address import held_back, plain, same_behind_a_chain  # noqa: E402
 from canon.scale import FEATURES, NORMALISE_SQL, HotelIndex, veto  # noqa: E402
-from canon.serve import build_book  # noqa: E402
+from canon.plans import Plans  # noqa: E402
+from canon.serve import Catalogue, build_book  # noqa: E402
 from playground import group_names, read_name  # noqa: E402
 
 OUT = ROOT / "web/static"
@@ -100,7 +101,7 @@ blocking = {"box": box, "lat": D["lat"].iloc[ib].round(6).tolist(), "lon": D["lo
 print(f"Marina: {len(ib)} listings, {len(inside)} pairs")
 
 # ============================================================================ 03.2 three pairs the model scored
-SAY = {"joined": "joined", "held": "held back for a person", "apart": "kept apart"}
+SAY = {"joined": "joined", "held": "kept apart by a rule", "apart": "kept apart"}
 
 
 def pair(x, y, verdict):
@@ -154,7 +155,9 @@ def spelled(style, room, bed, view):
     return [f"{full}, {b[0]}, {v[0]}", f"{short} {b[1]} {v[1]} - BB", f"{full} {b[2]} with {v[0]} (Free Cancellation)", f"{full.upper()} {b[2].upper()} {v[0].upper()} 15% off on F&B"][style]
 
 
-rng = random.Random(4)
+PLAN = Plans()
+MEAL, FREE = {"RO": ("Room_Only", "RO", "", "Without breakfast"), "BB": ("BreakFast", "", "", "Bed & Breakfast")}, (True, False)  # as suppliers A to D write it; "" = in the name
+rng, terms_rng = random.Random(4), random.Random(8)
 search = []
 for h, title in enumerate(SHOW):
     cl = int(D.loc[D["name"] == title, "cl"].mode().iloc[0])
@@ -170,11 +173,39 @@ for h, title in enumerate(SHOW):
     for o in offers:
         f, v = book.slots[book.by_name[o["room"].lower()]]
         o["block"], o["version"] = book.family_titles[f], v
+    for b in {o["block"]: 0 for o in offers}:                  # two plans per room, so that suppliers share them as they do on a booking site
+        two = terms_rng.sample([(m, c) for m in MEAL for c in FREE], 2)
+        for o in (o for o in offers if o["block"] == b):
+            m, c = terms_rng.choice(two)
+            if o["src"] == 1:
+                m = "BB"                                        # supplier B says "BB" in the name, supplier C "(Free Cancellation)"
+            if o["src"] == 2:
+                c = True
+            sent = (MEAL[m][o["src"]], None if o["src"] == 2 else c)
+            if o["src"] == 2:
+                sent = ("Room_Only" if m == "RO" else "BreakFast", None)
+            k = PLAN[sent[1]][sent[0]]
+            o["plan"] = list(PLAN.titles[k if k >= 0 else PLAN.from_name(o["room"], *sent)])
+            o["price"] = int(round(o["price"] * (1.07 if o["plan"][0] == "Breakfast" else 1) * (1.06 if o["plan"][1] == "Free cancellation" else 1)))
+            assert "not stated" not in " ".join(o["plan"]), o
     assert len({o["block"] for o in offers}) == len({k[0] for k in kinds}), (title, [(o["room"], o["block"]) for o in offers])
     search.append({"hotel": title, "offers": offers})
 print("search page:", len(search), "hotels,", sum(len(x["offers"]) for x in search), "offers")
 
-PRESETS = [{"label": "One hotel, five suppliers", "hotel": HOTEL, "names": LIST},
+# ============================================================================ 03.6 one category, many terms (invented offers, merged by canon/serve.py)
+SENT = [("A", "Executive Suite", 980, "Room_Only", False), ("B", "EXEC STE - BB - NRF", 1065, "", None), ("C", "Executive Suite, 1 King Bed", 1010, "Without breakfast", False),
+        ("D", "EXECUTIVE SUITE KING", 1120, "Bed & Breakfast", True), ("E", "Exec Suite with Breakfast (Free Cancellation)", 1150, "", None),
+        ("F", "Executive Suite", 1045, "BreakFast", False), ("G", "EXEC STE KING - RO - Refundable", 1035, "", None)]
+cat = Catalogue({(s, "1"): "H" for s, *_ in SENT}, {}, {"H": HOTEL})
+cards = cat.merge([(s, [("1", [(n, p, m, c, i)])]) for i, (s, n, p, m, c) in enumerate(SENT)])
+assert len(cards) == 1 and len(cards[0][2]) == 1, "the seven offers are one category"
+plans = {"room": cards[0][2][0][1], "offers": [{"supplier": s, "name": n, "price": p, "sent": " · ".join(x for x in (m.replace("_", " "), {True: "refundable", False: "not refundable"}.get(c, "")) if x),
+                                                "tokens": read_name(n)["tokens"]} for s, n, p, m, c in SENT],
+         "plans": [{"meals": m, "cancel": c, "from": o[0][0], "offers": [x[2][4] for x in o], "version": cat.bed_and_view("H", o[0][2][0])} for (m, c), o in cards[0][2][0][2]]}
+
+PRESETS = [{"label": "One suite, many terms", "hotel": HOTEL, "names": ["Executive Suite with Breakfast", "EXEC STE - BB - NRF", "Executive Suite without breakfast", "Executive Suite - RO - Non Refundable",
+                                                                        "EXECUTIVE SUITE KING - Breakfast - Free Cancellation", "Exec Suite, bed and breakfast, refundable", "Executive Suite half board", "Executive Suite"]},
+           {"label": "One hotel, five suppliers", "hotel": HOTEL, "names": LIST},
            {"label": "Codes and typos", "hotel": "Harbour Light Hotel", "names": ["STD DBL", "STANDARD ROOM DOUBLE", "Stndrd Double Rm - RO", "SUP TWN GV HB", "Superier Twin Room, Garden View", "FAM RM 4 PAX",
                                                                                "Family Room (2 adults + 2 children)", "JR STE KING OV", "Junior Suite Ocean View, King Bed - non refundable"]},
            {"label": "Almost the same", "hotel": "Palm Crest Hotel", "names": ["Deluxe Room", "Deluxe Room, Connecting Rooms", "Deluxe Room with Terrace", "Deluxe Triple Room", "Deluxe Room - Day Use", "Grand Deluxe Room",
@@ -182,7 +213,7 @@ PRESETS = [{"label": "One hotel, five suppliers", "hotel": HOTEL, "names": LIST}
 for x in PRESETS:
     x["rooms"] = group_names(x["hotel"], x["names"])
 write("data/story.json", {"sources": SRC, "t_join": T95, "t_sure": T99, "blocking": blocking, "pairs": pairs, "guards": guards, "chain": chain,
-                          "names": [read_name(x) | {"room": group_names("", [x])[0]["room"]} for x in FOCUS], "list": {"hotel": HOTEL, "names": LIST, "rooms": groups},
+                          "names": [read_name(x) | {"room": group_names("", [x])[0]["room"]} for x in FOCUS], "list": {"hotel": HOTEL, "names": LIST, "rooms": groups}, "plans": plans,
                           "search": search, "presets": PRESETS})
 
 # ============================================================================ numbers.json
@@ -221,18 +252,18 @@ numbers = {
     "rooms": {"test_pairs": RG["pairs"]["test"], "rows": [{"name": k, "ap": RG["pairwise"][v]["average_precision"]} for k, v in
               (("Canon", "ours, rules and hotel context only"), ("Jaro-Winkler", "Jaro-Winkler"), ("Fuzzy token set", "fuzzy token set"), ("e5-base, as downloaded", "encoder e5-base, as downloaded"))],
               "checkable": tested["checkable"], "contradicted": tested["contradicted"], "contradicted_share": tested["contradicted_share"], "noise": tested["noise_share"],
-              "verdicts": ev["groups"], "groups": sum(ev["groups"].values()), "for_a_person": ev["groups"]["conflict"],
+              "verdicts": ev["groups"], "groups": sum(ev["groups"].values()), "split": RE["split_by_rule"], "two_sizes": ev["groups"]["two_sizes"],
               "triple_sizes_differ": rules["triple"]["sizes"]["sizes_differ_mean_of_hotels"], "usual_sizes_differ": rules["nothing"]["sizes"]["sizes_differ_mean_of_hotels"]},
     "judges": {"pairs": report("ai_labels_second")["answers"], "judges": J2["judges"], "hotels_before": joins(J1, HOT), "hotels_after": joins(J2, HOT), "rooms_before": all_joins(J1, "rooms"), "rooms_after": all_joins(J2, "rooms"),
                "agree_low": min(x["agree"] for x in A2), "agree_high": max(x["agree"] for x in A2)},
-    "search": {"rows": [{"suppliers": x["suppliers"], "offers": x["offers"], "ms": x["p50_ms"], "hotels": x["cards"], "real": x is SV["real_search"]} for x in [SV["real_search"], *SV["simulated"]]],
+    "search": {"rows": [{"suppliers": x["suppliers"], "offers": x["offers"], "ms": x["p50_ms"], "hotels": x["cards"], "rooms": x["room_blocks"], "plans": x["rate_plans"], "real": x is SV["real_search"]} for x in [SV["real_search"], *SV["simulated"]]],
                "typical_ms": SV["typical_2000_hotel_answers"]["p50_ms"], "typical_offers": SV["typical_2000_hotel_answers"]["offers"]},
     "dubai": {"listings": n, "hotels": len(cent), "pairs": len(A), "held": int((why != "").sum())},
 }
 write("numbers.json", numbers)
 
 # ============================================================================ the Python that runs in the visitor's browser
-for f in ("__init__", "_trace", "rooms", "roomgroup", "serve"):
+for f in ("__init__", "_trace", "rooms", "roomgroup", "plans", "serve"):
     (OUT / "py/canon").mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / f"canon/{f}.py", OUT / f"py/canon/{f}.py")
 shutil.copyfile(ROOT / "web/playground.py", OUT / "py/playground.py")

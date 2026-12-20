@@ -24,9 +24,9 @@ Open http://127.0.0.1:8770/. The server only answers on this computer. It starts
 
 | Tab | What to try |
 |---|---|
-| **Search** | A saved or live search on TBO's staging API. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel and switch between Canon's rooms and what the suppliers sent |
-| **Check the mappings** | Every room group has a verdict from photos and stated sizes. The model groups by names and sees neither; the only use of sizes while grouping is to forbid a merge. Groups with evidence against them come first. Press "Look and decide" |
-| **Try your own names** | Paste room names. Canon groups them and shows which word gave which fact |
+| **Search** | A saved or live search on TBO's staging API. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel: each room category once, under it one line per rate plan (meals and cancellation) with the best price; pick a bed or view, open a line to see every supplier, or switch to what the suppliers sent |
+| **How cases are settled** | Every room group has a verdict from photos and stated sizes, and a fixed rule acts on it: nothing waits for a person. The model groups by names and sees neither photos nor sizes; while grouping, sizes may only forbid a merge. Press "Look at the evidence" |
+| **Try your own names** | Paste room names. Canon groups them by category, then by meals and cancellation, and shows which word gave which fact |
 | **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine. Below are the benchmarks |
 
 The app needs `data/`, which is not in the repository because it holds TBO's catalogue. With access to TBO's staging API (credentials file as described
@@ -44,7 +44,7 @@ python -X utf8 scripts/train/room_encoders.py                # GPU, only for the
 python -X utf8 scripts/train/room_group.py --vec --emb data/interim/room_emb.npz
 python -X utf8 scripts/train/room_choose.py                  # picks the version that evidence contradicts least
 python -X utf8 scripts/build/room_books.py                   # the room dictionaries
-python -X utf8 scripts/build/room_evidence.py                # a verdict for every room group
+python -X utf8 scripts/build/room_evidence.py                # a verdict for every room group; splits the ones the evidence contradicts
 python -X utf8 scripts/train/room_rules.py                   # checks the rules for room names against photos and sizes
 python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records for the Start button
 ```
@@ -55,7 +55,7 @@ python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records fo
 
 | Folder | What it is |
 |---|---|
-| `canon/` | The library. Round 2: `scale.py` (hotels), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
+| `canon/` | The library. Round 2: `scale.py` (hotels), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `plans.py` (rate plans: meals and cancellation), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
 | `app/` | The Round 2 demo app |
 | `scripts/` | Downloads, builds, training, reports |
 | `kaggle/` | The runs that need more memory or a GPU than the laptop has |

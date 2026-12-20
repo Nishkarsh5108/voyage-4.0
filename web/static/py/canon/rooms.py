@@ -79,7 +79,7 @@ def normalise(text: str) -> str:
     s = text.lower()
     if not s.isascii():
         s = "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c))
-    s = s.replace("a/c", "ac").replace("w/", "with ").replace("&", " and ").replace("+", " and ")
+    s = s.replace("a/c", "ac").replace("w/o", "without ").replace("w/", "with ").replace("&", " and ").replace("+", " and ")
     s = re.sub(r"non[\s-]*a\s*c\b", "nonac", s)
     s = re.sub(r"[^a-z0-9 ]+", " ", s)
     # occupancy codes glued to their number, as in TBO room lists: "2ad", "2pax", "3adt" -> "2 adults"
@@ -90,10 +90,12 @@ def normalise(text: str) -> str:
 
 
 # ----------------------------------------------------------------------------- lexicon (pattern, value); longest first inside a group
-BOARD = [(r"all inclusive", "AI"), (r"full board", "FB"), (r"half board", "HB"),
-         (r"(bed and breakfast|breakfast (is )?included|(with|including|included|inclusive of|free|complimentary|daily) breakfast|breakfast)", "BB"),
-         (r"(room only|without breakfast|no breakfast|no meals?)", "RO")]
-REFUND = [(r"(non refundable|not refundable|no refunds?|no cancell?ation)", False),
+# "without breakfast" comes before "breakfast": a rate that denies the meal must never be read as one that has it
+BOARD = [(r"all inclusive", "AI"),
+         (r"(room only|(without|no|not including|excluding|excludes|excl) (any )?(breakfast|meals?)|(breakfast|meals?) (is |are )?(not included|excluded))", "RO"),
+         (r"full board", "FB"), (r"(half board|breakfast and dinner( included)?)", "HB"),
+         (r"(bed and breakfast|breakfast (is )?included|(with|including|included|inclusive of|free|complimentary|daily) breakfast|breakfast)", "BB")]
+REFUND = [(r"(partial(ly)?|partly) refund(able)?", "partial"), (r"(non refundable|not refundable|no refunds?|no cancell?ation)", False),
           (r"(free cancell?ation|fully refundable|refundable|flexible rate|flexible)", True)]
 INCLUSIONS = [(r"(club |executive )?lounge access", "lounge_access"), (r"spa access", "spa_access"), (r"(free |with )?parking", "parking"),
               (r"(free |with )?wifi", "wifi"), (r"airport (transfers?|pick ?up|shuttle)", "airport_transfer"), (r"(with |including )?dinner( included)?", "dinner")]
@@ -139,7 +141,7 @@ class ParsedRoom:
     name_tokens: tuple = ()
     # rate side
     board: str | None = None
-    refundable: bool | None = None
+    refundable: bool | str | None = None    # True, False or "partial"
     inclusions: tuple = ()
     promo: bool = False
     residual: str = ""

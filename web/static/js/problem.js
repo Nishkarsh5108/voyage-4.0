@@ -1,4 +1,4 @@
-// 02 · The problem in one picture. One search as four suppliers answer it; then one card per hotel; then one block per room.
+// 02 · The problem in one picture. One search as four suppliers answer it; then one card per hotel; then one block per room; then one line per rate plan.
 // Hotel names and their matches are real (open data, web/build_site_data.py). Room names and prices are invented, but canon/ grouped them.
 
 import { $, el, esc, fmt, reduced, SUPPLIER, markSVG, SHAPES } from "./util.js";
@@ -6,12 +6,16 @@ import { $, el, esc, fmt, reduced, SUPPLIER, markSVG, SHAPES } from "./util.js";
 export function initProblem(S) {
   const box = $("#cards"), seg = $("#problemSeg"), meter = $("#problemMeter");
   const hotels = S.search.map(h => {
-    const blocks = [...new Set(h.offers.map(o => o.block))].map(b => ({ title: b, from: Math.min(...h.offers.filter(o => o.block === b).map(o => o.price)) }));
+    const blocks = [...new Set(h.offers.map(o => o.block))].map(b => {
+      const mine = h.offers.filter(o => o.block === b), from = L => Math.min(...L.map(o => o.price));
+      const plans = [...new Set(mine.map(o => o.plan.join(" · ")))].map(t => { const L = mine.filter(o => o.plan.join(" · ") === t); return { title: t, from: from(L), n: L.length, bed: L.reduce((a, o) => o.price < a.price ? o : a).version }; });
+      return { title: b, from: from(mine), plans: plans.sort((x, y) => x.from - y.from) };
+    });
     return { ...h, blocks: blocks.sort((a, b) => a.from - b.from), from: Math.min(...h.offers.map(o => o.price)) };
   }).sort((a, b) => a.from - b.from);
   const offers = hotels.flatMap((h, hi) => h.offers.map(o => ({ ...o, hi })));
   const byPrice = offers.map((_, i) => i).sort((a, b) => offers[a].price - offers[b].price);
-  const rooms = hotels.reduce((a, h) => a + h.blocks.length, 0);
+  const rooms = hotels.reduce((a, h) => a + h.blocks.length, 0), plans = hotels.reduce((a, h) => a + h.blocks.reduce((b, r) => b + r.plans.length, 0), 0);
   let mode = "raw";
 
   const cardEls = offers.map(o => {
@@ -26,6 +30,7 @@ export function initProblem(S) {
   const headEls = hotels.map(h => hidden(el("div", "ccard", `<div class="cn canon-name">${esc(h.hotel)}</div>
       <div class="cm"><span class="tiny">${new Set(h.offers.map(o => o.src)).size} suppliers · ${h.offers.length} offers</span><span class="from"><small class="tiny">from AED </small>${fmt.int(h.from)}</span></div>`)));
   const blockEls = hotels.map(h => h.blocks.map(b => hidden(el("div", "rblock", `<span>${esc(b.title)}</span><small>from ${fmt.int(b.from)}</small>`))));
+  const planEls = hotels.map(h => h.blocks.map(b => b.plans.map(p => hidden(el("div", "pblock", `<span><b>${esc(p.title)}</b><small>${esc(p.bed)} · ${p.n} offer${p.n > 1 ? "s" : ""}</small></span><strong class="num">${fmt.int(p.from)}</strong>`)))));
 
   function place(node, x, y, w, h, delay = 0) {
     node.style.transitionDelay = reduced() ? "0ms" : delay + "ms";
@@ -33,9 +38,10 @@ export function initProblem(S) {
   }
   function layout(animate = true) {
     const W = box.clientWidth, gap = 10;
-    box.querySelectorAll(".card, .ccard, .rblock").forEach(n => n.style.transition = animate && !reduced()
+    box.querySelectorAll(".card, .ccard, .rblock, .pblock").forEach(n => n.style.transition = animate && !reduced()
       ? "transform .8s var(--ease), width .8s var(--ease), height .8s var(--ease), opacity .4s var(--ease), border-color .15s, box-shadow .15s" : "none");
-    cardEls.forEach(c => c.classList.toggle("fanned", mode !== "raw"));
+    cardEls.forEach(c => { c.classList.toggle("fanned", mode !== "raw"); c.style.opacity = mode === "plans" ? 0 : ""; c.style.pointerEvents = mode === "plans" ? "none" : ""; });
+    if (mode !== "plans") planEls.flat(2).forEach(p => { p.style.opacity = 0; });
     if (mode === "raw") {
       const cols = Math.max(2, Math.floor((W + gap) / 238)), cw = (W - gap * (cols - 1)) / cols, ch = W < 560 ? 146 : 126;
       byPrice.forEach((oi, k) => place(cardEls[oi], (k % cols) * (cw + gap), Math.floor(k / cols) * (ch + gap), cw, ch));
@@ -53,7 +59,13 @@ export function initProblem(S) {
         if (mode === "hotels") { put(mine); blockEls[hi].forEach(b => { b.style.opacity = 0; }); }
         else h.blocks.forEach((b, bi) => {
           place(blockEls[hi][bi], x + 14, yy, cw - 14, bh, 40 + hi * 40); blockEls[hi][bi].style.opacity = 1; yy += bh + og;
-          put(mine.filter(i => offers[i].block === b.title)); yy += 6;
+          const here = mine.filter(i => offers[i].block === b.title);
+          if (mode === "rooms") put(here);
+          else b.plans.forEach((p, pi) => {                                   // the offers slide into the line of their plan
+            here.filter(i => offers[i].plan.join(" · ") === p.title).forEach(i => place(cardEls[i], x + 14, yy, cw - 14, oh, 40 + hi * 40));
+            place(planEls[hi][bi][pi], x + 14, yy, cw - 14, oh, 40 + hi * 40); planEls[hi][bi][pi].style.opacity = 1; yy += oh + og;
+          });
+          yy += 6;
         });
         colY[c] = yy + 22;
       });
@@ -62,7 +74,8 @@ export function initProblem(S) {
     const m = (v, t) => `<span class="m"><b>${v}</b><span class="tiny">${t}</span></span>`;
     meter.innerHTML = mode === "raw" ? m(offers.length, "cards to read") + m(hotels.length, "hotels behind them")
       : mode === "hotels" ? m(hotels.length, "hotels") + m(offers.length, "offers under them, rooms still mixed")
-      : m(hotels.length, "hotels") + m(rooms, "rooms") + m(offers.length, "offers, none dropped");
+      : mode === "rooms" ? m(hotels.length, "hotels") + m(rooms, "rooms") + m(offers.length, "offers, none dropped")
+      : m(hotels.length, "hotels") + m(rooms, "rooms") + m(plans, `rate plans, best of ${offers.length} offers in front`);
   }
   seg.addEventListener("click", e => {
     const b = e.target.closest("button"); if (!b) return; mode = b.dataset.v;

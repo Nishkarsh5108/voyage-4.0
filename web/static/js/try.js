@@ -3,7 +3,7 @@
 import { $, $$, el, esc } from "./util.js";
 
 const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.5/full/";
-const FILES = ["canon/__init__.py", "canon/_trace.py", "canon/rooms.py", "canon/roomgroup.py", "canon/serve.py", "playground.py"];
+const FILES = ["canon/__init__.py", "canon/_trace.py", "canon/rooms.py", "canon/roomgroup.py", "canon/plans.py", "canon/serve.py", "playground.py"];
 // the offline half of canon/roomgroup.py needs numpy and numba; the rules used here do not, so two empty stand-ins keep the download small
 const STAND_INS = { "numpy.py": "", "numba.py": "def njit(*a, **k):\n    return a[0] if a and callable(a[0]) else (lambda f: f)\nprange = range\n" };
 
@@ -30,14 +30,21 @@ export function chips(tokens) {
   return out.map(t => `<span class="tk-${t.lane}" title="${esc({ room: "room", version: "version of the room", offer: "offer", check: "not identity", skip: "ignored" }[t.lane] + (t.means ? ": " + t.means : ""))}">${esc(t.raw)}</span>`).join(" ");
 }
 
+// room category, then rate plan; bed and view stay with each name
+export const planText = plan => plan.filter(x => !/not stated/.test(x)).join(", ");
 export function roomsHTML(rooms) {
-  return rooms.map(r => `<article class="tr-room ${r.stated ? "" : "vague"}"><h4>${esc(r.room)}</h4>${r.versions.map(v => `<div class="tr-ver"><span class="tr-v">${esc(v.version)}</span><ul>${
-    v.names.map(n => `<li class="raw">${chips(n.tokens)}</li>`).join("")}</ul></div>`).join("")}</article>`).join("");
+  return rooms.map(r => {
+    const P = new Map();
+    for (const v of r.versions) for (const n of v.names) { const t = planText(n.plan); P.set(t, [...(P.get(t) || []), n]); }
+    const bed = n => /not stated/.test(n.version) ? "" : ` <small>${esc(n.version)}</small>`;
+    return `<article class="tr-room ${r.stated ? "" : "vague"}"><h4>${esc(r.room)}</h4>${[...P].sort((a, b) => !a[0] - !b[0]).map(([t, ns]) => `<div class="tr-ver"><span class="tr-v ${t ? "on" : ""}">${esc(t || "terms not in the name")}</span><ul>${
+      ns.map(n => `<li class="raw">${chips(n.tokens)}${bed(n)}</li>`).join("")}</ul></div>`).join("")}</article>`;
+  }).join("");
 }
 
 export function initTry(S) {
   const names = $("#tryNames"), hotel = $("#tryHotel"), out = $("#tryOut"), status = $("#tryStatus"), presets = $("#tryPresets");
-  const show = (rooms, n, text) => { out.innerHTML = roomsHTML(rooms); $("#tryCount").textContent = `${n} names → ${rooms.filter(r => r.stated).length} rooms`; status.textContent = text; };
+  const show = (rooms, n, text) => { out.innerHTML = roomsHTML(rooms); const k = rooms.filter(r => r.stated).length; $("#tryCount").textContent = `${n} name${n === 1 ? "" : "s"} → ${k} room${k === 1 ? "" : "s"}`; status.textContent = text; };
   function preset(k) {
     const p = S.presets[k];
     $$("button", presets).forEach((b, i) => b.classList.toggle("on", i === k));

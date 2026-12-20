@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canon · one hotel, one room, every supplier</title>
-<meta name="description" content="Suppliers send the same hotel under different codes and the same room under different names. Canon joins them, shows why, and leaves the doubtful cases to a person. VoyageHack 4.0, Multi-Supplier Optimization.">
+<meta name="description" content="Suppliers send the same hotel under different codes and the same room under different names. Canon joins them, sorts the offers by rate plan, shows why, and settles the doubtful cases by rule. VoyageHack 4.0, Multi-Supplier Optimization.">
 <link rel="preload" href="fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/ibm-plex-mono-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/canon.css">
@@ -35,7 +35,7 @@
     <div class="hero-copy">
       <div class="kicker"><span class="label ink">Multi-supplier hotels and rooms</span><span class="tag real"><i></i>Real listings, Dubai</span></div>
       <h1 class="h-display">Canon</h1>
-      <p class="lede">Suppliers send the same hotel under different codes and the same room under different names. Canon turns their answers into one card per hotel and one block per room, and shows why each join is right.</p>
+      <p class="lede">Suppliers send the same hotel under different codes and the same room under different names. Canon turns their answers into one card per hotel, one block per room and one line per rate plan, and shows why each join is right.</p>
       <div class="actions">
         <a class="btn solid" href="#try">Try it on room names →</a>
         <a class="btn" href="#how">See how it works ↓</a>
@@ -68,11 +68,11 @@
       <div class="problem-meter" id="problemMeter"></div>
       <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
         <span class="tag sim"><i></i>Rooms and prices invented</span>
-        <div class="seg" role="tablist" id="problemSeg"><button class="on" data-v="raw" role="tab" aria-selected="true">As sent</button><button data-v="hotels" role="tab" aria-selected="false">Hotels joined</button><button data-v="rooms" role="tab" aria-selected="false">Rooms joined</button></div>
+        <div class="seg" role="tablist" id="problemSeg"><button class="on" data-v="raw" role="tab" aria-selected="true">As sent</button><button data-v="hotels" role="tab" aria-selected="false">Hotels joined</button><button data-v="rooms" role="tab" aria-selected="false">Rooms joined</button><button data-v="plans" role="tab" aria-selected="false">Rate plans</button></div>
       </div>
     </div>
     <div class="cards" id="cards"></div>
-    <p class="small problem-note">Hotel names and their matches are real: four open sources stand in for suppliers A to D. The room names and prices are made up, and Canon's own code grouped them. Every offer stays; only the repetition goes.</p>
+    <p class="small problem-note">Hotel names and their matches are real: four open sources stand in for suppliers A to D. The room names, terms and prices are made up, and Canon's own code grouped them. Under a rate plan the best price comes first and says which bed it buys; the other suppliers stay behind it.</p>
   </div>
 </section>
 
@@ -105,7 +105,7 @@
         <article class="step" data-beat="guards"><div class="inner">
           <div class="idx">3.3 · Hotels · Guards</div>
           <h3>Some pairs must not join on their own</h3>
-          <p>A high score is not enough. Two flats in one tower, "Block 5" and "Block 6", a hotel and its residences: alike on paper, different at check-in. Rules hold them back, and the address has a say of its own.</p>
+          <p>A high score is not enough. Two flats in one tower, "Block 5" and "Block 6", a hotel and its residences: alike on paper, different at check-in. Rules keep them apart, and the address has a say of its own. Nobody has to look: when in doubt, two hotels stay two.</p>
           <div class="fact"><span class="v num"><span data-n="judges.hotels_after.right"></span><small>of</small><span data-n="judges.hotels_after.judged"></span></span><span class="w">hotel joins confirmed by independent judges since these guards; before, <b data-n="judges.hotels_before.right"></b> of <b data-n="judges.hotels_before.judged"></b></span><span class="tag judge"><i></i>AI judges</span></div>
           <p class="note"><b>The other way round:</b> one hotel listed again under a chain's label is joined when its own name, the place and the street number agree.</p>
         </div></article>
@@ -126,18 +126,26 @@
           <p class="note">A missed join shows a room twice. A wrong join sells one room and delivers another. Canon takes the first mistake over the second.</p>
         </div></article>
 
+        <article class="step" data-beat="plans"><div class="inner">
+          <div class="idx">3.6 · Rooms · Rate plans</div>
+          <h3>One room, sold on different terms</h3>
+          <p>Inside a room category two things tell the offers apart: the meals and the cancellation policy. Suppliers write them as "BreakFast", "BB" or "Bed &amp; Breakfast", or hide them in the room name. Canon reads them all as one word and shows each plan once, best price first.</p>
+          <div class="fact"><span class="v num" data-n="search.rows.0.plans"></span><span class="w">rate plans in <b data-n="search.rows.0.rooms"></b> room categories: what is left of <b data-n="search.rows.0.offers"></b> offers in a real search for Dubai</span><span class="tag real"><i></i>Real data</span></div>
+          <p class="note"><b>Nothing is promised that was not sent.</b> Terms nobody states are shown as not stated. The line also says which bed and view its price is for.</p>
+        </div></article>
+
         <article class="step" data-beat="proof"><div class="inner">
-          <div class="idx">3.6 · Rooms · Evidence for every join</div>
-          <h3>Photos and sizes check the work</h3>
-          <p>The model decides from the names. It never sees the photos, so they can testify: the same rare photo on two names, or the same stated size, speaks for the join. Two sizes far apart speak against it.</p>
-          <div class="fact"><span class="v num" data-n="rooms.for_a_person"></span><span class="w">of <b data-n="rooms.groups"></b> room groups have evidence against them. A person sees those first, with names, sizes and photos side by side</span><span class="tag count"><i></i>Counted</span></div>
+          <div class="idx">3.7 · Rooms · Evidence for every join</div>
+          <h3>The check runs by itself</h3>
+          <p>The model decides from the names. It never sees the photos, so they can testify: the same rare photo on two names, or the same stated size, speaks for the join. Two sizes far apart speak against it, and the join is undone. Nobody can review millions of hotels by hand, so nothing waits for a person.</p>
+          <div class="fact"><span class="v num" data-n="rooms.split"></span><span class="w">joins in <b data-n="rooms.groups"></b> room groups were contradicted and split again by the rule</span><span class="tag count"><i></i>Counted</span></div>
           <p class="note">A photo that hangs on many rooms of a hotel, such as the lobby, does not count.</p>
         </div></article>
 
         <article class="step" data-beat="search"><div class="inner">
-          <div class="idx">3.7 · Search time</div>
-          <h3>Seventy suppliers in about a second</h3>
-          <p>Every supplier is still asked at every search. When the answers come back, Canon looks up the hotel, looks up the room and adds the offer. A name it has never seen is read by the rules on the spot and goes into the next offline run.</p>
+          <div class="idx">3.8 · Search time</div>
+          <h3>Seventy suppliers in <span data-n="search.rows.3.ms" data-f="msec"></span></h3>
+          <p>Every supplier is still asked at every search. When the answers come back, Canon looks up the hotel, looks up the room and adds the offer to its rate plan. A name it has never seen is read by the rules on the spot and goes into the next offline run.</p>
           <div class="fact"><span class="v num" data-n="search.typical_ms" data-f="ms"></span><span class="w">to merge <b data-n="search.typical_offers"></b> offers on one laptop core</span><span class="tag sim"><i></i>Suppliers simulated</span></div>
           <p class="note"><b>Easy to spread:</b> the mapping is a plain table. Copy it to as many machines as the load needs; they do not have to talk to each other.</p>
         </div></article>
@@ -149,6 +157,7 @@
         <div class="beat" data-beat="guards"><div class="stage-cap"><span class="label ink">Held back, whatever the score</span><span class="tiny">canon/address.py · names invented</span></div><div class="pane" id="guardsBeat"></div></div>
         <div class="beat" data-beat="names"><div class="stage-cap"><span class="label ink">Room · version · offer</span><span class="tiny">canon/rooms.py</span></div><div class="pane" id="namesBeat"></div></div>
         <div class="beat" data-beat="list"><div class="stage-cap"><span class="label ink" id="listCap"></span><span class="tiny">canon/serve.py · names invented</span></div><div class="pane" id="listBeat"></div></div>
+        <div class="beat" data-beat="plans"><div class="stage-cap"><span class="label ink">Seven offers, one category</span><span class="tiny">canon/plans.py · offers invented</span></div><div class="pane" id="plansBeat"></div></div>
         <div class="beat" data-beat="proof"><div class="stage-cap"><span class="label ink">What backs each joined room</span><span class="tiny">canon/verify.py · TBO's test catalogue</span></div><div class="pane" id="proofBeat"></div></div>
         <div class="beat" data-beat="search"><div class="stage-cap"><span class="label ink">Time to merge one search</span><span class="tiny">one laptop core · all of Dubai</span></div><div class="pane" id="searchBeat"></div></div>
       </div>
@@ -164,7 +173,7 @@
         <div class="label" style="margin-bottom:12px">04 · Try it</div>
         <h2 class="h-sec">Type any room name</h2>
       </div>
-      <p class="lede">These are the rules that run at search time, the project's own Python, working inside your browser. Misspell a word, add "triple", drop the view, and watch where the name goes.</p>
+      <p class="lede">These are the rules that run at search time, the project's own Python, working inside your browser. Misspell a word, add "triple", write "without breakfast" or "NRF", and watch where the name goes.</p>
     </div>
     <div class="try-grid">
       <div class="try-in">
@@ -181,7 +190,7 @@
         <div id="tryOut"></div>
       </div>
     </div>
-    <p class="small try-foot">The small model that joins different wording, the hotel matching, the photo checks and the review page run in the full demo app on our machine, because TBO's hotel records are not ours to publish. The code is open: <a href="https://github.com/Nishkarsh5108/voyage-4.0">github.com/Nishkarsh5108/voyage-4.0</a>.</p>
+    <p class="small try-foot">The small model that joins different wording, the hotel matching and the photo checks run in the full demo app on our machine, because TBO's hotel records are not ours to publish. The code is open: <a href="https://github.com/Nishkarsh5108/voyage-4.0">github.com/Nishkarsh5108/voyage-4.0</a>.</p>
   </div>
 </section>
 
@@ -225,10 +234,10 @@
       <div>
         <div class="label ink" style="margin-bottom:8px">In daily work</div>
         <ol>
-          <li><span><b>One card per hotel, one block per room.</b> An agent compares prices for the same room instead of reading names.</span></li>
+          <li><span><b>One card per hotel, one block per room, one line per rate plan.</b> An agent compares prices for the same room on the same terms instead of reading names.</span></li>
           <li><span><b>Versions stay visible.</b> King or twin, sea or city view are always shown, so the guest gets what was sold.</span></li>
           <li><span><b>Every join can be explained.</b> Shared photos, equal sizes, the same facts: the reason is stored with the room, for support as much as for an audit.</span></li>
-          <li><span><b>People see only what needs them.</b> <span data-n="tbo.held"></span> hotel pairs and <span data-n="rooms.for_a_person"></span> room groups in TBO's test catalogue, the rest is settled.</span></li>
+          <li><span><b>No review queue.</b> Every case is settled by rule. When in doubt two hotels or two rooms stay apart, because the guest pays for the other mistake.</span></li>
         </ol>
       </div>
       <div>
@@ -250,7 +259,7 @@
       </div>
       <div>
         <ol>
-          <li><span><b>An hour of a hotel expert.</b> To judge the open cases, and to say which details must never be wrong.</span></li>
+          <li><span><b>An hour of a hotel expert.</b> To check a sample, and to say which details must never be wrong.</span></li>
         </ol>
       </div>
     </div>

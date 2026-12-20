@@ -1,15 +1,16 @@
 """Read and group hotel room names by rules alone: the half of Canon that runs at search time, without any model.
 
 The website runs this same file inside the visitor's browser (web/static/js/try.js starts Python there), together with exact copies of
-canon/rooms.py, canon/roomgroup.py and canon/serve.py. web/build_site_data.py uses it for the examples that are shown before Python is loaded.
+canon/rooms.py, canon/roomgroup.py, canon/plans.py and canon/serve.py. web/build_site_data.py uses it for the examples that are shown before Python is loaded.
 
-    read_name("DLX KING SV - BB")   every word with its meaning: room, version or offer
+    read_name("DLX KING SV - BB")   every word with its meaning: room, version or offer; and the rate plan, as far as the name states it
     group_names(hotel, names)       room -> version -> names
 """
 import re
 import unicodedata
 
 from canon.roomgroup import GENERIC_BEDS, KEY_FEATS, NOT_A_NAME, capacity, family_key, proper, split_perks, version
+from canon.plans import CANCEL, NO_CANCEL, NO_MEALS, terms
 from canon.rooms import ABBREV, STOP, normalise, parse_room, repair
 from canon.serve import RoomBook, version_title
 
@@ -36,7 +37,7 @@ def _align(text):
         chars.append(piece)
         org += [(i, i)] * len(piece)
     s = "".join(chars)
-    for old, new in (("a/c", "ac"), ("w/", "with "), ("&", " and "), ("+", " and ")):
+    for old, new in (("a/c", "ac"), ("w/o", "without "), ("w/", "with "), ("&", " and "), ("+", " and ")):
         s, org = _sub(re.escape(old), new, s, org)
     s, org = _sub(r"non[\s-]*a\s*c\b", "nonac", s, org)
     s, org = _sub(r"[^a-z0-9 ]+", " ", s, org)
@@ -57,7 +58,7 @@ def _lane(e):
     """Which of the three things a rule's hit belongs to, and how to say it."""
     a, v = e["attr"], e["value"]
     if e["group"] in OFFER_GROUPS:
-        say = BOARD.get(v, v) if a == "board" else ("free cancellation" if v else "non-refundable") if a == "refundable" else "offer wording" if a == "promo" else str(v)
+        say = BOARD.get(v, v) if a == "board" else CANCEL[v].lower() if a == "refundable" else "offer wording" if a == "promo" else str(v)
         return "offer", str(say).replace("_", " ")
     if a == "beds":
         beds = v if isinstance(v, list) else [v]
@@ -95,7 +96,8 @@ def read_name(name, hotel=""):
             hit = ("room", "room's own name") if set(words) & keep else ("skip", "hotel's own name" if set(words) & own else "")
         tokens.append({"raw": rest[a:b], "at": a, "lane": hit[0], "means": hit[1]})
     q = parse_room(core)
-    return {"name": name, "tokens": sorted(tokens, key=lambda t: t["at"]), "version": version_title(version(q)), "offer": perks}
+    return {"name": name, "tokens": sorted(tokens, key=lambda t: t["at"]), "version": version_title(version(q)), "offer": perks,
+            "plan": [x or y for x, y in zip(terms(name), (NO_MEALS, NO_CANCEL))]}
 
 
 def group_names(hotel, names):
