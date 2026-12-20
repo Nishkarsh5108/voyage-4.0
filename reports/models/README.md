@@ -16,6 +16,9 @@ All results with their ranges: [round2_results.md](../round2_results.md).
 | Rooms, with a language model | e5-small and mmBERT-small, fine-tuned by us | The same | Not in use: no better on whole hotels by the rule set before the test | `room_choice.json`, `pair_llm.md` |
 | Search time | No model: table lookups and rules (`canon/serve.py`) | Timed on one laptop core | 70 simulated suppliers, 952,410 offers, in 1.3 s | `serve.json` |
 
+**What each part is worth.** One part is taken away at a time and the rest is measured again on the same test data: `ablation_hotels.json`, `ablation_rooms.json` and `ablation_tbo.json`, written by the
+scripts of the same names in `scripts/train/`. They were run after the decisions were taken, so they explain Canon and chose nothing.
+
 ## Round 1 and experiments: not used in Round 2
 
 Kept as a record. The website and the demo app use none of these models; the rules for room names were the start of today's, which have changed since.

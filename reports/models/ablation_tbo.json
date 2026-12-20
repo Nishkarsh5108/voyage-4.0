@@ -1,0 +1,71 @@
+{
+ "tbo_codes": 10938,
+ "steps": {
+  "at_99": {
+   "model alone": {
+    "pairs_joined": 162,
+    "hotels": 10774,
+    "extra_codes": 164,
+    "phone_agrees": 67,
+    "phone_differs": 61
+   },
+   "with the name rules": {
+    "pairs_joined": 162,
+    "hotels": 10774,
+    "extra_codes": 164,
+    "phone_agrees": 67,
+    "phone_differs": 61
+   },
+   "with the name and address rules": {
+    "pairs_joined": 147,
+    "hotels": 10788,
+    "extra_codes": 150,
+    "phone_agrees": 60,
+    "phone_differs": 58
+   },
+   "with the chain rule too (in use)": {
+    "pairs_joined": 256,
+    "hotels": 10694,
+    "extra_codes": 244,
+    "phone_agrees": 80,
+    "phone_differs": 140
+   }
+  },
+  "at_95": {
+   "model alone": {
+    "pairs_joined": 763,
+    "hotels": 10080,
+    "extra_codes": 858,
+    "phone_agrees": 213,
+    "phone_differs": 311
+   },
+   "with the name rules": {
+    "pairs_joined": 558,
+    "hotels": 10296,
+    "extra_codes": 642,
+    "phone_agrees": 147,
+    "phone_differs": 265
+   },
+   "with the name and address rules": {
+    "pairs_joined": 487,
+    "hotels": 10361,
+    "extra_codes": 577,
+    "phone_agrees": 129,
+    "phone_differs": 255
+   },
+   "with the chain rule too (in use)": {
+    "pairs_joined": 561,
+    "hotels": 10302,
+    "extra_codes": 636,
+    "phone_agrees": 139,
+    "phone_differs": 313
+   }
+  }
+ },
+ "exact name within 200 m, no model": {
+  "pairs_joined": 167,
+  "extra_codes": 157,
+  "phone_agrees": 68,
+  "phone_differs": 64
+ }
+}
