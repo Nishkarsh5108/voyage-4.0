@@ -212,6 +212,48 @@
    "band_auc": 0.93905,
    "recall_where_curve_has_95": 0.96549,
    "recall_where_curve_has_99": 0.63835
+  },
+  "judge_4b": {
+   "average_precision": 0.98449,
+   "band_average_precision": 0.95323,
+   "band_auc": 0.92877,
+   "recall_where_curve_has_95": 0.95258,
+   "recall_where_curve_has_99": 0.63776
+  },
+  "judge_4b, with cheap": {
+   "average_precision": 0.98621,
+   "band_average_precision": 0.96093,
+   "band_auc": 0.94043,
+   "recall_where_curve_has_95": 0.96565,
+   "recall_where_curve_has_99": 0.66346
+  },
+  "judge_4b+small_x3": {
+   "average_precision": 0.98464,
+   "band_average_precision": 0.95372,
+   "band_auc": 0.92973,
+   "recall_where_curve_has_95": 0.95343,
+   "recall_where_curve_has_99": 0.62316
+  },
+  "judge_4b+small_x3, with cheap": {
+   "average_precision": 0.98618,
+   "band_average_precision": 0.96048,
+   "band_auc": 0.94027,
+   "recall_where_curve_has_95": 0.96607,
+   "recall_where_curve_has_99": 0.65247
+  },
+  "judge_4b+judge_bge": {
+   "average_precision": 0.98474,
+   "band_average_precision": 0.95422,
+   "band_auc": 0.9303,
+   "recall_where_curve_has_95": 0.95343,
+   "recall_where_curve_has_99": 0.62799
+  },
+  "judge_4b+judge_bge, with cheap": {
+   "average_precision": 0.98624,
+   "band_average_precision": 0.96065,
+   "band_auc": 0.9407,
+   "recall_where_curve_has_95": 0.96612,
+   "recall_where_curve_has_99": 0.64727
   }
  }
 }
