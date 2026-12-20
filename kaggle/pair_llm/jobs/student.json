@@ -1,1 +1,2 @@
-{"both": [["train", "--base", "jhu-clsp/mmBERT-small", "--name", "student_small", "--soft", "judge_4b_*.parquet", "--bs", 32, "--eval-bs", 256, "--lr", 5e-5, "--epochs", 3, "--minutes", 240, "--test"]]}
+{"0": [["train", "--base", "jhu-clsp/mmBERT-small", "--name", "student_small", "--soft", "judge_4b_*.parquet", "--bs", 64, "--eval-bs", 256, "--lr", 5e-5, "--epochs", 3, "--watch", 0.25, "--minutes", 240, "--test"]],
+ "1": [["train", "--base", "jhu-clsp/mmBERT-small", "--name", "small_no_teacher", "--bs", 64, "--eval-bs", 256, "--lr", 5e-5, "--epochs", 3, "--watch", 0.25, "--minutes", 240]]}

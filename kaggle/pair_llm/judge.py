@@ -42,6 +42,7 @@ ap.add_argument("--soft-weight", type=float, default=0.7)
 ap.add_argument("--score-extra", type=int, default=0, help="also score this many unlabelled uncertain pairs of the train tiles, for distillation")
 ap.add_argument("--limit", type=int, default=0, help="smoke test")
 ap.add_argument("--minutes", type=float, default=600, help="stop training after this time and go on with scoring")
+ap.add_argument("--watch", type=float, default=0, help="score the development tiles after every such part of an epoch and keep the best weights; threshold and test tiles play no part")
 ap.add_argument("--test", action="store_true")
 ap.add_argument("--swap-eval", action="store_true", help="read every pair in both orders and average")
 ap.add_argument("--seed", type=int, default=7)
@@ -269,6 +270,21 @@ if old:
     start = c["step"]
     log("resumed at step", start)
 step, t0, seen, run, saved, stop = 0, time.time(), 0, 0.0, time.time(), False
+look, best, kept, seen_dev = int(per_epoch * a.watch), -1.0, None, []
+DV = DEV_PAIRS[(DEV_PAIRS.part == 0) & (DEV_PAIRS.fold == 4)]
+
+
+def peek():
+    """Development tiles only. Every process scores its share, so all of them keep the same weights."""
+    global best, kept
+    z = score(DV.a.to_numpy(), DV.b.to_numpy(), DV.f_dist_m.to_numpy())
+    v = float(average_precision_score(DV.y, z))
+    seen_dev.append([round(step / per_epoch, 2), round(v, 4)])
+    log(f"epoch {step / per_epoch:.2f}: development tiles, average precision in the band {v:.4f}")
+    if v > best:
+        best, kept = v, [q.detach().cpu().clone() for q in params]
+
+
 for ep in range(math.ceil(a.epochs)):
     g = np.random.default_rng(1000 * a.seed + ep)
     order = g.permutation(len(T))
@@ -304,6 +320,8 @@ for ep in range(math.ceil(a.epochs)):
             step += 1
             seen += a.bs * WORLD
             run = 0.98 * run + 0.02 * float(loss) if run else float(loss)
+            if look and step % look == 0:
+                peek()
             if step % 200 == 0 or step == 20:
                 sp = seen / (time.time() - t0)
                 log(f"step {step}/{steps} loss {run:.4f} {sp:.0f} pairs/s, {(steps - step) * a.bs * WORLD / sp / 60:.0f} min left, scale {amp.get_scale():.0f}")
@@ -318,6 +336,12 @@ for ep in range(math.ceil(a.epochs)):
             os.replace(str(CK) + ".tmp", CK)
             saved = time.time()
             log("checkpoint at step", step)
+if look:
+    if step % look:
+        peek()
+    for q, v in zip(params, kept):
+        q.data.copy_(v.to(q.device))
+    INFO["development_by_epoch"], INFO["kept"] = seen_dev, best
 INFO.update(steps=step, training_minutes=round((time.time() - t0) / 60, 1), stopped_early=stop, last_loss=run)
 if RANK == 0:
     d = OUT / f"{a.name}_model"
