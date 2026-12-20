@@ -125,6 +125,26 @@ def iter_same(x: str, y: str):
         yield u
 
 
+
+def rivals(a, b, q, source) -> dict:
+    """How strong the competing candidates of both records are, in another source (x) and in the record's own (s). Reads scores only. Same as in kaggle/pair_llm/export.py."""
+    a, b, q, source = np.asarray(a), np.asarray(b), np.asarray(q), np.asarray(source)
+    n, e, cross = len(source), np.arange(len(a)), source[a] != source[b]
+    node, peer, pair, res = np.concatenate([a, b]), np.concatenate([b, a]), np.concatenate([e, e]), {}
+    for nme, use, own in (("x", source[node] != source[peer], cross), ("s", source[node] == source[peer], ~cross)):
+        nd, pr = node[use], pair[use]
+        o = np.lexsort((-q[pr], nd))
+        nd, pr = nd[o], pr[o]
+        start = np.flatnonzero(np.r_[True, nd[1:] != nd[:-1]])
+        rank = np.arange(len(nd)) - np.repeat(start, np.diff(np.r_[start, len(nd)]))
+        b1, b2, cnt = np.zeros(n, np.float32), np.zeros(n, np.float32), np.zeros(n, np.int16)
+        b1[nd[rank == 0]], b2[nd[rank == 1]] = q[pr[rank == 0]], q[pr[rank == 1]]
+        np.add.at(cnt, nd[q[pr] >= 0.5], 1)
+        ra, rb = np.where(own & (b1[a] <= q), b2[a], b1[a]), np.where(own & (b1[b] <= q), b2[b], b1[b])
+        res[f"rival_{nme}_max"], res[f"rival_{nme}_min"], res[f"likely_{nme}_max"] = np.maximum(ra, rb), np.minimum(ra, rb), np.maximum(cnt[a], cnt[b]) - (own & (q >= 0.5))
+    return res
+
+
 # ------------------------------------------------------------------------------------------------- running a judge
 class Judge:
     """One fine-tuned judge on one GPU or on the CPU. `score` returns log odds of "same property". Needs torch and transformers, which the rest of Canon does not."""

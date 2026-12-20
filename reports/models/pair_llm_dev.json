@@ -114,6 +114,48 @@
    "band_auc": 0.93919,
    "recall_where_curve_has_95": 0.96496,
    "recall_where_curve_has_99": 0.64392
+  },
+  "small_no_teacher": {
+   "average_precision": 0.98389,
+   "band_average_precision": 0.95002,
+   "band_auc": 0.92489,
+   "recall_where_curve_has_95": 0.94945,
+   "recall_where_curve_has_99": 0.61658
+  },
+  "small_no_teacher, with cheap": {
+   "average_precision": 0.98577,
+   "band_average_precision": 0.95834,
+   "band_auc": 0.93794,
+   "recall_where_curve_has_95": 0.96554,
+   "recall_where_curve_has_99": 0.63776
+  },
+  "bge_watch": {
+   "average_precision": 0.98385,
+   "band_average_precision": 0.94898,
+   "band_auc": 0.92516,
+   "recall_where_curve_has_95": 0.94897,
+   "recall_where_curve_has_99": 0.58642
+  },
+  "bge_watch, with cheap": {
+   "average_precision": 0.98571,
+   "band_average_precision": 0.9573,
+   "band_auc": 0.93776,
+   "recall_where_curve_has_95": 0.96496,
+   "recall_where_curve_has_99": 0.61743
+  },
+  "small_no_teacher+judge_bge": {
+   "average_precision": 0.98448,
+   "band_average_precision": 0.95299,
+   "band_auc": 0.92865,
+   "recall_where_curve_has_95": 0.9538,
+   "recall_where_curve_has_99": 0.6289
+  },
+  "small_no_teacher+judge_bge, with cheap": {
+   "average_precision": 0.98605,
+   "band_average_precision": 0.95952,
+   "band_auc": 0.93964,
+   "recall_where_curve_has_95": 0.96586,
+   "recall_where_curve_has_99": 0.64631
   }
  }
 }

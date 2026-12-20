@@ -25,7 +25,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
-from canon.pair_llm import fields, in_band, metres, say  # noqa: E402
+from canon.pair_llm import CHEAP, cheap_features, fields, in_band, metres, rivals, say  # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument("mode", choices=["pairs", "score", "report"])
@@ -93,6 +93,15 @@ if a.mode == "pairs":
     few = rec["phone"].map(share).fillna(0).le(2)
     X["rare_phones"] = [bool(few[i] and few[j]) for i, j in zip(X["code_a"], X["code_b"])]
     X["text_a"], X["text_b"], X["far"] = [txt[c] for c in X["code_a"]], [txt[c] for c in X["code_b"]], [metres(d) for d in X["f_dist_m"]]
+    # the control without a language model, on the same fields: TBO does not say what kind of place a record is
+    U = pd.DataFrame({"name": rec["name"], "alt": "", "street": [tel.sub(" ", web.sub(" ", x)) for x in rec["address"]], "no": "", "city": rec["town"], "postcode": rec["post"], "brand": ""}, index=rec.index)
+    Q = cheap_features(U.loc[X["code_a"]], U.loc[X["code_b"]])
+    Q[:, CHEAP.index("kind_a")] = Q[:, CHEAP.index("kind_b")] = json.loads((ROOT / "data/processed/pair_llm/kinds.json").read_text(encoding="utf-8"))[""]
+    V = pd.concat([X[["p"] + ["f_" + f for f in FEATURES]], pd.DataFrame(Q, columns=CHEAP), pd.DataFrame({c: v[k] for c, v in rivals(C["a"], C["b"], p, I.source).items()})], axis=1)
+    for c in ("cheap_fields", "cheap_fields_rivals"):
+        m = lgb.Booster(model_file=str(ROOT / f"data/processed/pair_llm/{c}.lgb"))
+        z = np.clip(m.predict(V[m.feature_name()]), 1e-6, 1 - 1e-6)
+        X[c] = np.log(z / (1 - z))
     X["city"] = rec["city"].reindex(X["code_a"]).to_numpy()
     X.to_parquet(D / "tbo_need.parquet", index=False)
     print(f"{len(X):,} TBO pairs, {int(in_band(X.p).sum()):,} in the band, {int((in_band(X.p) & (X.p >= 0.3)).sum()):,} of them with p >= 0.3")
@@ -151,8 +160,10 @@ else:
     SETS = ["first"] + (["second"] if a.second else [])
     res["today"] = {"joined": phones(now), "ai_judges": {w: votes(w, now) for w in SETS}}
     for j in a.judge:
-        X = X.drop(columns=[c for c in X if c == j]).merge(pd.read_parquet(D / f"tbo_{j}.parquet").rename(columns={"logit": j}), on=["code_a", "code_b"], how="left", validate="1:1")
         s = S[j]
+        for c in s["columns"]:
+            if c not in X:
+                X = X.merge(pd.read_parquet(D / f"tbo_{c}.parquet").rename(columns={"logit": c}), on=["code_a", "code_b"], how="left", validate="1:1")
         z = X.p.to_numpy(float).copy()
         z[band] = np.mean([lgb.Booster(model_str=m).predict(X.loc[band, s["columns"]]) for m in s["models"]], axis=0)
         r = res["judges"][j] = {}
