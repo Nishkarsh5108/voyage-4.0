@@ -30,16 +30,20 @@ ap = argparse.ArgumentParser()
 ap.add_argument("--judge", action="append", default=[])
 ap.add_argument("--no-e5", action="store_true")
 ap.add_argument("--threshold-only", action="store_true", help="while developing: threshold hotels only, the other hotels stay closed")
+ap.add_argument("--smoke", type=int, default=0, help="only this many labelled hotels, two threads: checks the code, the numbers mean nothing")
 ap.add_argument("--out", default="reports/models/pair_llm_rooms.json")
 a = ap.parse_args()
 T0 = time.time()
 log = lambda *x: print(f"[{time.time() - T0:5.0f}s]", *x, flush=True)  # noqa: E731
-STOPS, LEAST, THREADS = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95), 20, 6  # the rule of room_choose.py: at least 20 checkable merges
+STOPS, LEAST, THREADS = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95), 0 if a.smoke else 20, 2 if a.smoke else 6  # the rule of room_choose.py: at least 20 checkable merges
 bucket = lambda c: int(hashlib.md5(c.encode()).hexdigest()[:8], 16) % 100  # noqa: E731  split of room_truth.py
 fold_of = lambda c: int(hashlib.md5(("fold" + c).encode()).hexdigest()[:8], 16) % 3  # noqa: E731  thirds of room_encoders.py
 R = pd.read_parquet(ROOT / "data/interim/tbo_rooms.parquet", columns=["code", "hotel", "name", "ft", "imgs"])
 P = pd.read_parquet(ROOT / "data/interim/room_pairs.parquet")
 P["fold"] = P["code"].map(fold_of)
+if a.smoke:
+    few = np.random.default_rng(0).permutation(P["code"].unique())[:a.smoke]
+    R, P = R[R["code"].isin(few)], P[P["code"].isin(few)].reset_index(drop=True)
 G = {c: g for c, g in R.groupby("code", sort=True) if g["name"].nunique() > 1}
 JUDGES = sorted({j for x in a.judge for j in x.split("+")})
 LOOK: dict = {}
