@@ -178,7 +178,7 @@ class Engine:
             return {}
         title = B.family_titles[family]
         out = {"title": title, "verdict": "vague" if title.endswith("type not stated") else "unseen", "names": 0, "parts": [], "links": [], "against": [], "inside": []}
-        out["split_from"] = next((B.family_titles[f] for c, f, new in self.splits if c == cid and new == family), "")
+        out["split_from"] = next((B.family_titles[new if f == family else f] for c, f, new in self.splits if c == cid and family in (f, new)), "")
         if not v:
             ns = [n for n, s in B.by_name.items() if B.slots[s][0] == family]
             out["names"], out["parts"] = len(ns), [{"names": ns[:12], "more": max(0, len(ns) - 12), "size": 0, "photos": []}]

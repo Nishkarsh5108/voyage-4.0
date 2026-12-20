@@ -11,6 +11,7 @@ import sys
 import threading
 import time
 import traceback
+from collections import Counter
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
@@ -19,6 +20,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT))
 from app.engine import Engine  # noqa: E402
+from canon.roomgroup import split_perks  # noqa: E402
+from canon.rooms import parse_room  # noqa: E402
 
 E: Engine | None = None
 SEARCHES: dict = {}                      # id -> {"res", "cards", "suppliers"}; the last few only
@@ -30,6 +33,17 @@ def _hotel(cid) -> dict:
     h = E.hotels.get(c, {})
     return {"cid": cid if isinstance(cid, str) else "/".join(cid), "name": E.cat.names.get(cid) or h.get("name", ""), "stars": h.get("stars", 0), "address": h.get("address", ""), "image": h.get("image", ""),
             "lat": h.get("lat", 0), "lon": h.get("lon", 0), "codes": len(E.codes.get(cid, []))}
+
+
+def _titles(rooms) -> list:
+    """Room titles of one hotel. Two rooms can share a title when only one of them has a kitchen or a jacuzzi: that one then says so, if every offer in it does."""
+    often, out = Counter(r[1] for r in rooms), []
+    for _, title, plans, _ in rooms:
+        if often[title] > 1 and not title.endswith("type not stated"):
+            said = [parse_room(split_perks(o[2][0])[0]).features for _, offers in plans for o in offers]
+            title += "".join(f" with {x.title()}" for x in ("kitchen", "jacuzzi") if all(x in f for f in said))
+        out.append(title)
+    return out
 
 
 def search(q: dict) -> dict:
@@ -51,7 +65,7 @@ def search(q: dict) -> dict:
     out = []
     for price, cid, rooms in cards[:200]:
         offers = [o for _, _, ps, _ in rooms for _, os in ps for o in os]
-        out.append({**_hotel(cid), "from": price, "rooms": len(rooms), "plans": sum(len(r[2]) for r in rooms), "offers": len(offers), "suppliers": len({o[1] for o in offers}), "first": [r[1] for r in rooms[:3]]})
+        out.append({**_hotel(cid), "from": price, "rooms": len(rooms), "plans": sum(len(r[2]) for r in rooms), "offers": len(offers), "suppliers": len({o[1] for o in offers}), "first": _titles(rooms)[:3]})
     return {"id": sid, "city": city, "checkin": res["checkin"], "checkout": res["checkout"], "adults": res["adults"], "mode": q.get("mode", "saved"), "wait_s": res["wall_s"],
             "hotels_asked": res["hotels_asked"], "suppliers": n, "merge_ms": ms, "before": {"hotel_answers": len(rows), "offers": sum(len(r[2]) for r in rows)},
             "after": {"hotels": len(cards), "rooms": sum(len(c[2]) for c in cards), "plans": sum(len(r[2]) for c in cards for r in c[2])}, "cards": out}
@@ -65,7 +79,7 @@ def hotel(q: dict) -> dict:
     B = E.cat.books[cid]
     ev = E.evidence.get(cid, {})
     out = []
-    for price, title, ps, f in rooms:
+    for (price, _, ps, f), title in zip(rooms, _titles(rooms)):
         v = ev.get(f)
         out.append({"room": title, "family": f, "from": price, "verdict": "vague" if title.endswith("type not stated") else v["verdict"] if v else "unseen", "merged": v["names"] if v else 0,
                     "sizes": E.sizes(cid, f), "photo": E.photo(cid, f), "plans": [

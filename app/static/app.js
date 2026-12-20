@@ -8,7 +8,7 @@ const VERDICT = {
   photos: ["Proved by photos", "The suppliers word it differently, but the photos of these entries tie them to one room. The model never sees photos when it groups names."],
   facts: ["Same room facts", "Every name states the same room type, class, bedrooms and capacity, and no size speaks against it."],
   sizes: ["Sizes agree", "The wording differs and no photos are shared, but the stated sizes agree within 8%."],
-  names_only: ["Names only", "The wording differs and there are no photos or sizes to check with. The model decided alone."],
+  names_only: ["Names only", "The wording differs, and for at least one wording there are no photos or sizes to check with. There the model decided alone."],
   conflict: ["Split again", "The model had joined different wordings, but the stated sizes or the photos speak against it. The rule takes them apart: when in doubt, two categories."],
   two_sizes: ["Two sizes stated", "Every name says the same, but suppliers state clearly different sizes. No name could tell a guest which is meant, so it stays one category and shows the whole range."],
   single: ["One name", "Only one supplier name, so nothing was merged."],
@@ -259,5 +259,5 @@ function go() {
 }
 addEventListener("hashchange", go);
 addEventListener("keydown", e => { if (e.key === "Escape") why.hidden = true; });
-api("/api/status").then(s => { $("#status").textContent = `${n0(s.hotels)} TBO hotels, ${n0(s.names)} room names`; }).catch(() => {});
+api("/api/status").then(s => { $("#status").textContent = `${n0(s.hotels)} TBO codes, ${n0(s.canonical)} hotels, ${n0(s.names)} room names`; }).catch(() => {});
 go();
