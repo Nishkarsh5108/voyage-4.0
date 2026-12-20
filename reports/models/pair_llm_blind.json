@@ -1,6 +1,6 @@
 {
  "version": "student_small, with cheap",
- "judge": "one AI judge (Claude), from the text and the distance, blind to scores and decisions; not a human label",
+ "judge": "one AI judge, from the text and the distance, blind to scores and decisions; not a human label",
  "only the judge joins": {
   "pairs_in_test": 2368,
   "judged": 100,

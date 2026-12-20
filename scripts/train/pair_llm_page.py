@@ -58,7 +58,7 @@ L = ["# The heavier judge: one page", "", "Written by `scripts/train/pair_llm_pa
      f"against {pc(V0['contradicted_share_of_joins'])}, and our rule allows no rise. The range of that difference ({pt(U['contradicted_share']['range_95'][0])} to {pt(U['contradicted_share']['range_95'][1])} points) includes zero, so this is \"not proven\", not \"proven worse\".", "",
      f"**TBO's own list: no automatic change.** At today's bar for joining without a person the judge adds nothing, {T['joined_today']} pairs stay {T['joined_today']}. At the lower 95% bar it finds {left} more pairs likely. "
      f"The AI judges had seen {seen} of these and support all {seen}. That is few, so these pairs stay two hotels and are only listed.", "",
-     f"**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`) and in the demo app's live run (`scripts/build/world_second_look.py`). On TBO's list every veto and address rule stays on top, in the live run the vetoes on names. Rooms are unchanged.", "",
+     f"**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`), in the demo app's live run (`scripts/build/world_second_look.py`) and on the website's map of Dubai (`web/build_site_data.py`). On TBO's list every veto and address rule stays on top, in the other two the vetoes on names. Rooms are unchanged.", "",
      f"**Correction, 20 Dec:** this page first said {found} pairs. Canon's rules had not been asked about pairs that today's model scores below 0.5. Now they are: {held} of the {found} are forbidden by a rule and {linked} are already one hotel through another code.", "",
      f"**One sentence for a judge:** \"For the {pc(share, 0)} of pairs our fast model is unsure about, we trained our own small open model. It reads {small:,.0f} pairs a second on a laptop, costs about {cents:.0f} cents per million pairs on a rented card, and together with "
      f"better address checks it lifts the true matches we find from {pc(o['today']['recall_at_threshold'], 0)} to {pc(o[best]['recall_at_threshold'], 0)} at the same precision.\"", "", "## What we tried", "",
@@ -82,7 +82,7 @@ else:
     L.append("*The test tiles are still closed.*")
 if B:
     x, y = B["only the judge joins"], B["only today's model joins"]
-    L += ["", "**Where the two versions disagree, who is right?** 200 such pairs from the test tiles, judged by an AI (Claude) from the text and the distance, without knowing who had decided what. These are AI labels, not human ones.", "",
+    L += ["", "**Where the two versions disagree, who is right?** 200 such pairs from the test tiles, judged by an AI model from the text and the distance, without knowing who had decided what. These are AI labels, not human ones.", "",
           "| Pairs | In the test tiles | Judged | Same hotel, of those it could decide | 95% range | Same by phone and website |", "|---|---:|---:|---:|---:|---:|"]
     L += [f"| {k} | {v['pairs_in_test']:,} | {v['judged']} | {pc(v['share_same'], 0)} | {pc(v['interval_95'][0], 0)} to {pc(v['interval_95'][1], 0)} | {pc(v['share_same_by_the_phone_and_website_labels'], 0)} |" for k, v in (("only the judge joins", x), ("only today's model joins", y))]
     L += ["", "The phone and website labels are often wrong where the models disagree, because one hotel can have two phone numbers. So the gain above is more likely too small than too large."]

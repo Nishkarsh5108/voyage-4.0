@@ -49,7 +49,7 @@ else:
     got = {int(k): v.lower() for k, v in re.findall(r"^\s*(\d+)\s*[:.]\s*(same|different|unsure)\b", (W / "answers.txt").read_text(encoding="utf-8"), re.M | re.I)}
     assert sorted(got) == list(range(1, len(K) + 1)), "an answer is missing"
     K["said"] = [got[k] for k in range(1, len(K) + 1)]
-    res = {"version": a.version, "judge": "one AI judge (Claude), from the text and the distance, blind to scores and decisions; not a human label"}
+    res = {"version": a.version, "judge": "one AI judge, from the text and the distance, blind to scores and decisions; not a human label"}
     for who, g in K.groupby("who"):
         n, k = int((g.said != "unsure").sum()), int((g.said == "same").sum())
         p, d, z = k / max(n, 1), 1 + 1.96**2 / max(n, 1), 1.96

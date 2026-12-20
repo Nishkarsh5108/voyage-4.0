@@ -91,7 +91,7 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
 
 - 20 Dec, 07:55, hotels, test tiles still sealed: in a random look at 12 development pairs that the judges join with confidence and the labels call different, all 12 are the same hotel, some of them written in two
   scripts. Two phone numbers for one hotel make a wrong label. The main rule stays as it is, on the labels as they are. One secondary check is added: from the test tiles, 100 random pairs that only the final
-  candidate joins and 100 that only today's model joins, each at its own 95 % bar, are mixed, stripped of scores and decisions, and judged from the text and the distance alone by an AI judge (Claude). These are AI
+  candidate joins and 100 that only today's model joins, each at its own 95 % bar, are mixed, stripped of scores and decisions, and judged from the text and the distance alone by an AI judge. These are AI
   labels of open data, not human ones. The check is reported next to the main result and cannot replace it.
 
 - 20 Dec, 09:25, hotels, test tiles still sealed and the distilled students not yet scored: the two final candidates are fixed as follows. **Large:** the 4B judge stacked with the cheap control. **Small:** one

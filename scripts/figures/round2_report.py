@@ -151,7 +151,7 @@ if A := J.get("ai_labels_first"):
           f"**AI judges, first set.** {n(A['answers'])} decisions of Canon as it was on 16 Dec, on TBO's catalogue, were judged from the text alone by "
           + (f"{NUMBER[A['judges']]} AI language models, each on its own. The majority of those that were sure counts, a tie counts as \"cannot tell\"" if many else "an AI language model")
           + ". The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. The judges were asked to work in batches of ten pairs, each batch starting fresh, and none was shown "
-          "Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.", ""]
+          "Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls none of them.", ""]
     verdicts(A["decisions"])
     o += [f"The hard kinds are sampled more often than they occur. Counted as often as they occur, the judges support {span(A['all_rooms_joined'])} of all room joins, most of which are easy because both names state the same facts, "
           f"and {span(A['all_hotels_joined'])} of the hotel joins. The closest calls among the pairs kept apart were picked because they are doubtful; their share says nothing about an average pair.", ""]

@@ -133,7 +133,7 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 
 ## 6. Independent judges
 
-**AI judges, first set.** 400 decisions of Canon as it was on 16 Dec, on TBO's catalogue, were judged from the text alone by four AI language models, each on its own. The majority of those that were sure counts, a tie counts as "cannot tell". The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. The judges were asked to work in batches of ten pairs, each batch starting fresh, and none was shown Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls no language model.
+**AI judges, first set.** 400 decisions of Canon as it was on 16 Dec, on TBO's catalogue, were judged from the text alone by four AI language models, each on its own. The majority of those that were sure counts, a tie counts as "cannot tell". The room pairs come from hotels the room model never saw; the hotel model never trained on TBO data. The judges were asked to work in batches of ten pairs, each batch starting fresh, and none was shown Canon's decision or score, or the kind of pair. These are not human labels. The judges are used only for this check; Canon itself calls none of them.
 
 | Canon's decision | How often it occurs | Judge agrees | Judge disagrees | Cannot tell | Share that agrees | 95 % range |
 |---|---:|---:|---:|---:|---:|---:|

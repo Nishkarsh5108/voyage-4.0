@@ -68,7 +68,7 @@ python -X utf8 scripts/build/world_second_look.py --data data/raw/global   # the
 
 ## The website
 
-https://voyage-story-demo.vercel.app tells the story in six sections: Dubai's duplicate listings, the problem, the method, a box to try any room names, the
+https://voyage-story-demo.vercel.app tells the story in six sections: Dubai's duplicate listings, the problem, the method in nine steps (the second look is step 3.3), a box to try any room names, the
 proof, and what it means for TBO. It is the story, not the demo: the demo app above works on TBO's own data.
 
 To see it on this computer (nothing else is needed after cloning):
@@ -82,7 +82,7 @@ Open http://127.0.0.1:8766/. Opening `index.html` by double-clicking does not wo
 | File | What it is |
 |---|---|
 | `web/static/` | The whole site: plain HTML, CSS and JavaScript, no build step |
-| `web/build_site_data.py` | Writes every figure and example on the page. Run it again after a benchmark, so that the page never disagrees with the reports |
+| `web/build_site_data.py` | Writes every figure and example on the page. Run it again after a benchmark, so that the page never disagrees with the reports. It matches Dubai with the second look, so it needs our language model in `.venv-llm` |
 | `web/playground.py` | Reads and groups the names typed in section 04 |
 | `web/static/py/` | Exact copies of the `canon/` files that section 04 runs inside the visitor's browser. A test fails if they differ from the originals |
 
@@ -108,7 +108,7 @@ The architecture is in [docs/architecture.md](docs/architecture.md), the build l
 |---|---|
 | "Could not load site data" | Start `web\serve.py`; do not open `web/static/index.html` from disk |
 | The demo app says that a file is missing | `data/` is not in the repository: copy it from a teammate, or run the commands above in that order |
-| "the judge cannot run, missing" | Create `.venv-llm` from `requirements-judge.txt`, or get the model folder `data/processed/pair_llm` from a teammate. Only the hotel build needs it, not the app |
+| "the judge cannot run, missing" | Create `.venv-llm` from `requirements-judge.txt`, or get the model folder `data/processed/pair_llm` from a teammate. Only the hotel builds and the website's data need it, not the app and not the finished website |
 | Odd characters in a Windows console | Keep `-X utf8`; hotel names include Arabic, Thai and Hindi |
 
 Data credits: Overture Maps, © OpenStreetMap contributors (ODbL), Wikidata (CC0), Wikivoyage (CC BY-SA). More in `reports/data-sources.md`.
