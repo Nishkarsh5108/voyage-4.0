@@ -49,9 +49,9 @@ L = ["# The heavier judge: one page", "", "Written by `scripts/train/pair_llm_pa
      f"The AI judges had seen {new[0] + new[1] - was[0] - was[1]} of these and support {new[0] - was[0]}; of as many extra joins by today's model they reject {dare[1] - was[1]}. That is few, so these pairs should go to a person first.", "",
      f"**One sentence for a judge:** \"For the {pc(share, 0)} of pairs our fast model is unsure about, we trained our own small open model. It reads {small:,.0f} pairs a second on a laptop, costs about {cents:.0f} cents per million pairs on a rented card, and together with "
      f"better address checks it lifts the true matches we find from {pc(o['today']['recall_at_threshold'], 0)} to {pc(o[best]['recall_at_threshold'], 0)} at the same precision.\"", "", "## What we tried", "",
-     "- **As downloaded:** Qwen3-Reranker 4B and 0.6B, bge-reranker-v2-m3. On hotels none beats today's model, on rooms they are close to guessing.",
+     "- **As downloaded:** Qwen3-Reranker 4B and 0.6B, bge-reranker-v2-m3. On hotels none beats today's model. On rooms bge and the 0.6B stay far behind it: average precision 0.58 and 0.52 on the threshold hotels, today's model 0.87.",
      "- **Trained on open hotel data:** our old recipe (xlm-roberta-base), bge, mmBERT small and base, and the 4B with LoRA. On the development tiles the 4B was best by a little. mmBERT-small, taught by it, was level with it at 1/29 of the size.",
-     "- **Trained on TBO rooms, on this laptop only:** bge, Qwen 0.6B and 4B, mmBERT small and base. The small ones were as good as the 4B.",
+     "- **Trained on TBO rooms, on this laptop only:** bge, Qwen 0.6B and 4B, mmBERT small and base. In a short trial on one part of the hotels the small ones were as good as the 4B.",
      "- **A finding on the way:** only 601 of the 53,100 room labels in use are pairs that Canon's rules allow to be joined at all. Labels on the pairs that matter help more than any language model did.", "",
      "## Hotels, test tiles", ""]
 if H:
