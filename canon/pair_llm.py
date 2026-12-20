@@ -2,12 +2,25 @@
 
 This file holds what training (kaggle/pair_llm) and use share: which pairs are uncertain, and the text a model reads for a pair. Phones and web
 addresses are never part of that text, because they are the evidence the result is tested with.
+
+In use since 20 Dec 2026 for hotels, as a second look (SecondLook, ask, settle): only the uncertain pairs get a new score, and every pair it wants to join still has to pass
+Canon's vetoes. Results: reports/models/pair_llm.md. Torch is not part of Canon's environment, so the judge runs in a Python of its own (requirements-judge.txt):
+    <that python> -X utf8 -m canon.pair_llm MODEL_FOLDER PAIRS.parquet SCORES.parquet
 """
 from __future__ import annotations
 
+import json
+import os
 import re
+import subprocess
+import tempfile
+from pathlib import Path
 
 import numpy as np
+
+ROOT = Path(__file__).resolve().parents[1]
+FOLDER = ROOT / "data/processed/pair_llm"
+JUDGE = "student_small"  # mmBERT-small (MIT), taught by our fine-tuned Qwen3-Reranker-4B on open data only
 
 BAND = (0.05, 0.9872176051139832)  # at or above the upper end today's model joins by itself; below the lower end almost nothing is a match
 
@@ -44,6 +57,17 @@ def fields(name, alt="", kind="", street="", no="", city="", post="", country=""
 
 def say(f: tuple, kind=True, address=True) -> str:
     return " | ".join(x for x in (f[0], f[1] if kind else "", f[2] if address else "") if x)
+
+
+WEB = re.compile(r"(https?://\S+|www\.\S+)", re.I)
+PHONE = re.compile(r"\+?\d[\d\s().-]{8,}\d")
+
+
+def listing(name, address="", town="", post="", country="", stars="") -> str:
+    """A supplier's record with one free address line, as the judge reads it. Phones and web addresses typed into that line are cut out."""
+    plain = lambda x: re.sub(r"[^\w]+", " ", _s(x, 400).lower().replace("'", "")).strip()  # noqa: E731
+    return say(fields(WEB.sub(" ", name), "", "", PHONE.sub(" ", WEB.sub(" ", address)), "", town if plain(town) not in plain(address) else "", post if post and post not in address else "",
+                      country, "", stars if stars and stars in "12345" else ""))
 
 
 def metres(d: float) -> str:
@@ -196,3 +220,97 @@ class Judge:
                     z = self.m(input_ids=t, attention_mask=m).logits.squeeze(-1)
                 out[k] = z.float().cpu().numpy()
         return out
+
+
+def ask(a: list, b: list, d: list, folder=None, python: str = "") -> np.ndarray:
+    """The judge's log odds of "same property", each pair read in both orders and averaged. Runs on this machine only: the hub is switched off, nothing is sent anywhere.
+
+    Without torch in this Python the judge is started in its own: `python`, the variable CANON_JUDGE_PYTHON, or .venv-llm in the project folder."""
+    folder = Path(folder or FOLDER / f"{JUDGE}_model")
+    try:
+        import torch  # noqa: F401
+    except ImportError:
+        pass
+    else:
+        os.environ["HF_HUB_OFFLINE"] = os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        J = Judge(folder)
+        z = (J.score(a, b, d) + J.score(b, a, d)) / 2
+        assert np.isfinite(z).all(), "the judge returned something that is not a number"
+        return z
+    import pandas as pd
+    exe = Path(python or os.environ.get("CANON_JUDGE_PYTHON") or ROOT / ".venv-llm/Scripts/python.exe")
+    for need in (exe, folder):
+        if not need.exists():
+            raise FileNotFoundError(f"the judge cannot run, missing: {need}")
+    with tempfile.TemporaryDirectory() as tmp:
+        src, out = Path(tmp) / "pairs.parquet", Path(tmp) / "scores.parquet"
+        pd.DataFrame({"a": a, "b": b, "far": d}).to_parquet(src, index=False)
+        subprocess.run([str(exe), "-X", "utf8", "-m", "canon.pair_llm", str(folder), str(src), str(out)], cwd=ROOT, check=True)
+        z = pd.read_parquet(out)["logit"].to_numpy(np.float32)
+    assert len(z) == len(a)
+    return z
+
+
+# ------------------------------------------------------------------------------------------------- the second look, as Canon uses it
+def log_odds(p) -> np.ndarray:
+    p = np.clip(np.asarray(p, dtype=float), 1e-6, 1 - 1e-6)
+    return np.log(p / (1 - p))
+
+
+class SecondLook:
+    """A second score for the pairs today's model is unsure about; every other pair keeps the score it has.
+
+    checks=True   between two suppliers: the judge and the cheap checks of address, brand, kind and rival candidates (94.1 % of the true pairs at 95 % precision, before 88.7 %)
+    checks=False  inside one supplier's own list: the judge alone. In TBO's list the strength of rival candidates misled the checks: AI judges rejected 4 of the 13 extra joins they had seen
+    `bars` are the scores that gave 95, 98 and 99 % precision on map tiles kept for that purpose."""
+
+    def __init__(self, checks: bool = True, folder=FOLDER):
+        import lightgbm as lgb
+        s = json.loads((Path(folder) / "stack.json").read_text(encoding="utf-8"))[JUDGE + (", with cheap" if checks else "")]
+        self.columns, self.bars = s["columns"], {float(k): v for k, v in s["bars"].items()}
+        self.models = [lgb.Booster(model_str=m) for m in s["models"]]
+        self.cheap = lgb.Booster(model_file=str(Path(folder) / "cheap_fields_rivals.lgb")) if checks else None
+        self.kinds = json.loads((Path(folder) / "kinds.json").read_text(encoding="utf-8")) if checks else {}
+
+    @staticmethod
+    def _named(F) -> dict:
+        from canon.scale import FEATURES
+        return {"f_" + f: F[:, i] for i, f in enumerate(FEATURES)}
+
+    def check(self, p, F, Ra, Rb, riv: dict) -> np.ndarray:
+        """Log odds from the cheap checks. Ra, Rb: aligned tables with name, alt, street, no, city, postcode, brand, category; riv: rivals() of the whole run, cut to these pairs."""
+        import pandas as pd
+        C = pd.DataFrame(cheap_features(Ra, Rb), columns=CHEAP)
+        for c, R in (("kind_a", Ra), ("kind_b", Rb)):
+            C[c] = [self.kinds.get(kind_of(x), self.kinds[""]) for x in R["category"]] if "category" in R else self.kinds[""]
+        X = pd.concat([pd.DataFrame({"p": np.asarray(p), **self._named(F), **riv}), C], axis=1)
+        return log_odds(self.cheap.predict(X[self.cheap.feature_name()]))
+
+    def score(self, p, F, judge, checks=None) -> np.ndarray:
+        """p: today's scores; F: canon.scale features; judge: log odds from ask(), read only inside the band; checks: log odds from check()."""
+        import pandas as pd
+        assert (checks is not None) == (self.cheap is not None), "this version was fitted " + ("with" if self.cheap else "without") + " the cheap checks"
+        z, k = np.asarray(p, dtype=float).copy(), in_band(p)
+        if k.any():
+            X = pd.DataFrame({"lp": log_odds(p), **self._named(F), JUDGE: judge, "cheap_fields_rivals": checks if checks is not None else np.nan}).loc[k, self.columns]
+            assert np.isfinite(X[[JUDGE]].to_numpy(float)).all(), "an uncertain pair was not read by the judge"
+            z[k] = np.mean([m.predict(X) for m in self.models], axis=0)
+        return z
+
+
+def settle(z, sure: float, likely: float, guard) -> np.ndarray:
+    """What happens to each pair after the second look: "join" from `sure` on, "possible" from `likely` on, "" below. A pair that a rule forbids gets the rule's name instead.
+
+    guard(k) returns that name or "". It is asked about every pair that would join or be proposed, also where the first model had scored the pair so low that nobody had asked before."""
+    out = np.full(len(z), "", dtype=object)
+    for k in np.flatnonzero(np.asarray(z) >= min(sure, likely)):
+        out[k] = guard(k) or ("join" if z[k] >= sure else "possible")
+    return out
+
+
+if __name__ == "__main__":
+    import sys
+
+    import pandas as pd
+    P = pd.read_parquet(sys.argv[2])
+    P.assign(logit=ask(P["a"].tolist(), P["b"].tolist(), P["far"].tolist(), folder=sys.argv[1]))[["logit"]].to_parquet(sys.argv[3], index=False)

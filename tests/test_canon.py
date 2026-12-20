@@ -10,6 +10,7 @@ from canon.rooms import parse_room, same_room  # noqa: E402
 from canon.address import held_back, out_of_place, plain, same_behind_a_chain  # noqa: E402
 from canon.roomgroup import PAIR_FEATURES, HotelRooms, family_key, group, split_perks  # noqa: E402
 from canon.scale import FEATURES, HotelIndex, veto  # noqa: E402
+from canon.pair_llm import BAND, cheap_features, in_band, listing, settle  # noqa: E402
 from canon.plans import meals, terms  # noqa: E402
 from canon.serve import Catalogue, build_book, capacity, family_title, split_off  # noqa: E402
 from canon.verify import check_hotel, split  # noqa: E402
@@ -233,6 +234,35 @@ def test_a_postcode_from_elsewhere_marks_a_wrong_pin():
 
 
 # ---------------------------------------------------------------- website
+def test_the_second_look_never_passes_a_rule():
+    """Every pair that would join or be proposed is put to the rules, also where the first model had scored it too low for anyone to ask."""
+    asked = []
+
+    def guard(k):
+        asked.append(int(k))
+        return "unit" if k in (1, 3) else ""
+    assert settle(np.array([0.99, 0.995, 0.8, 0.8, 0.5]), 0.98, 0.74, guard).tolist() == ["join", "unit", "possible", "unit", ""]
+    assert asked == [0, 1, 2, 3]
+
+
+def test_only_uncertain_pairs_are_read_again():
+    assert in_band([0.0, 0.049, 0.05, 0.5, 0.98, BAND[1], 1.0]).tolist() == [False, False, True, True, True, False, False]
+
+
+def test_the_judge_never_sees_a_phone_or_a_web_address():
+    t = listing("Hotel Example www.example.com", "12 Garden Road, +91 98765 43210, https://example.com/x", "Oldtown", "110001", "IN", "4")
+    assert "98765" not in t and "43210" not in t and "example.com" not in t
+    assert t.startswith("Hotel Example | 4 stars | 12 Garden Road") and t.endswith("110001 Oldtown, IN")
+
+
+def test_cheap_checks_compare_addresses():
+    import pandas as pd
+    from canon.pair_llm import CHEAP
+    R = lambda street, no: pd.DataFrame({"name": ["Hotel Example"], "street": [street], "no": [no], "city": ["Oldtown"], "postcode": ["110001"]})  # noqa: E731
+    same, other = (dict(zip(CHEAP, cheap_features(R("Garden Road", "12"), x)[0])) for x in (R("Garden Rd", "12"), R("Harbour Street", "98")))
+    assert same["number_rel"] == 1 and other["number_rel"] == 0 and same["street_sim"] > other["street_sim"] and np.isnan(same["brand_sim"])
+
+
 def test_the_website_runs_the_same_rules():
     root = Path(__file__).resolve().parents[1]
     copies = [p for p in (root / "web/static/py").rglob("*.py")]
