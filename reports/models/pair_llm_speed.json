@@ -43,5 +43,19 @@
   "parameters_million": 2238.2,
   "gpu_memory_gb": 3.89,
   "cpu_load_before_percent": 8.3
+ },
+ "cheap control, no language model, laptop CPU": {
+  "pairs": 100000,
+  "device": "cpu",
+  "seconds": [
+   7.12,
+   7.66,
+   8.53
+  ],
+  "pairs_per_second": 13056.0,
+  "hours_per_million_pairs": 0.021,
+  "parameters_million": 0,
+  "gpu_memory_gb": null,
+  "cpu_load_before_percent": 21.3
  }
 }
