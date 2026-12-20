@@ -107,3 +107,8 @@ The room candidate does **not** pass: joins proved by photos rise from 202 to 1,
 rise. Neither control passes either. Anything read from the curve of stopping points after this moment is a lead, not a result.
 - Written down now, before the second set of AI-judge answers is opened: the follow-up setting is the same judge with the stricter stopping point 0.8, and the control (labels of real decisions) with 0.9. The second
   set may speak for or against them once, at the very end. It cannot turn the "no" above into a "yes".
+
+## Hotel result, opened on 20 Dec, 10:33
+
+Both candidates **pass**. `student_small` with the cheap control against today's model: average precision +0.65 points (0.53 to 0.83), recall at 95 % precision +5.40 points (4.20 to 7.36), with 95.1 % precision reached
+on the test tiles. Against the control without a language model: +0.14 (0.10 to 0.19) and +0.55 (0.38 to 0.79), so by the rule the judge is also worth its cost. The control alone already brings +0.51 and +4.85.

@@ -1,0 +1,576 @@
+{
+ "protocol": "reports/models/pair_llm_protocol.md",
+ "pairs": 108462,
+ "tiles": 173,
+ "in_band": 27803,
+ "results": {
+  "today": {
+   "average_precision": 0.97434,
+   "band_average_precision": 0.92535,
+   "band_auc": 0.89299,
+   "recall_where_curve_has_95": 0.88777,
+   "recall_where_curve_has_99": 0.45991,
+   "threshold": 0.75401,
+   "precision_at_threshold": 0.95025,
+   "recall_at_threshold": 0.8869,
+   "accepted": 32160
+  },
+  "stacker alone": {
+   "average_precision": 0.97435,
+   "band_average_precision": 0.92685,
+   "band_auc": 0.89283,
+   "recall_where_curve_has_95": 0.88673,
+   "recall_where_curve_has_99": 0.4712,
+   "threshold": 0.77154,
+   "precision_at_threshold": 0.95141,
+   "recall_at_threshold": 0.8813,
+   "accepted": 31918
+  },
+  "cheap: fields": {
+   "average_precision": 0.97679,
+   "band_average_precision": 0.93708,
+   "band_auc": 0.91004,
+   "recall_where_curve_has_95": 0.90858,
+   "recall_where_curve_has_99": 0.47056,
+   "threshold": 0.74586,
+   "precision_at_threshold": 0.94984,
+   "recall_at_threshold": 0.90954,
+   "accepted": 32995
+  },
+  "cheap: fields and rivals": {
+   "average_precision": 0.97944,
+   "band_average_precision": 0.94764,
+   "band_auc": 0.92687,
+   "recall_where_curve_has_95": 0.93502,
+   "recall_where_curve_has_99": 0.48031,
+   "threshold": 0.68306,
+   "precision_at_threshold": 0.94984,
+   "recall_at_threshold": 0.9354,
+   "accepted": 33933
+  },
+  "judge_4b": {
+   "average_precision": 0.97863,
+   "band_average_precision": 0.94535,
+   "band_auc": 0.92171,
+   "recall_where_curve_has_95": 0.92611,
+   "recall_where_curve_has_99": 0.48437,
+   "threshold": 0.72123,
+   "precision_at_threshold": 0.95103,
+   "recall_at_threshold": 0.92161,
+   "accepted": 33391
+  },
+  "judge_4b, with cheap": {
+   "average_precision": 0.98093,
+   "band_average_precision": 0.95531,
+   "band_auc": 0.93531,
+   "recall_where_curve_has_95": 0.9432,
+   "recall_where_curve_has_99": 0.49819,
+   "threshold": 0.64426,
+   "precision_at_threshold": 0.95017,
+   "recall_at_threshold": 0.94297,
+   "accepted": 34196
+  },
+  "student_small": {
+   "average_precision": 0.97847,
+   "band_average_precision": 0.94418,
+   "band_auc": 0.92061,
+   "recall_where_curve_has_95": 0.92208,
+   "recall_where_curve_has_99": 0.47575,
+   "threshold": 0.74224,
+   "precision_at_threshold": 0.95108,
+   "recall_at_threshold": 0.91912,
+   "accepted": 33299
+  },
+  "student_small, with cheap": {
+   "average_precision": 0.9808,
+   "band_average_precision": 0.95427,
+   "band_auc": 0.93449,
+   "recall_where_curve_has_95": 0.94283,
+   "recall_where_curve_has_99": 0.48457,
+   "threshold": 0.65957,
+   "precision_at_threshold": 0.95104,
+   "recall_at_threshold": 0.94088,
+   "accepted": 34089
+  }
+ },
+ "ranges": {
+  "today": {
+   "average_precision": [
+    0.96964,
+    0.9773
+   ],
+   "recall_at_threshold": [
+    0.86132,
+    0.90308
+   ],
+   "precision_at_threshold": [
+    0.94396,
+    0.95479
+   ],
+   "recall_where_curve_has_95": [
+    0.84788,
+    0.913
+   ]
+  },
+  "stacker alone": {
+   "average_precision": [
+    0.96957,
+    0.97731
+   ],
+   "recall_at_threshold": [
+    0.85506,
+    0.89777
+   ],
+   "precision_at_threshold": [
+    0.9448,
+    0.95576
+   ],
+   "recall_where_curve_has_95": [
+    0.84277,
+    0.91367
+   ]
+  },
+  "cheap: fields": {
+   "average_precision": [
+    0.97248,
+    0.97951
+   ],
+   "recall_at_threshold": [
+    0.89491,
+    0.91893
+   ],
+   "precision_at_threshold": [
+    0.94339,
+    0.95425
+   ],
+   "recall_where_curve_has_95": [
+    0.87208,
+    0.92856
+   ]
+  },
+  "cheap: fields and rivals": {
+   "average_precision": [
+    0.97546,
+    0.98184
+   ],
+   "recall_at_threshold": [
+    0.92664,
+    0.94135
+   ],
+   "precision_at_threshold": [
+    0.94275,
+    0.95505
+   ],
+   "recall_where_curve_has_95": [
+    0.90511,
+    0.95006
+   ]
+  },
+  "judge_4b": {
+   "average_precision": [
+    0.97493,
+    0.98101
+   ],
+   "recall_at_threshold": [
+    0.9113,
+    0.92842
+   ],
+   "precision_at_threshold": [
+    0.94473,
+    0.95537
+   ],
+   "recall_where_curve_has_95": [
+    0.89105,
+    0.94129
+   ]
+  },
+  "judge_4b, with cheap": {
+   "average_precision": [
+    0.97746,
+    0.9831
+   ],
+   "recall_at_threshold": [
+    0.93613,
+    0.94786
+   ],
+   "precision_at_threshold": [
+    0.94344,
+    0.95518
+   ],
+   "recall_where_curve_has_95": [
+    0.92251,
+    0.95536
+   ]
+  },
+  "student_small": {
+   "average_precision": [
+    0.97482,
+    0.98089
+   ],
+   "recall_at_threshold": [
+    0.90871,
+    0.92605
+   ],
+   "precision_at_threshold": [
+    0.945,
+    0.95528
+   ],
+   "recall_where_curve_has_95": [
+    0.89079,
+    0.93982
+   ]
+  },
+  "student_small, with cheap": {
+   "average_precision": [
+    0.97728,
+    0.98296
+   ],
+   "recall_at_threshold": [
+    0.93352,
+    0.94597
+   ],
+   "precision_at_threshold": [
+    0.94432,
+    0.9558
+   ],
+   "recall_where_curve_has_95": [
+    0.92011,
+    0.95498
+   ]
+  }
+ },
+ "against_today": {
+  "stacker alone": {
+   "average_precision": {
+    "difference": 1e-05,
+    "range_95": [
+     -0.00023,
+     0.00021
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": -0.0056,
+    "range_95": [
+     -0.00773,
+     -0.00365
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00116,
+    "range_95": [
+     0.00024,
+     0.00197
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": -0.00104,
+    "range_95": [
+     -0.00625,
+     0.00192
+    ]
+   }
+  },
+  "cheap: fields": {
+   "average_precision": {
+    "difference": 0.00245,
+    "range_95": [
+     0.0018,
+     0.00349
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.02264,
+    "range_95": [
+     0.01491,
+     0.03506
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": -0.00041,
+    "range_95": [
+     -0.00167,
+     0.00068
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.02081,
+    "range_95": [
+     0.01261,
+     0.03107
+    ]
+   }
+  },
+  "cheap: fields and rivals": {
+   "average_precision": {
+    "difference": 0.0051,
+    "range_95": [
+     0.00428,
+     0.00643
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.0485,
+    "range_95": [
+     0.03779,
+     0.06591
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": -0.00041,
+    "range_95": [
+     -0.00236,
+     0.00131
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.04725,
+    "range_95": [
+     0.03471,
+     0.06456
+    ]
+   }
+  },
+  "judge_4b": {
+   "average_precision": {
+    "difference": 0.00429,
+    "range_95": [
+     0.00322,
+     0.00589
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.03471,
+    "range_95": [
+     0.0237,
+     0.05187
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00078,
+    "range_95": [
+     -0.0009,
+     0.00286
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.03834,
+    "range_95": [
+     0.0241,
+     0.05681
+    ]
+   }
+  },
+  "judge_4b, with cheap": {
+   "average_precision": {
+    "difference": 0.00659,
+    "range_95": [
+     0.00543,
+     0.00849
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.05607,
+    "range_95": [
+     0.04383,
+     0.07599
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": -8e-05,
+    "range_95": [
+     -0.00175,
+     0.00156
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.05543,
+    "range_95": [
+     0.03993,
+     0.07937
+    ]
+   }
+  },
+  "student_small": {
+   "average_precision": {
+    "difference": 0.00413,
+    "range_95": [
+     0.00315,
+     0.00567
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.03222,
+    "range_95": [
+     0.02132,
+     0.04975
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00083,
+    "range_95": [
+     -0.00067,
+     0.00228
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.03431,
+    "range_95": [
+     0.02201,
+     0.0506
+    ]
+   }
+  },
+  "student_small, with cheap": {
+   "average_precision": {
+    "difference": 0.00646,
+    "range_95": [
+     0.00532,
+     0.00826
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.05398,
+    "range_95": [
+     0.04203,
+     0.07359
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00079,
+    "range_95": [
+     -0.00085,
+     0.00236
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.05506,
+    "range_95": [
+     0.03993,
+     0.07699
+    ]
+   }
+  }
+ },
+ "against_cheap_control": {
+  "judge_4b": {
+   "average_precision": {
+    "difference": -0.00081,
+    "range_95": [
+     -0.00139,
+     -0.00013
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": -0.01379,
+    "range_95": [
+     -0.01786,
+     -0.0108
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00119,
+    "range_95": [
+     -0.00078,
+     0.00378
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": -0.00891,
+    "range_95": [
+     -0.01842,
+     -0.00209
+    ]
+   }
+  },
+  "judge_4b, with cheap": {
+   "average_precision": {
+    "difference": 0.00149,
+    "range_95": [
+     0.00107,
+     0.00207
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.00757,
+    "range_95": [
+     0.00543,
+     0.01053
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00033,
+    "range_95": [
+     -0.00074,
+     0.00153
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.00818,
+    "range_95": [
+     0.00416,
+     0.01817
+    ]
+   }
+  },
+  "student_small": {
+   "average_precision": {
+    "difference": -0.00097,
+    "range_95": [
+     -0.00142,
+     -0.0004
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": -0.01628,
+    "range_95": [
+     -0.02004,
+     -0.01348
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.00124,
+    "range_95": [
+     -0.00065,
+     0.00339
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": -0.01294,
+    "range_95": [
+     -0.01961,
+     -0.00625
+    ]
+   }
+  },
+  "student_small, with cheap": {
+   "average_precision": {
+    "difference": 0.00136,
+    "range_95": [
+     0.00097,
+     0.00192
+    ]
+   },
+   "recall_at_threshold": {
+    "difference": 0.00548,
+    "range_95": [
+     0.00377,
+     0.00792
+    ]
+   },
+   "precision_at_threshold": {
+    "difference": 0.0012,
+    "range_95": [
+     0.00012,
+     0.00239
+    ]
+   },
+   "recall_where_curve_has_95": {
+    "difference": 0.00781,
+    "range_95": [
+     0.00408,
+     0.01522
+    ]
+   }
+  }
+ }
+}
