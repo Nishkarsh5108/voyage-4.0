@@ -1,13 +1,13 @@
 """Writes reports/round2_results.md from the result files. Every number comes from a file; nothing is typed by hand.
 
-Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,human_labels_first,ai_labels_first,ai_labels_second,room_rules}.json (missing ones are skipped and listed)
+Input : reports/models/{scale,serve,room_group,room_choice,room_evidence,tbo_hotels,pair_llm,pair_llm_speed,human_labels_first,ai_labels_first,ai_labels_second,room_rules}.json (missing ones are skipped and listed)
 Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\figures\\round2_report.py
 """
 import json
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "human_labels_first", "ai_labels_first", "ai_labels_second", "room_rules")
+PARTS = ("scale", "tbo_hotels", "room_group", "room_choice", "room_evidence", "serve", "pair_llm", "pair_llm_speed", "human_labels_first", "ai_labels_first", "ai_labels_second", "room_rules")
 J = {k: json.loads(p.read_text(encoding="utf-8")) for k in PARTS
      if (p := ROOT / f"reports/models/{k}.json").exists()}
 n, pc = lambda x: f"{x:,.0f}", lambda x, d=1: f"{100 * x:.{d}f}%"
@@ -51,6 +51,20 @@ if S := J.get("scale"):
               f"names have the same words, a median {w['median_metres']:.0f} m apart: most likely one hotel with two phone numbers on file. The 95 % setting is the fairer comparison.", ""]
     o += [f"Blocking keeps {pc(e['blocking_recall'])} of the true pairs ({pc(e['blocking_recall_within_1km'])} of those within 1 km) while scoring {e['pairs_per_record']:.1f} pairs per record.", ""]
 
+if (P := J.get("pair_llm")) and (V := J.get("pair_llm_speed")):
+    r, d, top = P["results"], P["against_today"], "student_small, with cheap"
+    pts = lambda x: f"{100 * x['difference']:+.1f} ({100 * x['range_95'][0]:+.1f} to {100 * x['range_95'][1]:+.1f})"  # noqa: E731
+    own = P["against_cheap_control"][top]["recall_at_threshold"]
+    o += ["### A second look at the uncertain pairs", "",
+          f"Added on 20 Dec. The model above is unsure about {n(P['in_band'])} of the {n(P['pairs'])} test pairs. These are read again: simple checks compare address, brand, kind of place and rival candidates, and a small open language model "
+          "that we trained ourselves reads both records. The test was opened once, after the rules for it were written down.", ""]
+    table(["Version", "Recall at 95 % precision", "Change, points (95 % range)", "Average precision"],
+          [["the model above", pc(r["today"]["recall_at_threshold"]), "", f"{r['today']['average_precision']:.4f}"]]
+          + [[k, pc(r[v]["recall_at_threshold"]), pts(d[v]["recall_at_threshold"]), f"{r[v]['average_precision']:.4f}"] for k, v in (("with the simple checks", "cheap: fields and rivals"), ("with the checks and the language model", top))])
+    o += [f"Most of the gain comes from the simple checks. The language model adds {100 * own['difference']:+.2f} points ({100 * own['range_95'][0]:+.2f} to {100 * own['range_95'][1]:+.2f}). It is mmBERT-small (MIT licence), taught by a larger open model that we fine-tuned on Overture and OpenStreetMap. It reads "
+          f"{n(V['small judge (mmBERT-small), laptop GPU']['pairs_per_second'])} pairs a second on a laptop graphics card, works offline only, and no search waits for it. The speeds and counts in the tables above are from the run without the second look. "
+          "All versions, costs and typical mistakes, and why the same idea was not good enough for rooms: [pair_llm.md](models/pair_llm.md).", ""]
+
 if T := J.get("tbo_hotels"):
     o += ["## 2. Hotels: TBO's own catalogue", "", "The same model, trained on open data only, applied to TBO's Dubai and Delhi lists.", ""]
     table(["Setting", "TBO codes", "Hotels", "Extra codes", "Pairs joined", "by the chain rule", "Model's pairs: phone agrees", "phone differs"],
@@ -60,6 +74,9 @@ if T := J.get("tbo_hotels"):
           + ", ".join(f"{k} {n(v)}" for k, v in sorted(h.items(), key=lambda z: -z[1])) + "). One hotel listed under two chain labels is joined when its own name and its street number agree. "
           "No call to any service is needed for either.", ""]
     o += ["Canon merges at the 99 % setting. What the 95 % setting would add stays apart, because nobody can review such pairs by hand: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.", ""]
+    if W := T.get("second_look"):
+        o += [f"**The second look in TBO's list.** The language model read the {n(W['pairs_read'])} uncertain pairs that no rule had settled. None of them reached the 99 % setting, so it joined {n(W['joined']) if W['joined'] else 'none'} by itself{'' if W['joined'] else ' and the table above is unchanged'}. "
+              f"It finds {n(W['possible_pairs'])} more pairs likely to be one hotel. They stay two hotels until better evidence arrives; {n(sum(W['kept_apart_by_a_rule'].values()))} others that it liked are forbidden by a rule.", ""]
 
 if G := J.get("room_group"):
     g = G["grouping"]

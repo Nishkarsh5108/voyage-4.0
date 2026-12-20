@@ -35,8 +35,11 @@ results themselves are never stored or reused: what is prepared is the mapping o
    is *around there*: "Marina" says little in Dubai Marina and a lot in Delhi.
 3. **Decision.** A small tree model gives a probability. It learnt from open data in which a phone number or website ties two records together. It is
    never shown phones or websites, so they can also be used to check it.
-4. **Groups.** Pairs are joined from most to least certain. A group may not stretch across the map.
-5. **Never joined, whatever the score:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences", a record that is only called "Hotel", two addresses with another flat,
+4. **A second look** (`canon/pair_llm.py`). The model is sure about most pairs. The uncertain ones are read again: simple checks compare address, brand, kind of place and rival candidates, and a small open language
+   model that we trained ourselves reads both records. Between two suppliers this finds 94 % of the true pairs at 95 % precision, before 89 %; most of that gain comes from the simple checks. Inside TBO's own list
+   the language model works alone. It runs offline on our own machine, and a pair it likes still has to pass every rule below.
+5. **Groups.** Pairs are joined from most to least certain. A group may not stretch across the map.
+6. **Never joined, whatever the score:** two flats in one tower, "Block 5" and "Block 6", a hotel and its "Residences", a record that is only called "Hotel", two addresses with another flat,
    tower or house number (`canon/address.py`). They stay separate hotels. One hotel listed again under a chain's prefix is joined by a rule when name, place and address agree.
 
 A new supplier is matched against the existing index. Nothing that is already mapped has to run again.

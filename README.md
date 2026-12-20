@@ -9,7 +9,7 @@ and room once with all suppliers' offers underneath, and shows the evidence for 
 
 | Part | When it runs | What it does |
 |---|---|---|
-| **Prepare** | offline, on static content | Matches hotels across suppliers and turns each hotel's room names into a room dictionary: room, version (bed, view), offer |
+| **Prepare** | offline, on static content | Matches hotels across suppliers, lets a small language model of our own read the uncertain pairs again, and turns each hotel's room names into a room dictionary: room, version (bed, view), offer |
 | **Merge** | at every search | Looks up hotel codes and room names, groups the offers, reads a name it has never seen with rules. No model call, no network call |
 
 Results, each with what it was measured against: [reports/round2_results.md](reports/round2_results.md).
@@ -38,7 +38,7 @@ python -X utf8 scripts/download/tbo_static.py --details      # TBO hotels and ro
 python -X utf8 scripts/download/tbo_search_probe.py          # one saved city search
 python -X utf8 scripts/download/global_lodging.py            # open hotel records of the world
 python -X utf8 scripts/train/scale_benchmark.py --out data/processed/scale   # hotel model and scale benchmark; kaggle/scale runs it in the cloud
-python -X utf8 scripts/build/tbo_hotels.py                   # TBO codes that are one hotel
+python -X utf8 scripts/build/tbo_hotels.py                   # TBO codes that are one hotel; the language model needs requirements-judge.txt in .venv-llm
 python -X utf8 scripts/build/room_truth.py                   # room labels from photos and sizes
 python -X utf8 scripts/train/room_encoders.py                # GPU, only for the comparison with language models
 python -X utf8 scripts/train/room_group.py --vec --emb data/interim/room_emb.npz
@@ -55,7 +55,7 @@ python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records fo
 
 | Folder | What it is |
 |---|---|
-| `canon/` | The library. Round 2: `scale.py` (hotels), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `plans.py` (rate plans: meals and cancellation), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
+| `canon/` | The library. Round 2: `scale.py` (hotels), `address.py` (what addresses say about a pair), `pair_llm.py` (the second look at uncertain hotel pairs), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `plans.py` (rate plans: meals and cancellation), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
 | `app/` | The Round 2 demo app |
 | `scripts/` | Downloads, builds, training, reports |
 | `kaggle/` | The runs that need more memory or a GPU than the laptop has |
@@ -107,6 +107,7 @@ The architecture is in [docs/architecture.md](docs/architecture.md), the build l
 |---|---|
 | "Could not load site data" | Start `web\serve.py`; do not open `web/static/index.html` from disk |
 | The demo app says that a file is missing | `data/` is not in the repository: copy it from a teammate, or run the commands above in that order |
+| "the judge cannot run, missing" | Create `.venv-llm` from `requirements-judge.txt`, or get the model folder `data/processed/pair_llm` from a teammate. Only the hotel build needs it, not the app |
 | Odd characters in a Windows console | Keep `-X utf8`; hotel names include Arabic, Thai and Hindi |
 
 Data credits: Overture Maps, © OpenStreetMap contributors (ODbL), Wikidata (CC0), Wikivoyage (CC BY-SA). More in `reports/data-sources.md`.

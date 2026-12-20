@@ -41,6 +41,18 @@ A new supplier list against the finished index:
 
 Blocking keeps 97.6% of the true pairs (99.0% of those within 1 km) while scoring 1.6 pairs per record.
 
+### A second look at the uncertain pairs
+
+Added on 20 Dec. The model above is unsure about 27,803 of the 108,462 test pairs. These are read again: simple checks compare address, brand, kind of place and rival candidates, and a small open language model that we trained ourselves reads both records. The test was opened once, after the rules for it were written down.
+
+| Version | Recall at 95 % precision | Change, points (95 % range) | Average precision |
+|---|---:|---:|---:|
+| the model above | 88.7% |  | 0.9743 |
+| with the simple checks | 93.5% | +4.9 (+3.8 to +6.6) | 0.9794 |
+| with the checks and the language model | 94.1% | +5.4 (+4.2 to +7.4) | 0.9808 |
+
+Most of the gain comes from the simple checks. The language model adds +0.55 points (+0.38 to +0.79). It is mmBERT-small (MIT licence), taught by a larger open model that we fine-tuned on Overture and OpenStreetMap. It reads 1,511 pairs a second on a laptop graphics card, works offline only, and no search waits for it. The speeds and counts in the tables above are from the run without the second look. All versions, costs and typical mistakes, and why the same idea was not good enough for rooms: [pair_llm.md](models/pair_llm.md).
+
 ## 2. Hotels: TBO's own catalogue
 
 The same model, trained on open data only, applied to TBO's Dubai and Delhi lists.
@@ -53,6 +65,8 @@ The same model, trained on open data only, applied to TBO's Dubai and Delhi list
 After the model has scored names and pins, TBO's own addresses have a say. 14 pairs above the 99 % setting are kept apart by rule (page 8, flat 3, tower 1, address 1, postcode 1). One hotel listed under two chain labels is joined when its own name and its street number agree. No call to any service is needed for either.
 
 Canon merges at the 99 % setting. What the 95 % setting would add stays apart, because nobody can review such pairs by hand: some are one hotel under two names, some are two operators' flats in one tower. A different phone number is weak evidence against a match: many TBO entries carry a call centre or a brand's number.
+
+**The second look in TBO's list.** The language model read the 6,807 uncertain pairs that no rule had settled. None of them reached the 99 % setting, so it joined none by itself and the table above is unchanged. It finds 224 more pairs likely to be one hotel. They stay two hotels until better evidence arrives; 16 others that it liked are forbidden by a rule.
 
 ## 3. Rooms: are two names one room?
 
