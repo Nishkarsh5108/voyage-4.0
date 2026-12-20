@@ -24,14 +24,17 @@ ap = argparse.ArgumentParser()
 ap.add_argument("mode", choices=["draw", "score"])
 ap.add_argument("--version", required=True)
 ap.add_argument("--each", type=int, default=100)
+ap.add_argument("--rehearse", action="store_true", help="try it on the rehearsal scores, in a folder of its own")
 a = ap.parse_args()
-W = ROOT / "data/interim/pair_llm/blind"
+W = ROOT / ("data/interim/pair_llm/blind_rehearsal" if a.rehearse else "data/interim/pair_llm/blind")
+SCORES = ROOT / f"data/interim/pair_llm/{'rehearsal_scores' if a.rehearse else 'final_scores'}.parquet"
+RESULT = ROOT / ("data/interim/pair_llm/rehearsal.json" if a.rehearse else "reports/models/pair_llm.json")
 W.mkdir(exist_ok=True)
 if a.mode == "draw":
     if (W / "key.parquet").exists():
         sys.exit("already drawn; a second draw would not be blind")
-    F = pd.read_parquet(ROOT / "data/interim/pair_llm/final_scores.parquet")
-    bar = {v: r["threshold"] for v, r in json.loads((ROOT / "reports/models/pair_llm.json").read_text(encoding="utf-8"))["results"].items()}
+    F = pd.read_parquet(SCORES)
+    bar = {v: r["threshold"] for v, r in json.loads(RESULT.read_text(encoding="utf-8"))["results"].items()}
     new, old = F[a.version] >= bar[a.version], F["today"] >= bar["today"]
     sets = {"only the judge joins": F[new & ~old], "only today's model joins": F[old & ~new]}
     K = pd.concat([g.sample(min(a.each, len(g)), random_state=5).assign(who=k, population=len(g)) for k, g in sets.items()])
@@ -53,5 +56,5 @@ else:
         m, h = p + z * z / (2 * max(n, 1)), z * math.sqrt(p * (1 - p) / max(n, 1) + z * z / (4 * max(n, 1) ** 2))
         res[who] = {"pairs_in_test": int(g.population.iloc[0]), "judged": len(g), "same": k, "different": n - k, "unsure": len(g) - n, "share_same": round(p, 4), "interval_95": [round((m - h) / d, 4), round((m + h) / d, 4)],
                     "share_same_by_the_phone_and_website_labels": round(float(g.y.mean()), 4)}
-    (ROOT / "reports/models/pair_llm_blind.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
+    (W / "result.json" if a.rehearse else ROOT / "reports/models/pair_llm_blind.json").write_text(json.dumps(res, indent=1), encoding="utf-8")
     print(json.dumps(res, indent=1))
