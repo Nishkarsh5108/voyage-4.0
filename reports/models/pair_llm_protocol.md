@@ -77,3 +77,8 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
 ## Changes
 
 - 20 Dec, before any judge was trained: the cheap control is fitted on the same training pairs as the judge, then stacked the same way. The first wording would have given it only the development pairs, which would have been unfair to it.
+- 20 Dec, 06:25, rooms, while the test hotels were still closed: only 601 of the 53,100 room labels in use are pairs that the rules allow to be joined. `scripts/train/pair_llm_rooms_evidence.py`
+  labels 19,785 allowed name pairs with the limits of `canon/verify.py`. Two versions are added for the final comparison: today's features trained on these labels (the control without a language
+  model), and the same with the room judge. Because labels and check now use the same kind of evidence, only hotels whose labels a version never saw count, which the cross-fitting already
+  ensures. The grid of stopping points got finer (0.75, 0.85, 0.93, 0.97, 0.98 added) for every version. The rule that chooses among them did not change.
+- The room judge counts as worth its cost only if it beats that control by the same rule, not only today's model.

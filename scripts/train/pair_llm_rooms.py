@@ -35,6 +35,7 @@ ap.add_argument("--epochs", type=float, default=2)
 ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--rank", type=int, default=16)
 ap.add_argument("--smooth", type=float, default=0.05)
+ap.add_argument("--labels", choices=["all", "real"], default="all", help="all: the labels of room_truth.py; real: those of pair_llm_rooms_evidence.py, pairs the rules allow to be joined")
 ap.add_argument("--seeds", type=int, default=1, help="judges per fold; their scores are averaged, because single runs differ by 2 to 3 points")
 ap.add_argument("--limit", type=int, default=0)
 ap.add_argument("--full", action="store_true", help="train all weights instead of LoRA; for small encoders")
@@ -48,7 +49,8 @@ OFFICIAL = ('<|im_start|>system\nJudge whether the Document meets the requiremen
             "<|im_start|>user\n<Instruct>: Both texts are room names of the hotel {h}. Answer yes only if a guest who books one gets the same room as with the other; bed and view may differ.\n"
             "<Query>: {a}\n<Document>: {b}<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n")
 fold_of = lambda c: int(hashlib.md5(("fold" + c).encode()).hexdigest()[:8], 16) % 3  # noqa: E731  same as room_encoders.py
-P = pd.read_parquet(ROOT / "data/interim/room_pairs.parquet")
+P = pd.read_parquet(ROOT / "data/interim/room_pairs.parquet") if a.labels == "all" else pd.read_parquet(D / "room_evidence_pairs.parquet")
+P["w"] = 1.0 if a.labels == "all" else 1 / P.groupby("family_pair")["y"].transform("size")  # one vote for each pair of families
 N = pd.read_parquet(D / "room_need.parquet")
 P["hotel"] = P["code"].map(N.drop_duplicates("code").set_index("code")["hotel"]).fillna("")
 P["fold"] = P["code"].map(fold_of)
@@ -137,7 +139,7 @@ if a.limit:
 if a.zero:
     m, f = load()
     z = score(m, f, VA)
-    log("as downloaded, threshold hotels: average precision", round(average_precision_score(VA["y"], z), 4), "pairs", len(VA))
+    log("as downloaded, threshold hotels: average precision", round(average_precision_score(VA["y"], z, sample_weight=VA["w"]), 4), "pairs", len(VA))
     raise SystemExit
 for fold in range(3) if a.fold < 0 else [a.fold]:
     done = D / f"room_{a.name}_{fold}.parquet"
@@ -146,6 +148,7 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
         continue
     T = TR[TR["fold"] != fold]
     H, A, B, y = T["hotel"].tolist(), T["name_a"].tolist(), T["name_b"].tolist(), T["y"].to_numpy(np.float32) * (1 - a.smooth) + a.smooth / 2
+    W = T["w"].to_numpy(np.float32) / T["w"].mean()
     Zv, Zn = [], []
     for seed in range(a.seeds):
         m, forward = load(7 + seed)
@@ -166,7 +169,7 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
                         break
                     k = o[s * a.bs:(s + 1) * a.bs]
                     m.train()
-                    loss = torch.nn.functional.binary_cross_entropy_with_logits(forward(*batch([ids[i] for i in k])), torch.from_numpy(y[c[k]]).to(DEV))
+                    loss = torch.nn.functional.binary_cross_entropy_with_logits(forward(*batch([ids[i] for i in k])), torch.from_numpy(y[c[k]]).to(DEV), weight=torch.from_numpy(W[c[k]]).to(DEV))
                     for q in opt.param_groups:
                         q["lr"] = a.lr * min((step + 1) / warm, max(0.02, 0.5 * (1 + math.cos(math.pi * max(0, step - warm) / max(1, steps - warm)))))
                     opt.zero_grad(set_to_none=True)
@@ -177,7 +180,7 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
                     amp.update()
                     step += 1
                     if look and step % look == 0:
-                        log(f"fold {fold} epoch {step * a.bs / len(T):.2f}: threshold hotels, average precision {average_precision_score(VA['y'], score(m, forward, VA)):.4f}, loss {run:.4f}")
+                        log(f"fold {fold} epoch {step * a.bs / len(T):.2f}: threshold hotels, average precision {average_precision_score(VA['y'], score(m, forward, VA), sample_weight=VA['w']):.4f}, loss {run:.4f}")
                     run = 0.98 * run + 0.02 * loss.item() if run else loss.item()
                     if step % 100 == 0 or step == 10:
                         v = step * a.bs / (time.time() - t0)
@@ -188,7 +191,7 @@ for fold in range(3) if a.fold < 0 else [a.fold]:
             continue
         z = score(m, forward, VA)
         Zv.append(z)
-        log(f"fold {fold} seed {seed}: threshold hotels, average precision {average_precision_score(VA['y'], z):.4f}, mean so far {average_precision_score(VA['y'], np.mean(Zv, axis=0)):.4f}")
+        log(f"fold {fold} seed {seed}: threshold hotels, average precision {average_precision_score(VA['y'], z, sample_weight=VA['w']):.4f}, mean so far {average_precision_score(VA['y'], np.mean(Zv, axis=0), sample_weight=VA['w']):.4f}")
         t = time.time()
         Zn.append(score(m, forward, N, both=False))
         log(f"fold {fold} seed {seed}: {len(N):,} pairs read in {time.time() - t:.0f}s")

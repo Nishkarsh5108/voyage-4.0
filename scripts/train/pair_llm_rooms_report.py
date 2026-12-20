@@ -28,6 +28,7 @@ from canon.verify import FAR, MIN_COVER, MIN_SHARED, SAME, SET_MIN, check_hotel 
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--judge", action="append", default=[])
+ap.add_argument("--real", action="append", default=[], help="version trained on the labels of real decisions (pair_llm_rooms_evidence.py): none for today's features alone, or a judge")
 ap.add_argument("--no-e5", action="store_true")
 ap.add_argument("--threshold-only", action="store_true", help="while developing: threshold hotels only, the other hotels stay closed")
 ap.add_argument("--smoke", type=int, default=0, help="only this many labelled hotels, two threads: checks the code, the numbers mean nothing")
@@ -35,7 +36,7 @@ ap.add_argument("--out", default="reports/models/pair_llm_rooms.json")
 a = ap.parse_args()
 T0 = time.time()
 log = lambda *x: print(f"[{time.time() - T0:5.0f}s]", *x, flush=True)  # noqa: E731
-STOPS, LEAST, THREADS = (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 0.95), 0 if a.smoke else 20, 2 if a.smoke else 6  # the rule of room_choose.py: at least 20 checkable merges
+STOPS, LEAST, THREADS = (0.4, 0.5, 0.6, 0.7, 0.75, 0.8, 0.85, 0.9, 0.93, 0.95, 0.97, 0.98), 0 if a.smoke else 20, 2 if a.smoke else 6  # the rule of room_choose.py: at least 20 checkable merges
 bucket = lambda c: int(hashlib.md5(c.encode()).hexdigest()[:8], 16) % 100  # noqa: E731  split of room_truth.py
 fold_of = lambda c: int(hashlib.md5(("fold" + c).encode()).hexdigest()[:8], 16) % 3  # noqa: E731  thirds of room_encoders.py
 R = pd.read_parquet(ROOT / "data/interim/tbo_rooms.parquet", columns=["code", "hotel", "name", "ft", "imgs"])
@@ -45,7 +46,11 @@ if a.smoke:
     few = np.random.default_rng(0).permutation(P["code"].unique())[:a.smoke]
     R, P = R[R["code"].isin(few)], P[P["code"].isin(few)].reset_index(drop=True)
 G = {c: g for c, g in R.groupby("code", sort=True) if g["name"].nunique() > 1}
-JUDGES = sorted({j for x in a.judge for j in x.split("+")})
+E = pd.read_parquet(ROOT / "data/interim/pair_llm/room_evidence_pairs.parquet") if a.real else None
+if a.real:
+    E["fold"] = E["code"].map(fold_of)
+    E["w"] = 1 / E.groupby("family_pair")["y"].transform("size")  # one vote for each pair of families, however many names it has
+JUDGES = sorted({j for x in a.judge + [r for r in a.real if r != "none"] for j in x.split("+")} - {"e5"})
 LOOK: dict = {}
 for j in JUDGES:
     S = [pd.read_parquet(ROOT / f"data/interim/pair_llm/room_{j}_{f}.parquet") for f in range(3)]
@@ -57,7 +62,7 @@ for j in JUDGES:
     for c, x, w, v in zip(code, S[0]["name_a"], S[0]["name_b"], z):
         d.setdefault(c, {})[x, w] = float(v)
     LOOK[j] = d
-if not a.no_e5:
+if not a.no_e5 or any("e5" in x.split("+") for x in a.judge + a.real):
     vn = {n: i for i, n in enumerate(pd.read_parquet(ROOT / "data/interim/room_vec_names.parquet")["name"])}
     V = [np.load(ROOT / f"data/interim/room_vec_{f}.npy", mmap_mode="r") for f in range(3)]
 
@@ -98,21 +103,21 @@ PRM = dict(objective="binary", learning_rate=0.03, num_leaves=31, min_data_in_le
            verbose=-1, seed=7, deterministic=True, force_row_wise=True, num_threads=THREADS)  # as in room_group.py
 
 
-def models(extra):
+def models(extra, P):
     """Model of all training hotels, and three that each leave one third out. Same recipe as room_group.py."""
     H = {c: Hotel(G[c]["hotel"].iloc[0], sorted(G[c]["name"].unique())).prepare(c, extra) for c in sorted(P["code"].unique())}
     at = {c: {n: i for i, n in enumerate(h.names)} for c, h in H.items()}
     Q = P.assign(ia=[at[c][n] for c, n in zip(P["code"], P["name_a"])], ib=[at[c][n] for c, n in zip(P["code"], P["name_b"])]).sort_values(["code", "ia", "ib"], kind="stable").reset_index(drop=True)
     X = np.vstack([H[c].features(g["ia"], g["ib"]) for c, g in Q.groupby("code", sort=True)])
-    y, s, f = Q["y"].to_numpy(), Q["split"].to_numpy(), Q["fold"].to_numpy()
+    y, s, f, w = Q["y"].to_numpy(), Q["split"].to_numpy(), Q["fold"].to_numpy(), Q["w"].to_numpy() if "w" in Q else np.ones(len(Q))
     va, names = s == "val", PAIR_FEATURES + extra
 
     def fit(tr):
-        return lgb.train(PRM, lgb.Dataset(X[tr], y[tr], feature_name=names), 2000, valid_sets=[lgb.Dataset(X[va], y[va])], callbacks=[lgb.early_stopping(80, verbose=False)])
+        return lgb.train(PRM, lgb.Dataset(X[tr], y[tr], weight=w[tr], feature_name=names), 2000, valid_sets=[lgb.Dataset(X[va], y[va], weight=w[va])], callbacks=[lgb.early_stopping(80, verbose=False)])
     full = fit(s == "train")
-    r = {"pair_average_precision_threshold_hotels": round(float(average_precision_score(y[va], full.predict(X[va]))), 4)}
+    r = {"pair_average_precision_threshold_hotels": round(float(average_precision_score(y[va], full.predict(X[va]), sample_weight=w[va])), 4)}
     if not a.threshold_only:
-        r["pair_average_precision_test_hotels"] = round(float(average_precision_score(y[s == "test"], full.predict(X[s == "test"]))), 4)
+        r["pair_average_precision_test_hotels"] = round(float(average_precision_score(y[s == "test"], full.predict(X[s == "test"]), sample_weight=w[s == "test"])), 4)
     return {"full": full, **({} if a.threshold_only else {k: fit((s == "train") & (f != k)) for k in range(3)})}, r
 
 
@@ -187,13 +192,14 @@ def choose(rows):
     return max(ok, key=lambda r: r["names_in_joined_groups"])["stop"] if ok else min((r for r in rows if r["checkable_groups"] >= LEAST), key=lambda r: r["contradicted_share_of_groups"])["stop"]
 
 
-VERSIONS = {"in use": [], **({} if a.no_e5 else {"earlier e5 encoder": ["e5"]}), **{x: x.split("+") for x in a.judge}}
+VERSIONS = {"in use": ([], P), **({} if a.no_e5 else {"earlier e5 encoder": (["e5"], P)}), **{x: (x.split("+"), P) for x in a.judge},
+            **{"today's features, labels of real decisions" if x == "none" else f"{x}, labels of real decisions": ([] if x == "none" else x.split("+"), E) for x in a.real}}
 val = [c for c in G if 60 <= bucket(c) < 75]
 rest = [c for c in G if not 60 <= bucket(c) < 75]
 is_test = np.array([bucket(c) >= 75 for c in rest])
 res, D = {"hotels": {"threshold": len(val), "checked": len(rest), "of_those_test": int(is_test.sum())}, "versions": {}}, {}
-for nme, extra in VERSIONS.items():
-    M, r = models(extra)
+for nme, (extra, labels) in VERSIONS.items():
+    M, r = models(extra, labels)
     rows = [{"stop": t, **total(x)} for t, x in zip(STOPS, run(M, extra, val))]
     r["threshold_hotels"], r["stop"] = rows, choose(rows)
     log(nme, r["pair_average_precision_threshold_hotels"], "stop", r["stop"], [(q["stop"], q["confirmed"], q["contradicted"], q["checkable_groups"], q["contradicted_groups"]) for q in rows])
