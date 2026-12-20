@@ -33,6 +33,7 @@ ap.add_argument("--real", action="append", default=[], help="version trained on 
 ap.add_argument("--no-e5", action="store_true")
 ap.add_argument("--threshold-only", action="store_true", help="while developing: threshold hotels only, the other hotels stay closed")
 ap.add_argument("--ai", action="append", default=[], choices=["first", "second"], help="also compare with the AI judges; the second set once, at the very end")
+ap.add_argument("--fixed", action="append", default=[], metavar="VERSION=STOP", help="stopping point fixed in the protocol instead of chosen, with the --real or --judge name, for example mmbert_real:photos=0.8")
 ap.add_argument("--smoke", type=int, default=0, help="only this many labelled hotels, two threads: checks the code, the numbers mean nothing")
 ap.add_argument("--out", default="reports/models/pair_llm_rooms.json")
 a = ap.parse_args()
@@ -247,20 +248,22 @@ def choose(rows):
     return max(ok, key=lambda r: r["names_in_joined_groups"])["stop"] if ok else min((r for r in rows if r["checkable_groups"] >= LEAST), key=lambda r: r["contradicted_share_of_groups"])["stop"]
 
 
-VERSIONS = {"in use": ([], P), **({} if a.no_e5 else {"earlier e5 encoder": (["e5"], P)}), **{x: (x.split("+"), P) for x in a.judge},
-            **{("today's features" if x.split(":")[0] == "none" else x.split(":")[0]) + ", labels of real decisions" + (", positives by photos" if x.endswith(":photos") else ""):
-               ([] if x.split(":")[0] == "none" else x.split(":")[0].split("+"), E_PHOTO if x.endswith(":photos") else E) for x in a.real}}
 val = [c for c in G if 60 <= bucket(c) < 75]
 twin = pd.read_parquet(ROOT / "data/interim/pair_llm/room_twins.parquet")
 twin = set(twin["code"][twin["mixed"]])  # TBO lists some hotels twice; a copy of a hotel in another part is no fair check
 rest = [c for c in G if not 60 <= bucket(c) < 75 and c not in twin]
 is_test = np.array([bucket(c) >= 75 for c in rest])
+VERSIONS = {"in use": ([], P), **({} if a.no_e5 else {"earlier e5 encoder": (["e5"], P)}), **{x: (x.split("+"), P) for x in a.judge},
+            **{("today's features" if x.split(":")[0] == "none" else x.split(":")[0]) + ", labels of real decisions" + (", positives by photos" if x.endswith(":photos") else ""):
+               ([] if x.split(":")[0] == "none" else x.split(":")[0].split("+"), E_PHOTO if x.endswith(":photos") else E) for x in a.real}}
 VOTES = {w: ai_votes(w) for w in a.ai}
+SHORT = {**{x: x for x in a.judge}, **{x: n for x, n in zip(a.real, [k for k in VERSIONS if "labels of real decisions" in k])}}
+FIXED = {SHORT[k]: float(v) for k, v in (f.rsplit("=", 1) for f in a.fixed)}
 res, D = {"hotels": {"threshold": len(val), "checked": len(rest), "of_those_test": int(is_test.sum()), "left_out_as_twins": sum(c in twin for c in G)}, "versions": {}}, {}
 for nme, (extra, labels) in VERSIONS.items():
     M, r = models(extra, labels)
     rows = [{"stop": t, **total(x)} for t, x in zip(STOPS, run(M, extra, val))]
-    r["threshold_hotels"], r["stop"] = rows, choose(rows)
+    r["threshold_hotels"], r["stop"] = rows, FIXED.get(nme) or choose(rows)
     log(nme, r["pair_average_precision_threshold_hotels"], "stop", r["stop"], [(q["stop"], q["confirmed"], q["contradicted"], q["confirmed_by_photos"], q["both_state_a_size"], q["sizes_far_apart"]) for q in rows])
     if a.ai:
         r["ai_judges"] = {w: {**against_ai(M, extra, r["stop"], v), "not used": lost} for w, (v, lost) in VOTES.items()}
