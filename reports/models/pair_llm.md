@@ -12,7 +12,7 @@ Written by `scripts/train/pair_llm_page.py` from the result files. The rules wer
 
 **TBO's own list: no automatic change.** At today's bar for joining without a person the judge adds nothing, 256 pairs stay 256. At the lower 95% bar it finds 224 more pairs likely. The AI judges had seen 7 of these and support all 7. That is few, so these pairs stay two hotels and are only listed.
 
-**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`). Every veto and address rule stays on top. Rooms are unchanged.
+**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`) and in the demo app's live run (`scripts/build/world_second_look.py`). On TBO's list every veto and address rule stays on top, in the live run the vetoes on names. Rooms are unchanged.
 
 **Correction, 20 Dec:** this page first said 244 pairs. Canon's rules had not been asked about pairs that today's model scores below 0.5. Now they are: 16 of the 244 are forbidden by a rule and 4 are already one hotel through another code.
 

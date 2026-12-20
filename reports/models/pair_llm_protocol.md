@@ -115,7 +115,8 @@ on the test tiles. Against the control without a language model: +0.14 (0.10 to 
 
 ## In use, 20 Dec, and one correction
 
-The hotel part is now in Canon (`canon/pair_llm.py`); the library gives exactly the scores that were tested, on all 108,462 test pairs. In TBO's own list the judge works alone, without the cheap checks, because
+The hotel part is now in Canon (`canon/pair_llm.py`); from the same judge scores the library gives exactly the results that were tested, on all
+108,462 test pairs, and the judge on the laptop, reading each pair once as in the test, decides 6,000 of 6,000 development and threshold pairs as it did on Kaggle. In TBO's own list the judge works alone, without the cheap checks, because
 their rival features transferred less well there. Joining still needs today's bar, so no pair was joined or parted by it.
 
 **Correction:** the 244 extra pairs reported for TBO's list were counted before Canon's vetoes and address rules had been asked about pairs that today's model scores below 0.5, because the build never asked about those.

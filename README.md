@@ -27,7 +27,7 @@ Open http://127.0.0.1:8770/. The server only answers on this computer. It starts
 | **Search** | A saved or live search on TBO's staging API. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel: each room category once, under it one line per rate plan (meals and cancellation) with the best price; pick a bed or view, open a line to see every supplier, or switch to what the suppliers sent |
 | **How cases are settled** | Every room group has a verdict from photos and stated sizes, and a fixed rule acts on it: nothing waits for a person. The model groups by names and sees neither photos nor sizes; while grouping, sizes may only forbid a merge. Press "Look at the evidence" |
 | **Try your own names** | Paste room names. Canon groups them by category, then by meals and cancellation, and shows which word gave which fact |
-| **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine. Below are the benchmarks |
+| **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine, and see which matches only the second look finds. Our language model read the uncertain pairs beforehand, the run looks its answers up. Below are the benchmarks |
 
 The app needs `data/`, which is not in the repository because it holds TBO's catalogue. With access to TBO's staging API (credentials file as described
 in [canon/tbo.py](canon/tbo.py)), rebuild it in this order:
@@ -47,6 +47,7 @@ python -X utf8 scripts/build/room_books.py                   # the room dictiona
 python -X utf8 scripts/build/room_evidence.py                # a verdict for every room group; splits the ones the evidence contradicts
 python -X utf8 scripts/train/room_rules.py                   # checks the rules for room names against photos and sizes
 python -X utf8 scripts/build/world_demo.py --data data/raw/global   # records for the Start button
+python -X utf8 scripts/build/world_second_look.py --data data/raw/global   # the language model's answers for it; without this file the button works as before, without the second look
 ```
 
 `python -m pytest -q tests` checks the behaviour the demo relies on; it needs no data.
