@@ -27,6 +27,7 @@ ap = argparse.ArgumentParser()
 ap.add_argument("mode", choices=["cheap", "dev", "save", "open"])
 ap.add_argument("--judge", action="append", default=[], help="name of a judge, or several joined by + to use them together")
 ap.add_argument("--out", default="")
+ap.add_argument("--rehearse", action="store_true", help="try 'open' without the test tiles: half of the threshold tiles play the test. The sealed files are not read and the numbers mean nothing")
 a = ap.parse_args()
 D = ROOT / "data/interim/pair_llm"
 TODAY = 0.7540075182914734  # 95 % precision on the threshold tiles, reports/models/scale.json
@@ -70,7 +71,7 @@ if a.mode == "cheap":  # the control: a second tree model on the judge's trainin
 P = P.merge(pd.read_parquet(D / "cheap.parquet"), on=["a", "b"], how="left", validate="1:1")
 JUDGES = sorted({j for x in a.judge for j in x.split("+")})
 for j in JUDGES:
-    S = pd.concat([pd.read_parquet(f) for s in (["scores", "sealed_test"] if a.mode == "open" else ["scores"]) if (f := D / f"scores/{j}_{s}.parquet").exists()])
+    S = pd.concat([pd.read_parquet(f) for s in (["scores", "sealed_test"] if a.mode == "open" and not a.rehearse else ["scores"]) if (f := D / f"scores/{j}_{s}.parquet").exists()])
     P = P.merge(S[["a", "b", "logit"]].rename(columns={"logit": j}), on=["a", "b"], how="left", validate="1:1")
 P["lp"] = lgt(P.p)
 y = P.y.to_numpy()
@@ -155,6 +156,10 @@ if a.mode == "save":
             print(nme, out[nme]["bars"])
     f.write_text(json.dumps(out), encoding="utf-8")
     raise SystemExit
+if a.rehearse:
+    half = P.t5.to_numpy()[thr] % 2 == 0
+    thr, te = thr[half], thr[~half]
+    a.out = a.out or "data/interim/pair_llm/rehearsal.json"
 for j in JUDGES:
     miss = P[j].isna().to_numpy() & band
     assert not miss[te].any() and not miss[thr].any() and not miss[fit_all].any(), f"{j}: scores missing"
@@ -165,7 +170,7 @@ for nme, cols in VARIANTS.items():
     res[nme] = measure(y[te], Z[nme], band[te], T[nme])
     print(f"{nme:60}", res[nme], flush=True)
 keep = P.iloc[te][["a", "b", "y", "t5", "p", "band", "f_dist_m"]].reset_index(drop=True)
-pd.concat([keep, pd.DataFrame(Z)], axis=1).to_parquet(D / "final_scores.parquet", index=False)
+pd.concat([keep, pd.DataFrame(Z)], axis=1).to_parquet(D / ("rehearsal_scores.parquet" if a.rehearse else "final_scores.parquet"), index=False)
 tiles = P.t5.to_numpy()[te]
 ut, ti = np.unique(tiles, return_inverse=True)
 rows = [np.flatnonzero(ti == k) for k in range(len(ut))]
