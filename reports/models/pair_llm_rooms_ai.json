@@ -1,0 +1,62 @@
+{
+ "what": "room joins of three versions against the majority of the AI judges (not human labels); stopping points fixed in the protocol before the second set was opened",
+ "versions": {
+  "in use": {
+   "stop": 0.7,
+   "ai_judges": {
+    "first": {
+     "joined, judges agree": 118,
+     "joined, judges do not": 8,
+     "apart, judges agree": 79,
+     "apart, judges would join": 59,
+     "not used": 16
+    },
+    "second": {
+     "joined, judges agree": 149,
+     "joined, judges do not": 19,
+     "apart, judges agree": 74,
+     "apart, judges would join": 36,
+     "not used": 2
+    }
+   }
+  },
+  "today's features, labels of real decisions": {
+   "stop": 0.9,
+   "ai_judges": {
+    "first": {
+     "joined, judges agree": 83,
+     "joined, judges do not": 7,
+     "apart, judges agree": 80,
+     "apart, judges would join": 94,
+     "not used": 16
+    },
+    "second": {
+     "joined, judges agree": 107,
+     "joined, judges do not": 13,
+     "apart, judges agree": 80,
+     "apart, judges would join": 78,
+     "not used": 2
+    }
+   }
+  },
+  "mmbert_real, labels of real decisions, positives by photos": {
+   "stop": 0.8,
+   "ai_judges": {
+    "first": {
+     "joined, judges agree": 96,
+     "joined, judges do not": 6,
+     "apart, judges agree": 81,
+     "apart, judges would join": 81,
+     "not used": 16
+    },
+    "second": {
+     "joined, judges agree": 117,
+     "joined, judges do not": 11,
+     "apart, judges agree": 82,
+     "apart, judges would join": 68,
+     "not used": 2
+    }
+   }
+  }
+ }
+}

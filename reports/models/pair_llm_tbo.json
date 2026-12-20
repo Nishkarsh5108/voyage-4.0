@@ -1,0 +1,709 @@
+{
+ "pairs": 26629,
+ "in_band": 7622,
+ "in_band_and_free_to_decide": 6807,
+ "joined_today": 256,
+ "p_at_least_0.3": 2522,
+ "judges": {
+  "cheap: fields": {
+   "today's bar": {
+    "bar": 0.9872176051139832,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.95 precision on open data": {
+    "bar": 0.7458573547716993,
+    "joined": 565,
+    "new": {
+     "pairs": 309,
+     "phones_agree": 14,
+     "phones_differ": 34
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 66,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 12,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 85,
+      "joined, judges do not": 3,
+      "apart, judges agree": 27,
+      "apart, judges would join": 5,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.98 precision on open data": {
+    "bar": 0.9459081911407126,
+    "joined": 267,
+    "new": {
+     "pairs": 11,
+     "phones_agree": 1,
+     "phones_differ": 2
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 79,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 11,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.99 precision on open data": {
+    "bar": 0.971867920931157,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "today's model daring as much as the 0.95 bar": {
+    "new": {
+     "pairs": 309,
+     "phones_agree": 13,
+     "phones_differ": 39
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 66,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 12,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 83,
+      "joined, judges do not": 3,
+      "apart, judges agree": 27,
+      "apart, judges would join": 7,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   }
+  },
+  "cheap: fields and rivals": {
+   "today's bar": {
+    "bar": 0.9872176051139832,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.95 precision on open data": {
+    "bar": 0.6830638968749201,
+    "joined": 671,
+    "new": {
+     "pairs": 415,
+     "phones_agree": 15,
+     "phones_differ": 32
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 70,
+      "joined, judges do not": 4,
+      "apart, judges agree": 38,
+      "apart, judges would join": 8,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 83,
+      "joined, judges do not": 3,
+      "apart, judges agree": 27,
+      "apart, judges would join": 7,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.98 precision on open data": {
+    "bar": 0.9477139923607252,
+    "joined": 266,
+    "new": {
+     "pairs": 10,
+     "phones_agree": 1,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 77,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.99 precision on open data": {
+    "bar": 0.9739916335678261,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "today's model daring as much as the 0.95 bar": {
+    "new": {
+     "pairs": 415,
+     "phones_agree": 19,
+     "phones_differ": 48
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 67,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 11,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 85,
+      "joined, judges do not": 5,
+      "apart, judges agree": 25,
+      "apart, judges would join": 5,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   }
+  },
+  "student_small": {
+   "today's bar": {
+    "bar": 0.9872176051139832,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.95 precision on open data": {
+    "bar": 0.7422363430828647,
+    "joined": 500,
+    "new": {
+     "pairs": 244,
+     "phones_agree": 18,
+     "phones_differ": 31
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 69,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 9,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 82,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 8,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.98 precision on open data": {
+    "bar": 0.931922638040095,
+    "joined": 257,
+    "new": {
+     "pairs": 1,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.99 precision on open data": {
+    "bar": 0.9751669884638346,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "today's model daring as much as the 0.95 bar": {
+    "new": {
+     "pairs": 244,
+     "phones_agree": 9,
+     "phones_differ": 32
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 66,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 12,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 82,
+      "joined, judges do not": 3,
+      "apart, judges agree": 27,
+      "apart, judges would join": 8,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   }
+  },
+  "student_small, with cheap": {
+   "today's bar": {
+    "bar": 0.9872176051139832,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.95 precision on open data": {
+    "bar": 0.6595738393612791,
+    "joined": 690,
+    "new": {
+     "pairs": 434,
+     "phones_agree": 14,
+     "phones_differ": 23
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 68,
+      "joined, judges do not": 3,
+      "apart, judges agree": 39,
+      "apart, judges would join": 10,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 82,
+      "joined, judges do not": 1,
+      "apart, judges agree": 29,
+      "apart, judges would join": 8,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.98 precision on open data": {
+    "bar": 0.934326228092862,
+    "joined": 261,
+    "new": {
+     "pairs": 5,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 77,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.99 precision on open data": {
+    "bar": 0.980325139858247,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "today's model daring as much as the 0.95 bar": {
+    "new": {
+     "pairs": 434,
+     "phones_agree": 19,
+     "phones_differ": 50
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 68,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 10,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 85,
+      "joined, judges do not": 5,
+      "apart, judges agree": 25,
+      "apart, judges would join": 5,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   }
+  },
+  "judge_4b": {
+   "today's bar": {
+    "bar": 0.9872176051139832,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.95 precision on open data": {
+    "bar": 0.7212313429981608,
+    "joined": 551,
+    "new": {
+     "pairs": 295,
+     "phones_agree": 17,
+     "phones_differ": 36
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 69,
+      "joined, judges do not": 2,
+      "apart, judges agree": 40,
+      "apart, judges would join": 9,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 83,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 7,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.98 precision on open data": {
+    "bar": 0.9365160757918481,
+    "joined": 260,
+    "new": {
+     "pairs": 4,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "0.99 precision on open data": {
+    "bar": 0.9741502474859948,
+    "joined": 256,
+    "new": {
+     "pairs": 0,
+     "phones_agree": 0,
+     "phones_differ": 0
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 65,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 13,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 76,
+      "joined, judges do not": 0,
+      "apart, judges agree": 30,
+      "apart, judges would join": 14,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   },
+   "today's model daring as much as the 0.95 bar": {
+    "new": {
+     "pairs": 295,
+     "phones_agree": 11,
+     "phones_differ": 38
+    },
+    "ai_judges": {
+     "first": {
+      "joined, judges agree": 66,
+      "joined, judges do not": 0,
+      "apart, judges agree": 42,
+      "apart, judges would join": 12,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     },
+     "second": {
+      "joined, judges agree": 83,
+      "joined, judges do not": 3,
+      "apart, judges agree": 27,
+      "apart, judges would join": 7,
+      "cannot tell": 0,
+      "pair not a candidate": 0
+     }
+    }
+   }
+  }
+ },
+ "today": {
+  "joined": {
+   "pairs": 256,
+   "phones_agree": 22,
+   "phones_differ": 22
+  },
+  "ai_judges": {
+   "first": {
+    "joined, judges agree": 65,
+    "joined, judges do not": 0,
+    "apart, judges agree": 42,
+    "apart, judges would join": 13,
+    "cannot tell": 0,
+    "pair not a candidate": 0
+   },
+   "second": {
+    "joined, judges agree": 76,
+    "joined, judges do not": 0,
+    "apart, judges agree": 30,
+    "apart, judges would join": 14,
+    "cannot tell": 0,
+    "pair not a candidate": 0
+   }
+  }
+ }
+}
