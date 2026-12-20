@@ -82,3 +82,4 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
   model), and the same with the room judge. Because labels and check now use the same kind of evidence, only hotels whose labels a version never saw count, which the cross-fitting already
   ensures. The grid of stopping points got finer (0.75, 0.85, 0.93, 0.97, 0.98 added) for every version. The rule that chooses among them did not change.
 - The room judge counts as worth its cost only if it beats that control by the same rule, not only today's model.
+- 20 Dec, 06:30, rooms, test hotels still closed: TBO lists some hotels under two codes. Hotels with a copy in another part (`scripts/train/pair_llm_rooms_twins.py`) are left out of the check, for every version.

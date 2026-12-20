@@ -195,9 +195,11 @@ def choose(rows):
 VERSIONS = {"in use": ([], P), **({} if a.no_e5 else {"earlier e5 encoder": (["e5"], P)}), **{x: (x.split("+"), P) for x in a.judge},
             **{"today's features, labels of real decisions" if x == "none" else f"{x}, labels of real decisions": ([] if x == "none" else x.split("+"), E) for x in a.real}}
 val = [c for c in G if 60 <= bucket(c) < 75]
-rest = [c for c in G if not 60 <= bucket(c) < 75]
+twin = pd.read_parquet(ROOT / "data/interim/pair_llm/room_twins.parquet")
+twin = set(twin["code"][twin["mixed"]])  # TBO lists some hotels twice; a copy of a hotel in another part is no fair check
+rest = [c for c in G if not 60 <= bucket(c) < 75 and c not in twin]
 is_test = np.array([bucket(c) >= 75 for c in rest])
-res, D = {"hotels": {"threshold": len(val), "checked": len(rest), "of_those_test": int(is_test.sum())}, "versions": {}}, {}
+res, D = {"hotels": {"threshold": len(val), "checked": len(rest), "of_those_test": int(is_test.sum()), "left_out_as_twins": sum(c in twin for c in G)}, "versions": {}}, {}
 for nme, (extra, labels) in VERSIONS.items():
     M, r = models(extra, labels)
     rows = [{"stop": t, **total(x)} for t, x in zip(STOPS, run(M, extra, val))]
