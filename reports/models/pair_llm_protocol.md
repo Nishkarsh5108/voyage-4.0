@@ -88,3 +88,10 @@ The 1,666 test hotels are also shown alone and may not point the other way. Pair
   apart is shown.
 - The one room candidate is mmBERT-small trained on the real decisions, on top of today's features, with positives proved by photos. It was chosen on the threshold hotels. Two controls without a
   language model are opened with it: the same labels, and the labels that also accept an agreeing size. The judge is "worth its cost" if it beats the control with the same labels.
+
+## Room result, opened on 20 Dec, 07:34
+
+The room candidate does **not** pass: joins proved by photos rise from 202 to 1,093, but the contradicted share rises from 7.3 % to 8.6 % (range of the difference -2.0 to +4.4 points), and the rule allows no
+rise. Neither control passes either. Anything read from the curve of stopping points after this moment is a lead, not a result.
+- Written down now, before the second set of AI-judge answers is opened: the follow-up setting is the same judge with the stricter stopping point 0.8, and the control (labels of real decisions) with 0.9. The second
+  set may speak for or against them once, at the very end. It cannot turn the "no" above into a "yes".

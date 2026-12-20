@@ -1,0 +1,1939 @@
+{
+ "hotels": {
+  "threshold": 565,
+  "checked": 3068,
+  "of_those_test": 910,
+  "left_out_as_twins": 247
+ },
+ "versions": {
+  "in use": {
+   "pair_average_precision_threshold_hotels": 0.8653,
+   "pair_average_precision_test_hotels": 0.87,
+   "threshold_hotels": [
+    {
+     "stop": 0.4,
+     "names": 24156,
+     "joined_groups": 683,
+     "checkable_groups": 121,
+     "contradicted_groups": 20,
+     "names_in_joined_groups": 6924,
+     "same_words": 647,
+     "same_words_two_sizes": 52,
+     "joins": 1409,
+     "confirmed": 182,
+     "contradicted": 32,
+     "confirmed_by_photos": 106,
+     "both_state_a_size": 177,
+     "sizes_far_apart": 30,
+     "contradicted_share_of_groups": 0.1653,
+     "noise_share": 0.0804,
+     "sizes_far_apart_share": 0.1695,
+     "contradicted_share_of_joins": 0.1495
+    },
+    {
+     "stop": 0.5,
+     "names": 24156,
+     "joined_groups": 536,
+     "checkable_groups": 99,
+     "contradicted_groups": 14,
+     "names_in_joined_groups": 4606,
+     "same_words": 722,
+     "same_words_two_sizes": 55,
+     "joins": 986,
+     "confirmed": 133,
+     "contradicted": 17,
+     "confirmed_by_photos": 89,
+     "both_state_a_size": 120,
+     "sizes_far_apart": 17,
+     "contradicted_share_of_groups": 0.1414,
+     "noise_share": 0.0762,
+     "sizes_far_apart_share": 0.1417,
+     "contradicted_share_of_joins": 0.1133
+    },
+    {
+     "stop": 0.6,
+     "names": 24156,
+     "joined_groups": 403,
+     "checkable_groups": 72,
+     "contradicted_groups": 6,
+     "names_in_joined_groups": 2945,
+     "same_words": 782,
+     "same_words_two_sizes": 61,
+     "joins": 634,
+     "confirmed": 94,
+     "contradicted": 7,
+     "confirmed_by_photos": 60,
+     "both_state_a_size": 84,
+     "sizes_far_apart": 7,
+     "contradicted_share_of_groups": 0.0833,
+     "noise_share": 0.078,
+     "sizes_far_apart_share": 0.0833,
+     "contradicted_share_of_joins": 0.0693
+    },
+    {
+     "stop": 0.7,
+     "names": 24156,
+     "joined_groups": 269,
+     "checkable_groups": 43,
+     "contradicted_groups": 3,
+     "names_in_joined_groups": 1491,
+     "same_words": 866,
+     "same_words_two_sizes": 65,
+     "joins": 382,
+     "confirmed": 47,
+     "contradicted": 4,
+     "confirmed_by_photos": 31,
+     "both_state_a_size": 39,
+     "sizes_far_apart": 4,
+     "contradicted_share_of_groups": 0.0698,
+     "noise_share": 0.0751,
+     "sizes_far_apart_share": 0.1026,
+     "contradicted_share_of_joins": 0.0784
+    },
+    {
+     "stop": 0.75,
+     "names": 24156,
+     "joined_groups": 220,
+     "checkable_groups": 30,
+     "contradicted_groups": 1,
+     "names_in_joined_groups": 1089,
+     "same_words": 889,
+     "same_words_two_sizes": 65,
+     "joins": 283,
+     "confirmed": 32,
+     "contradicted": 2,
+     "confirmed_by_photos": 25,
+     "both_state_a_size": 25,
+     "sizes_far_apart": 2,
+     "contradicted_share_of_groups": 0.0333,
+     "noise_share": 0.0731,
+     "sizes_far_apart_share": 0.08,
+     "contradicted_share_of_joins": 0.0588
+    },
+    {
+     "stop": 0.8,
+     "names": 24156,
+     "joined_groups": 151,
+     "checkable_groups": 23,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 662,
+     "same_words": 907,
+     "same_words_two_sizes": 67,
+     "joins": 192,
+     "confirmed": 23,
+     "contradicted": 0,
+     "confirmed_by_photos": 16,
+     "both_state_a_size": 16,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0739,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.85,
+     "names": 24156,
+     "joined_groups": 97,
+     "checkable_groups": 14,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 337,
+     "same_words": 926,
+     "same_words_two_sizes": 67,
+     "joins": 117,
+     "confirmed": 14,
+     "contradicted": 0,
+     "confirmed_by_photos": 10,
+     "both_state_a_size": 9,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0724,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.9,
+     "names": 24156,
+     "joined_groups": 50,
+     "checkable_groups": 8,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 150,
+     "same_words": 935,
+     "same_words_two_sizes": 67,
+     "joins": 59,
+     "confirmed": 8,
+     "contradicted": 0,
+     "confirmed_by_photos": 7,
+     "both_state_a_size": 6,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0717,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.93,
+     "names": 24156,
+     "joined_groups": 31,
+     "checkable_groups": 4,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 86,
+     "same_words": 938,
+     "same_words_two_sizes": 67,
+     "joins": 33,
+     "confirmed": 4,
+     "contradicted": 0,
+     "confirmed_by_photos": 3,
+     "both_state_a_size": 3,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0714,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.95,
+     "names": 24156,
+     "joined_groups": 24,
+     "checkable_groups": 3,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 63,
+     "same_words": 939,
+     "same_words_two_sizes": 67,
+     "joins": 26,
+     "confirmed": 3,
+     "contradicted": 0,
+     "confirmed_by_photos": 2,
+     "both_state_a_size": 2,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0714,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.97,
+     "names": 24156,
+     "joined_groups": 13,
+     "checkable_groups": 0,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 31,
+     "same_words": 942,
+     "same_words_two_sizes": 67,
+     "joins": 15,
+     "confirmed": 0,
+     "contradicted": 0,
+     "confirmed_by_photos": 0,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.98,
+     "names": 24156,
+     "joined_groups": 7,
+     "checkable_groups": 0,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 15,
+     "same_words": 942,
+     "same_words_two_sizes": 67,
+     "joins": 7,
+     "confirmed": 0,
+     "contradicted": 0,
+     "confirmed_by_photos": 0,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ],
+   "stop": 0.7,
+   "all_checked_hotels": {
+    "names": 190126,
+    "joined_groups": 1985,
+    "checkable_groups": 295,
+    "contradicted_groups": 24,
+    "names_in_joined_groups": 12079,
+    "same_words": 5936,
+    "same_words_two_sizes": 450,
+    "joins": 2911,
+    "confirmed": 344,
+    "contradicted": 27,
+    "confirmed_by_photos": 202,
+    "both_state_a_size": 291,
+    "sizes_far_apart": 24,
+    "contradicted_share_of_groups": 0.0814,
+    "noise_share": 0.0758,
+    "sizes_far_apart_share": 0.0825,
+    "contradicted_share_of_joins": 0.0728
+   },
+   "test_hotels": {
+    "names": 51043,
+    "joined_groups": 606,
+    "checkable_groups": 117,
+    "contradicted_groups": 9,
+    "names_in_joined_groups": 3881,
+    "same_words": 1581,
+    "same_words_two_sizes": 133,
+    "joins": 977,
+    "confirmed": 148,
+    "contradicted": 10,
+    "confirmed_by_photos": 90,
+    "both_state_a_size": 124,
+    "sizes_far_apart": 9,
+    "contradicted_share_of_groups": 0.0769,
+    "noise_share": 0.0841,
+    "sizes_far_apart_share": 0.0726,
+    "contradicted_share_of_joins": 0.0633
+   },
+   "training_hotels_by_models_that_never_saw_them": {
+    "names": 139083,
+    "joined_groups": 1379,
+    "checkable_groups": 178,
+    "contradicted_groups": 15,
+    "names_in_joined_groups": 8198,
+    "same_words": 4355,
+    "same_words_two_sizes": 317,
+    "joins": 1934,
+    "confirmed": 196,
+    "contradicted": 17,
+    "confirmed_by_photos": 112,
+    "both_state_a_size": 167,
+    "sizes_far_apart": 15,
+    "contradicted_share_of_groups": 0.0843,
+    "noise_share": 0.0728,
+    "sizes_far_apart_share": 0.0898,
+    "contradicted_share_of_joins": 0.0798
+   },
+   "all_checked_hotels_by_stop": [
+    {
+     "stop": 0.4,
+     "joined_groups": 5196,
+     "joins": 11558,
+     "confirmed": 1191,
+     "contradicted": 232,
+     "contradicted_share_of_joins": 0.163
+    },
+    {
+     "stop": 0.5,
+     "joined_groups": 4123,
+     "joins": 7811,
+     "confirmed": 826,
+     "contradicted": 151,
+     "contradicted_share_of_joins": 0.1546
+    },
+    {
+     "stop": 0.6,
+     "joined_groups": 3035,
+     "joins": 5056,
+     "confirmed": 564,
+     "contradicted": 84,
+     "contradicted_share_of_joins": 0.1296
+    },
+    {
+     "stop": 0.7,
+     "joined_groups": 1985,
+     "joins": 2911,
+     "confirmed": 344,
+     "contradicted": 27,
+     "contradicted_share_of_joins": 0.0728
+    },
+    {
+     "stop": 0.75,
+     "joined_groups": 1547,
+     "joins": 2189,
+     "confirmed": 278,
+     "contradicted": 22,
+     "contradicted_share_of_joins": 0.0733
+    },
+    {
+     "stop": 0.8,
+     "joined_groups": 1115,
+     "joins": 1516,
+     "confirmed": 212,
+     "contradicted": 14,
+     "contradicted_share_of_joins": 0.0619
+    },
+    {
+     "stop": 0.85,
+     "joined_groups": 728,
+     "joins": 953,
+     "confirmed": 154,
+     "contradicted": 5,
+     "contradicted_share_of_joins": 0.0314
+    },
+    {
+     "stop": 0.9,
+     "joined_groups": 380,
+     "joins": 500,
+     "confirmed": 104,
+     "contradicted": 2,
+     "contradicted_share_of_joins": 0.0189
+    },
+    {
+     "stop": 0.93,
+     "joined_groups": 225,
+     "joins": 276,
+     "confirmed": 71,
+     "contradicted": 2,
+     "contradicted_share_of_joins": 0.0274
+    },
+    {
+     "stop": 0.95,
+     "joined_groups": 149,
+     "joins": 161,
+     "confirmed": 39,
+     "contradicted": 1,
+     "contradicted_share_of_joins": 0.025
+    },
+    {
+     "stop": 0.97,
+     "joined_groups": 77,
+     "joins": 79,
+     "confirmed": 28,
+     "contradicted": 0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.98,
+     "joined_groups": 23,
+     "joins": 23,
+     "confirmed": 7,
+     "contradicted": 0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ]
+  },
+  "today's features, labels of real decisions": {
+   "pair_average_precision_threshold_hotels": 0.923,
+   "pair_average_precision_test_hotels": 0.9202,
+   "threshold_hotels": [
+    {
+     "stop": 0.4,
+     "names": 24156,
+     "joined_groups": 1005,
+     "checkable_groups": 227,
+     "contradicted_groups": 41,
+     "names_in_joined_groups": 15084,
+     "same_words": 410,
+     "same_words_two_sizes": 26,
+     "joins": 4192,
+     "confirmed": 386,
+     "contradicted": 73,
+     "confirmed_by_photos": 218,
+     "both_state_a_size": 349,
+     "sizes_far_apart": 68,
+     "contradicted_share_of_groups": 0.1806,
+     "noise_share": 0.0634,
+     "sizes_far_apart_share": 0.1948,
+     "contradicted_share_of_joins": 0.159
+    },
+    {
+     "stop": 0.5,
+     "names": 24156,
+     "joined_groups": 985,
+     "checkable_groups": 217,
+     "contradicted_groups": 33,
+     "names_in_joined_groups": 14878,
+     "same_words": 429,
+     "same_words_two_sizes": 29,
+     "joins": 3954,
+     "confirmed": 378,
+     "contradicted": 65,
+     "confirmed_by_photos": 216,
+     "both_state_a_size": 334,
+     "sizes_far_apart": 62,
+     "contradicted_share_of_groups": 0.1521,
+     "noise_share": 0.0676,
+     "sizes_far_apart_share": 0.1856,
+     "contradicted_share_of_joins": 0.1467
+    },
+    {
+     "stop": 0.6,
+     "names": 24156,
+     "joined_groups": 960,
+     "checkable_groups": 208,
+     "contradicted_groups": 30,
+     "names_in_joined_groups": 14656,
+     "same_words": 450,
+     "same_words_two_sizes": 32,
+     "joins": 3765,
+     "confirmed": 355,
+     "contradicted": 60,
+     "confirmed_by_photos": 215,
+     "both_state_a_size": 307,
+     "sizes_far_apart": 57,
+     "contradicted_share_of_groups": 0.1442,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.1857,
+     "contradicted_share_of_joins": 0.1446
+    },
+    {
+     "stop": 0.7,
+     "names": 24156,
+     "joined_groups": 924,
+     "checkable_groups": 192,
+     "contradicted_groups": 26,
+     "names_in_joined_groups": 14091,
+     "same_words": 487,
+     "same_words_two_sizes": 37,
+     "joins": 3401,
+     "confirmed": 335,
+     "contradicted": 45,
+     "confirmed_by_photos": 210,
+     "both_state_a_size": 273,
+     "sizes_far_apart": 43,
+     "contradicted_share_of_groups": 0.1354,
+     "noise_share": 0.076,
+     "sizes_far_apart_share": 0.1575,
+     "contradicted_share_of_joins": 0.1184
+    },
+    {
+     "stop": 0.75,
+     "names": 24156,
+     "joined_groups": 892,
+     "checkable_groups": 181,
+     "contradicted_groups": 20,
+     "names_in_joined_groups": 13662,
+     "same_words": 519,
+     "same_words_two_sizes": 41,
+     "joins": 3227,
+     "confirmed": 324,
+     "contradicted": 37,
+     "confirmed_by_photos": 206,
+     "both_state_a_size": 257,
+     "sizes_far_apart": 35,
+     "contradicted_share_of_groups": 0.1105,
+     "noise_share": 0.079,
+     "sizes_far_apart_share": 0.1362,
+     "contradicted_share_of_joins": 0.1025
+    },
+    {
+     "stop": 0.8,
+     "names": 24156,
+     "joined_groups": 846,
+     "checkable_groups": 170,
+     "contradicted_groups": 16,
+     "names_in_joined_groups": 12690,
+     "same_words": 549,
+     "same_words_two_sizes": 42,
+     "joins": 2845,
+     "confirmed": 303,
+     "contradicted": 32,
+     "confirmed_by_photos": 189,
+     "both_state_a_size": 235,
+     "sizes_far_apart": 31,
+     "contradicted_share_of_groups": 0.0941,
+     "noise_share": 0.0765,
+     "sizes_far_apart_share": 0.1319,
+     "contradicted_share_of_joins": 0.0955
+    },
+    {
+     "stop": 0.85,
+     "names": 24156,
+     "joined_groups": 798,
+     "checkable_groups": 152,
+     "contradicted_groups": 13,
+     "names_in_joined_groups": 11768,
+     "same_words": 597,
+     "same_words_two_sizes": 46,
+     "joins": 2351,
+     "confirmed": 221,
+     "contradicted": 24,
+     "confirmed_by_photos": 134,
+     "both_state_a_size": 159,
+     "sizes_far_apart": 23,
+     "contradicted_share_of_groups": 0.0855,
+     "noise_share": 0.0771,
+     "sizes_far_apart_share": 0.1447,
+     "contradicted_share_of_joins": 0.098
+    },
+    {
+     "stop": 0.9,
+     "names": 24156,
+     "joined_groups": 678,
+     "checkable_groups": 104,
+     "contradicted_groups": 4,
+     "names_in_joined_groups": 9170,
+     "same_words": 702,
+     "same_words_two_sizes": 53,
+     "joins": 1337,
+     "confirmed": 114,
+     "contradicted": 7,
+     "confirmed_by_photos": 82,
+     "both_state_a_size": 59,
+     "sizes_far_apart": 7,
+     "contradicted_share_of_groups": 0.0385,
+     "noise_share": 0.0755,
+     "sizes_far_apart_share": 0.1186,
+     "contradicted_share_of_joins": 0.0579
+    },
+    {
+     "stop": 0.93,
+     "names": 24156,
+     "joined_groups": 446,
+     "checkable_groups": 43,
+     "contradicted_groups": 1,
+     "names_in_joined_groups": 4199,
+     "same_words": 839,
+     "same_words_two_sizes": 62,
+     "joins": 654,
+     "confirmed": 49,
+     "contradicted": 1,
+     "confirmed_by_photos": 37,
+     "both_state_a_size": 19,
+     "sizes_far_apart": 1,
+     "contradicted_share_of_groups": 0.0233,
+     "noise_share": 0.0739,
+     "sizes_far_apart_share": 0.0526,
+     "contradicted_share_of_joins": 0.02
+    },
+    {
+     "stop": 0.95,
+     "names": 24156,
+     "joined_groups": 131,
+     "checkable_groups": 4,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 969,
+     "same_words": 928,
+     "same_words_two_sizes": 66,
+     "joins": 151,
+     "confirmed": 6,
+     "contradicted": 0,
+     "confirmed_by_photos": 6,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.97,
+     "names": 24156,
+     "joined_groups": 0,
+     "checkable_groups": 0,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 0,
+     "same_words": 942,
+     "same_words_two_sizes": 67,
+     "joins": 0,
+     "confirmed": 0,
+     "contradicted": 0,
+     "confirmed_by_photos": 0,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.98,
+     "names": 24156,
+     "joined_groups": 0,
+     "checkable_groups": 0,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 0,
+     "same_words": 942,
+     "same_words_two_sizes": 67,
+     "joins": 0,
+     "confirmed": 0,
+     "contradicted": 0,
+     "confirmed_by_photos": 0,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ],
+   "stop": 0.9,
+   "all_checked_hotels": {
+    "names": 190126,
+    "joined_groups": 5594,
+    "checkable_groups": 841,
+    "contradicted_groups": 71,
+    "names_in_joined_groups": 80876,
+    "same_words": 4389,
+    "same_words_two_sizes": 334,
+    "joins": 12451,
+    "confirmed": 1095,
+    "contradicted": 92,
+    "confirmed_by_photos": 697,
+    "both_state_a_size": 719,
+    "sizes_far_apart": 79,
+    "contradicted_share_of_groups": 0.0844,
+    "noise_share": 0.0761,
+    "sizes_far_apart_share": 0.1099,
+    "contradicted_share_of_joins": 0.0775
+   },
+   "test_hotels": {
+    "names": 51043,
+    "joined_groups": 1556,
+    "checkable_groups": 234,
+    "contradicted_groups": 15,
+    "names_in_joined_groups": 20820,
+    "same_words": 1233,
+    "same_words_two_sizes": 110,
+    "joins": 3207,
+    "confirmed": 345,
+    "contradicted": 18,
+    "confirmed_by_photos": 211,
+    "both_state_a_size": 222,
+    "sizes_far_apart": 15,
+    "contradicted_share_of_groups": 0.0641,
+    "noise_share": 0.0892,
+    "sizes_far_apart_share": 0.0676,
+    "contradicted_share_of_joins": 0.0496
+   },
+   "training_hotels_by_models_that_never_saw_them": {
+    "names": 139083,
+    "joined_groups": 4038,
+    "checkable_groups": 607,
+    "contradicted_groups": 56,
+    "names_in_joined_groups": 60056,
+    "same_words": 3156,
+    "same_words_two_sizes": 224,
+    "joins": 9244,
+    "confirmed": 750,
+    "contradicted": 74,
+    "confirmed_by_photos": 486,
+    "both_state_a_size": 497,
+    "sizes_far_apart": 64,
+    "contradicted_share_of_groups": 0.0923,
+    "noise_share": 0.071,
+    "sizes_far_apart_share": 0.1288,
+    "contradicted_share_of_joins": 0.0898
+   },
+   "all_checked_hotels_by_stop": [
+    {
+     "stop": 0.4,
+     "joined_groups": 7914,
+     "joins": 36428,
+     "confirmed": 3441,
+     "contradicted": 589,
+     "contradicted_share_of_joins": 0.1462
+    },
+    {
+     "stop": 0.5,
+     "joined_groups": 7863,
+     "joins": 34691,
+     "confirmed": 3387,
+     "contradicted": 509,
+     "contradicted_share_of_joins": 0.1306
+    },
+    {
+     "stop": 0.6,
+     "joined_groups": 7745,
+     "joins": 31289,
+     "confirmed": 3298,
+     "contradicted": 414,
+     "contradicted_share_of_joins": 0.1115
+    },
+    {
+     "stop": 0.7,
+     "joined_groups": 7495,
+     "joins": 28233,
+     "confirmed": 3127,
+     "contradicted": 342,
+     "contradicted_share_of_joins": 0.0986
+    },
+    {
+     "stop": 0.75,
+     "joined_groups": 7335,
+     "joins": 26318,
+     "confirmed": 2994,
+     "contradicted": 308,
+     "contradicted_share_of_joins": 0.0933
+    },
+    {
+     "stop": 0.8,
+     "joined_groups": 7085,
+     "joins": 22569,
+     "confirmed": 2235,
+     "contradicted": 276,
+     "contradicted_share_of_joins": 0.1099
+    },
+    {
+     "stop": 0.85,
+     "joined_groups": 6621,
+     "joins": 18373,
+     "confirmed": 1683,
+     "contradicted": 183,
+     "contradicted_share_of_joins": 0.0981
+    },
+    {
+     "stop": 0.9,
+     "joined_groups": 5594,
+     "joins": 12451,
+     "confirmed": 1095,
+     "contradicted": 92,
+     "contradicted_share_of_joins": 0.0775
+    },
+    {
+     "stop": 0.93,
+     "joined_groups": 4014,
+     "joins": 6949,
+     "confirmed": 544,
+     "contradicted": 41,
+     "contradicted_share_of_joins": 0.0701
+    },
+    {
+     "stop": 0.95,
+     "joined_groups": 1921,
+     "joins": 2689,
+     "confirmed": 176,
+     "contradicted": 13,
+     "contradicted_share_of_joins": 0.0688
+    },
+    {
+     "stop": 0.97,
+     "joined_groups": 55,
+     "joins": 59,
+     "confirmed": 4,
+     "contradicted": 1,
+     "contradicted_share_of_joins": 0.2
+    },
+    {
+     "stop": 0.98,
+     "joined_groups": 0,
+     "joins": 0,
+     "confirmed": 0,
+     "contradicted": 0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ]
+  },
+  "today's features, labels of real decisions, positives by photos": {
+   "pair_average_precision_threshold_hotels": 0.917,
+   "pair_average_precision_test_hotels": 0.8901,
+   "threshold_hotels": [
+    {
+     "stop": 0.4,
+     "names": 24156,
+     "joined_groups": 968,
+     "checkable_groups": 200,
+     "contradicted_groups": 27,
+     "names_in_joined_groups": 14492,
+     "same_words": 462,
+     "same_words_two_sizes": 34,
+     "joins": 3421,
+     "confirmed": 336,
+     "contradicted": 46,
+     "confirmed_by_photos": 215,
+     "both_state_a_size": 273,
+     "sizes_far_apart": 44,
+     "contradicted_share_of_groups": 0.135,
+     "noise_share": 0.0736,
+     "sizes_far_apart_share": 0.1612,
+     "contradicted_share_of_joins": 0.1204
+    },
+    {
+     "stop": 0.5,
+     "names": 24156,
+     "joined_groups": 935,
+     "checkable_groups": 184,
+     "contradicted_groups": 23,
+     "names_in_joined_groups": 13937,
+     "same_words": 494,
+     "same_words_two_sizes": 39,
+     "joins": 3193,
+     "confirmed": 320,
+     "contradicted": 42,
+     "confirmed_by_photos": 210,
+     "both_state_a_size": 253,
+     "sizes_far_apart": 40,
+     "contradicted_share_of_groups": 0.125,
+     "noise_share": 0.0789,
+     "sizes_far_apart_share": 0.1581,
+     "contradicted_share_of_joins": 0.116
+    },
+    {
+     "stop": 0.6,
+     "names": 24156,
+     "joined_groups": 906,
+     "checkable_groups": 176,
+     "contradicted_groups": 21,
+     "names_in_joined_groups": 13217,
+     "same_words": 523,
+     "same_words_two_sizes": 39,
+     "joins": 2813,
+     "confirmed": 294,
+     "contradicted": 39,
+     "confirmed_by_photos": 193,
+     "both_state_a_size": 230,
+     "sizes_far_apart": 37,
+     "contradicted_share_of_groups": 0.1193,
+     "noise_share": 0.0746,
+     "sizes_far_apart_share": 0.1609,
+     "contradicted_share_of_joins": 0.1171
+    },
+    {
+     "stop": 0.7,
+     "names": 24156,
+     "joined_groups": 855,
+     "checkable_groups": 168,
+     "contradicted_groups": 15,
+     "names_in_joined_groups": 12405,
+     "same_words": 558,
+     "same_words_two_sizes": 42,
+     "joins": 2368,
+     "confirmed": 242,
+     "contradicted": 27,
+     "confirmed_by_photos": 170,
+     "both_state_a_size": 167,
+     "sizes_far_apart": 25,
+     "contradicted_share_of_groups": 0.0893,
+     "noise_share": 0.0753,
+     "sizes_far_apart_share": 0.1497,
+     "contradicted_share_of_joins": 0.1004
+    },
+    {
+     "stop": 0.75,
+     "names": 24156,
+     "joined_groups": 840,
+     "checkable_groups": 161,
+     "contradicted_groups": 14,
+     "names_in_joined_groups": 11934,
+     "same_words": 584,
+     "same_words_two_sizes": 47,
+     "joins": 2054,
+     "confirmed": 202,
+     "contradicted": 20,
+     "confirmed_by_photos": 145,
+     "both_state_a_size": 126,
+     "sizes_far_apart": 18,
+     "contradicted_share_of_groups": 0.087,
+     "noise_share": 0.0805,
+     "sizes_far_apart_share": 0.1429,
+     "contradicted_share_of_joins": 0.0901
+    },
+    {
+     "stop": 0.8,
+     "names": 24156,
+     "joined_groups": 807,
+     "checkable_groups": 145,
+     "contradicted_groups": 9,
+     "names_in_joined_groups": 11275,
+     "same_words": 612,
+     "same_words_two_sizes": 47,
+     "joins": 1756,
+     "confirmed": 173,
+     "contradicted": 13,
+     "confirmed_by_photos": 125,
+     "both_state_a_size": 97,
+     "sizes_far_apart": 13,
+     "contradicted_share_of_groups": 0.0621,
+     "noise_share": 0.0768,
+     "sizes_far_apart_share": 0.134,
+     "contradicted_share_of_joins": 0.0699
+    },
+    {
+     "stop": 0.85,
+     "names": 24156,
+     "joined_groups": 743,
+     "checkable_groups": 125,
+     "contradicted_groups": 7,
+     "names_in_joined_groups": 10435,
+     "same_words": 649,
+     "same_words_two_sizes": 50,
+     "joins": 1447,
+     "confirmed": 135,
+     "contradicted": 10,
+     "confirmed_by_photos": 99,
+     "both_state_a_size": 68,
+     "sizes_far_apart": 10,
+     "contradicted_share_of_groups": 0.056,
+     "noise_share": 0.077,
+     "sizes_far_apart_share": 0.1471,
+     "contradicted_share_of_joins": 0.069
+    },
+    {
+     "stop": 0.9,
+     "names": 24156,
+     "joined_groups": 612,
+     "checkable_groups": 81,
+     "contradicted_groups": 4,
+     "names_in_joined_groups": 8038,
+     "same_words": 735,
+     "same_words_two_sizes": 60,
+     "joins": 1005,
+     "confirmed": 89,
+     "contradicted": 6,
+     "confirmed_by_photos": 71,
+     "both_state_a_size": 37,
+     "sizes_far_apart": 6,
+     "contradicted_share_of_groups": 0.0494,
+     "noise_share": 0.0816,
+     "sizes_far_apart_share": 0.1622,
+     "contradicted_share_of_joins": 0.0632
+    },
+    {
+     "stop": 0.93,
+     "names": 24156,
+     "joined_groups": 494,
+     "checkable_groups": 60,
+     "contradicted_groups": 2,
+     "names_in_joined_groups": 6144,
+     "same_words": 794,
+     "same_words_two_sizes": 62,
+     "joins": 715,
+     "confirmed": 64,
+     "contradicted": 2,
+     "confirmed_by_photos": 54,
+     "both_state_a_size": 18,
+     "sizes_far_apart": 2,
+     "contradicted_share_of_groups": 0.0333,
+     "noise_share": 0.0781,
+     "sizes_far_apart_share": 0.1111,
+     "contradicted_share_of_joins": 0.0303
+    },
+    {
+     "stop": 0.95,
+     "names": 24156,
+     "joined_groups": 356,
+     "checkable_groups": 36,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 4138,
+     "same_words": 848,
+     "same_words_two_sizes": 64,
+     "joins": 454,
+     "confirmed": 40,
+     "contradicted": 0,
+     "confirmed_by_photos": 35,
+     "both_state_a_size": 7,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0755,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.97,
+     "names": 24156,
+     "joined_groups": 160,
+     "checkable_groups": 13,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 1999,
+     "same_words": 905,
+     "same_words_two_sizes": 65,
+     "joins": 192,
+     "confirmed": 17,
+     "contradicted": 0,
+     "confirmed_by_photos": 16,
+     "both_state_a_size": 1,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0718,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.98,
+     "names": 24156,
+     "joined_groups": 72,
+     "checkable_groups": 4,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 938,
+     "same_words": 925,
+     "same_words_two_sizes": 67,
+     "joins": 79,
+     "confirmed": 4,
+     "contradicted": 0,
+     "confirmed_by_photos": 4,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0724,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ],
+   "stop": 0.8,
+   "all_checked_hotels": {
+    "names": 190126,
+    "joined_groups": 6177,
+    "checkable_groups": 984,
+    "contradicted_groups": 96,
+    "names_in_joined_groups": 89082,
+    "same_words": 4041,
+    "same_words_two_sizes": 301,
+    "joins": 12800,
+    "confirmed": 1201,
+    "contradicted": 120,
+    "confirmed_by_photos": 831,
+    "both_state_a_size": 729,
+    "sizes_far_apart": 102,
+    "contradicted_share_of_groups": 0.0976,
+    "noise_share": 0.0745,
+    "sizes_far_apart_share": 0.1399,
+    "contradicted_share_of_joins": 0.0908
+   },
+   "test_hotels": {
+    "names": 51043,
+    "joined_groups": 1830,
+    "checkable_groups": 338,
+    "contradicted_groups": 32,
+    "names_in_joined_groups": 26229,
+    "same_words": 1023,
+    "same_words_two_sizes": 88,
+    "joins": 4102,
+    "confirmed": 432,
+    "contradicted": 32,
+    "confirmed_by_photos": 286,
+    "both_state_a_size": 263,
+    "sizes_far_apart": 27,
+    "contradicted_share_of_groups": 0.0947,
+    "noise_share": 0.086,
+    "sizes_far_apart_share": 0.1027,
+    "contradicted_share_of_joins": 0.069
+   },
+   "training_hotels_by_models_that_never_saw_them": {
+    "names": 139083,
+    "joined_groups": 4347,
+    "checkable_groups": 646,
+    "contradicted_groups": 64,
+    "names_in_joined_groups": 62853,
+    "same_words": 3018,
+    "same_words_two_sizes": 213,
+    "joins": 8698,
+    "confirmed": 769,
+    "contradicted": 88,
+    "confirmed_by_photos": 545,
+    "both_state_a_size": 466,
+    "sizes_far_apart": 75,
+    "contradicted_share_of_groups": 0.0991,
+    "noise_share": 0.0706,
+    "sizes_far_apart_share": 0.1609,
+    "contradicted_share_of_joins": 0.1027
+   },
+   "all_checked_hotels_by_stop": [
+    {
+     "stop": 0.4,
+     "joined_groups": 7713,
+     "joins": 27254,
+     "confirmed": 2605,
+     "contradicted": 374,
+     "contradicted_share_of_joins": 0.1255
+    },
+    {
+     "stop": 0.5,
+     "joined_groups": 7593,
+     "joins": 24801,
+     "confirmed": 2328,
+     "contradicted": 326,
+     "contradicted_share_of_joins": 0.1228
+    },
+    {
+     "stop": 0.6,
+     "joined_groups": 7403,
+     "joins": 21824,
+     "confirmed": 2000,
+     "contradicted": 272,
+     "contradicted_share_of_joins": 0.1197
+    },
+    {
+     "stop": 0.7,
+     "joined_groups": 7037,
+     "joins": 18212,
+     "confirmed": 1714,
+     "contradicted": 208,
+     "contradicted_share_of_joins": 0.1082
+    },
+    {
+     "stop": 0.75,
+     "joined_groups": 6701,
+     "joins": 15762,
+     "confirmed": 1500,
+     "contradicted": 178,
+     "contradicted_share_of_joins": 0.1061
+    },
+    {
+     "stop": 0.8,
+     "joined_groups": 6177,
+     "joins": 12800,
+     "confirmed": 1201,
+     "contradicted": 120,
+     "contradicted_share_of_joins": 0.0908
+    },
+    {
+     "stop": 0.85,
+     "joined_groups": 5378,
+     "joins": 9950,
+     "confirmed": 944,
+     "contradicted": 87,
+     "contradicted_share_of_joins": 0.0844
+    },
+    {
+     "stop": 0.9,
+     "joined_groups": 4103,
+     "joins": 6741,
+     "confirmed": 642,
+     "contradicted": 50,
+     "contradicted_share_of_joins": 0.0723
+    },
+    {
+     "stop": 0.93,
+     "joined_groups": 2708,
+     "joins": 4326,
+     "confirmed": 416,
+     "contradicted": 25,
+     "contradicted_share_of_joins": 0.0567
+    },
+    {
+     "stop": 0.95,
+     "joined_groups": 1801,
+     "joins": 2710,
+     "confirmed": 260,
+     "contradicted": 18,
+     "contradicted_share_of_joins": 0.0647
+    },
+    {
+     "stop": 0.97,
+     "joined_groups": 1010,
+     "joins": 1404,
+     "confirmed": 129,
+     "contradicted": 10,
+     "contradicted_share_of_joins": 0.0719
+    },
+    {
+     "stop": 0.98,
+     "joined_groups": 554,
+     "joins": 693,
+     "confirmed": 64,
+     "contradicted": 3,
+     "contradicted_share_of_joins": 0.0448
+    }
+   ]
+  },
+  "mmbert_real, labels of real decisions, positives by photos": {
+   "pair_average_precision_threshold_hotels": 0.9371,
+   "pair_average_precision_test_hotels": 0.9284,
+   "threshold_hotels": [
+    {
+     "stop": 0.4,
+     "names": 24156,
+     "joined_groups": 968,
+     "checkable_groups": 209,
+     "contradicted_groups": 29,
+     "names_in_joined_groups": 14474,
+     "same_words": 458,
+     "same_words_two_sizes": 33,
+     "joins": 3496,
+     "confirmed": 348,
+     "contradicted": 46,
+     "confirmed_by_photos": 218,
+     "both_state_a_size": 280,
+     "sizes_far_apart": 43,
+     "contradicted_share_of_groups": 0.1388,
+     "noise_share": 0.0721,
+     "sizes_far_apart_share": 0.1536,
+     "contradicted_share_of_joins": 0.1168
+    },
+    {
+     "stop": 0.5,
+     "names": 24156,
+     "joined_groups": 937,
+     "checkable_groups": 197,
+     "contradicted_groups": 21,
+     "names_in_joined_groups": 14018,
+     "same_words": 489,
+     "same_words_two_sizes": 36,
+     "joins": 3243,
+     "confirmed": 298,
+     "contradicted": 33,
+     "confirmed_by_photos": 204,
+     "both_state_a_size": 218,
+     "sizes_far_apart": 31,
+     "contradicted_share_of_groups": 0.1066,
+     "noise_share": 0.0736,
+     "sizes_far_apart_share": 0.1422,
+     "contradicted_share_of_joins": 0.0997
+    },
+    {
+     "stop": 0.6,
+     "names": 24156,
+     "joined_groups": 915,
+     "checkable_groups": 186,
+     "contradicted_groups": 18,
+     "names_in_joined_groups": 13515,
+     "same_words": 517,
+     "same_words_two_sizes": 38,
+     "joins": 2997,
+     "confirmed": 271,
+     "contradicted": 26,
+     "confirmed_by_photos": 188,
+     "both_state_a_size": 187,
+     "sizes_far_apart": 25,
+     "contradicted_share_of_groups": 0.0968,
+     "noise_share": 0.0735,
+     "sizes_far_apart_share": 0.1337,
+     "contradicted_share_of_joins": 0.0875
+    },
+    {
+     "stop": 0.7,
+     "names": 24156,
+     "joined_groups": 882,
+     "checkable_groups": 171,
+     "contradicted_groups": 11,
+     "names_in_joined_groups": 12924,
+     "same_words": 548,
+     "same_words_two_sizes": 40,
+     "joins": 2447,
+     "confirmed": 226,
+     "contradicted": 13,
+     "confirmed_by_photos": 162,
+     "both_state_a_size": 129,
+     "sizes_far_apart": 12,
+     "contradicted_share_of_groups": 0.0643,
+     "noise_share": 0.073,
+     "sizes_far_apart_share": 0.093,
+     "contradicted_share_of_joins": 0.0544
+    },
+    {
+     "stop": 0.75,
+     "names": 24156,
+     "joined_groups": 841,
+     "checkable_groups": 156,
+     "contradicted_groups": 8,
+     "names_in_joined_groups": 12278,
+     "same_words": 581,
+     "same_words_two_sizes": 42,
+     "joins": 2120,
+     "confirmed": 200,
+     "contradicted": 9,
+     "confirmed_by_photos": 137,
+     "both_state_a_size": 113,
+     "sizes_far_apart": 8,
+     "contradicted_share_of_groups": 0.0513,
+     "noise_share": 0.0723,
+     "sizes_far_apart_share": 0.0708,
+     "contradicted_share_of_joins": 0.0431
+    },
+    {
+     "stop": 0.8,
+     "names": 24156,
+     "joined_groups": 785,
+     "checkable_groups": 140,
+     "contradicted_groups": 5,
+     "names_in_joined_groups": 11517,
+     "same_words": 625,
+     "same_words_two_sizes": 47,
+     "joins": 1811,
+     "confirmed": 169,
+     "contradicted": 5,
+     "confirmed_by_photos": 119,
+     "both_state_a_size": 80,
+     "sizes_far_apart": 4,
+     "contradicted_share_of_groups": 0.0357,
+     "noise_share": 0.0752,
+     "sizes_far_apart_share": 0.05,
+     "contradicted_share_of_joins": 0.0287
+    },
+    {
+     "stop": 0.85,
+     "names": 24156,
+     "joined_groups": 706,
+     "checkable_groups": 114,
+     "contradicted_groups": 4,
+     "names_in_joined_groups": 10090,
+     "same_words": 675,
+     "same_words_two_sizes": 51,
+     "joins": 1409,
+     "confirmed": 136,
+     "contradicted": 4,
+     "confirmed_by_photos": 100,
+     "both_state_a_size": 59,
+     "sizes_far_apart": 4,
+     "contradicted_share_of_groups": 0.0351,
+     "noise_share": 0.0756,
+     "sizes_far_apart_share": 0.0678,
+     "contradicted_share_of_joins": 0.0286
+    },
+    {
+     "stop": 0.9,
+     "names": 24156,
+     "joined_groups": 546,
+     "checkable_groups": 73,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 7605,
+     "same_words": 767,
+     "same_words_two_sizes": 58,
+     "joins": 887,
+     "confirmed": 84,
+     "contradicted": 0,
+     "confirmed_by_photos": 73,
+     "both_state_a_size": 16,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0756,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.93,
+     "names": 24156,
+     "joined_groups": 447,
+     "checkable_groups": 57,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 5898,
+     "same_words": 804,
+     "same_words_two_sizes": 60,
+     "joins": 589,
+     "confirmed": 62,
+     "contradicted": 0,
+     "confirmed_by_photos": 58,
+     "both_state_a_size": 7,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0746,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.95,
+     "names": 24156,
+     "joined_groups": 343,
+     "checkable_groups": 43,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 4264,
+     "same_words": 843,
+     "same_words_two_sizes": 61,
+     "joins": 411,
+     "confirmed": 46,
+     "contradicted": 0,
+     "confirmed_by_photos": 45,
+     "both_state_a_size": 2,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0724,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.97,
+     "names": 24156,
+     "joined_groups": 48,
+     "checkable_groups": 3,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 484,
+     "same_words": 935,
+     "same_words_two_sizes": 67,
+     "joins": 52,
+     "confirmed": 3,
+     "contradicted": 0,
+     "confirmed_by_photos": 3,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0717,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    },
+    {
+     "stop": 0.98,
+     "names": 24156,
+     "joined_groups": 0,
+     "checkable_groups": 0,
+     "contradicted_groups": 0,
+     "names_in_joined_groups": 0,
+     "same_words": 942,
+     "same_words_two_sizes": 67,
+     "joins": 0,
+     "confirmed": 0,
+     "contradicted": 0,
+     "confirmed_by_photos": 0,
+     "both_state_a_size": 0,
+     "sizes_far_apart": 0,
+     "contradicted_share_of_groups": 0.0,
+     "noise_share": 0.0711,
+     "sizes_far_apart_share": 0.0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ],
+   "stop": 0.7,
+   "all_checked_hotels": {
+    "names": 190126,
+    "joined_groups": 6970,
+    "checkable_groups": 1246,
+    "contradicted_groups": 115,
+    "names_in_joined_groups": 110564,
+    "same_words": 3344,
+    "same_words_two_sizes": 251,
+    "joins": 19422,
+    "confirmed": 1843,
+    "contradicted": 174,
+    "confirmed_by_photos": 1093,
+    "both_state_a_size": 1266,
+    "sizes_far_apart": 151,
+    "contradicted_share_of_groups": 0.0923,
+    "noise_share": 0.0751,
+    "sizes_far_apart_share": 0.1193,
+    "contradicted_share_of_joins": 0.0863
+   },
+   "test_hotels": {
+    "names": 51043,
+    "joined_groups": 1974,
+    "checkable_groups": 374,
+    "contradicted_groups": 29,
+    "names_in_joined_groups": 29781,
+    "same_words": 892,
+    "same_words_two_sizes": 83,
+    "joins": 5785,
+    "confirmed": 713,
+    "contradicted": 36,
+    "confirmed_by_photos": 365,
+    "both_state_a_size": 500,
+    "sizes_far_apart": 31,
+    "contradicted_share_of_groups": 0.0775,
+    "noise_share": 0.093,
+    "sizes_far_apart_share": 0.062,
+    "contradicted_share_of_joins": 0.0481
+   },
+   "training_hotels_by_models_that_never_saw_them": {
+    "names": 139083,
+    "joined_groups": 4996,
+    "checkable_groups": 872,
+    "contradicted_groups": 86,
+    "names_in_joined_groups": 80783,
+    "same_words": 2452,
+    "same_words_two_sizes": 168,
+    "joins": 13637,
+    "confirmed": 1130,
+    "contradicted": 138,
+    "confirmed_by_photos": 728,
+    "both_state_a_size": 766,
+    "sizes_far_apart": 120,
+    "contradicted_share_of_groups": 0.0986,
+    "noise_share": 0.0685,
+    "sizes_far_apart_share": 0.1567,
+    "contradicted_share_of_joins": 0.1088
+   },
+   "all_checked_hotels_by_stop": [
+    {
+     "stop": 0.4,
+     "joined_groups": 7700,
+     "joins": 26251,
+     "confirmed": 2459,
+     "contradicted": 338,
+     "contradicted_share_of_joins": 0.1208
+    },
+    {
+     "stop": 0.5,
+     "joined_groups": 7526,
+     "joins": 24568,
+     "confirmed": 2332,
+     "contradicted": 279,
+     "contradicted_share_of_joins": 0.1069
+    },
+    {
+     "stop": 0.6,
+     "joined_groups": 7320,
+     "joins": 22450,
+     "confirmed": 2127,
+     "contradicted": 229,
+     "contradicted_share_of_joins": 0.0972
+    },
+    {
+     "stop": 0.7,
+     "joined_groups": 6970,
+     "joins": 19422,
+     "confirmed": 1843,
+     "contradicted": 174,
+     "contradicted_share_of_joins": 0.0863
+    },
+    {
+     "stop": 0.75,
+     "joined_groups": 6687,
+     "joins": 17286,
+     "confirmed": 1591,
+     "contradicted": 136,
+     "contradicted_share_of_joins": 0.0787
+    },
+    {
+     "stop": 0.8,
+     "joined_groups": 6297,
+     "joins": 14675,
+     "confirmed": 1330,
+     "contradicted": 104,
+     "contradicted_share_of_joins": 0.0725
+    },
+    {
+     "stop": 0.85,
+     "joined_groups": 5684,
+     "joins": 11770,
+     "confirmed": 1045,
+     "contradicted": 72,
+     "contradicted_share_of_joins": 0.0645
+    },
+    {
+     "stop": 0.9,
+     "joined_groups": 4575,
+     "joins": 7945,
+     "confirmed": 681,
+     "contradicted": 30,
+     "contradicted_share_of_joins": 0.0422
+    },
+    {
+     "stop": 0.93,
+     "joined_groups": 3668,
+     "joins": 5585,
+     "confirmed": 490,
+     "contradicted": 11,
+     "contradicted_share_of_joins": 0.022
+    },
+    {
+     "stop": 0.95,
+     "joined_groups": 2690,
+     "joins": 3636,
+     "confirmed": 320,
+     "contradicted": 7,
+     "contradicted_share_of_joins": 0.0214
+    },
+    {
+     "stop": 0.97,
+     "joined_groups": 673,
+     "joins": 809,
+     "confirmed": 73,
+     "contradicted": 2,
+     "contradicted_share_of_joins": 0.0267
+    },
+    {
+     "stop": 0.98,
+     "joined_groups": 137,
+     "joins": 177,
+     "confirmed": 16,
+     "contradicted": 0,
+     "contradicted_share_of_joins": 0.0
+    }
+   ]
+  }
+ },
+ "against_in_use": {
+  "today's features, labels of real decisions": {
+   "all_checked_hotels": {
+    "confirmed_joins": {
+     "difference": 751,
+     "range_95": [
+      622.0,
+      881.0
+     ]
+    },
+    "contradicted_share": {
+     "difference": 0.0047,
+     "range_95": [
+      -0.0325,
+      0.0345
+     ]
+    },
+    "joins_proved_by_photos": {
+     "difference": 495,
+     "range_95": [
+      410.0,
+      583.0
+     ]
+    },
+    "sizes_far_apart_share": {
+     "difference": 0.0274,
+     "range_95": [
+      -0.0176,
+      0.068
+     ]
+    }
+   },
+   "test_hotels": {
+    "confirmed_joins": {
+     "difference": 197,
+     "range_95": [
+      128.0,
+      286.0
+     ]
+    },
+    "contradicted_share": {
+     "difference": -0.0137,
+     "range_95": [
+      -0.0854,
+      0.0295
+     ]
+    },
+    "joins_proved_by_photos": {
+     "difference": 121,
+     "range_95": [
+      81.0,
+      165.0
+     ]
+    },
+    "sizes_far_apart_share": {
+     "difference": -0.005,
+     "range_95": [
+      -0.0964,
+      0.0591
+     ]
+    }
+   },
+   "better_by_the_protocol": false
+  },
+  "today's features, labels of real decisions, positives by photos": {
+   "all_checked_hotels": {
+    "confirmed_joins": {
+     "difference": 857,
+     "range_95": [
+      728.0,
+      995.0
+     ]
+    },
+    "contradicted_share": {
+     "difference": 0.018,
+     "range_95": [
+      -0.0191,
+      0.0482
+     ]
+    },
+    "joins_proved_by_photos": {
+     "difference": 629,
+     "range_95": [
+      536.975,
+      724.0
+     ]
+    },
+    "sizes_far_apart_share": {
+     "difference": 0.0574,
+     "range_95": [
+      0.0083,
+      0.1024
+     ]
+    }
+   },
+   "test_hotels": {
+    "confirmed_joins": {
+     "difference": 284,
+     "range_95": [
+      210.0,
+      369.0
+     ]
+    },
+    "contradicted_share": {
+     "difference": 0.0057,
+     "range_95": [
+      -0.0611,
+      0.0468
+     ]
+    },
+    "joins_proved_by_photos": {
+     "difference": 196,
+     "range_95": [
+      148.0,
+      253.0
+     ]
+    },
+    "sizes_far_apart_share": {
+     "difference": 0.0301,
+     "range_95": [
+      -0.0545,
+      0.0908
+     ]
+    }
+   },
+   "better_by_the_protocol": false
+  },
+  "mmbert_real, labels of real decisions, positives by photos": {
+   "all_checked_hotels": {
+    "confirmed_joins": {
+     "difference": 1499,
+     "range_95": [
+      1193.0,
+      1911.0
+     ]
+    },
+    "contradicted_share": {
+     "difference": 0.0135,
+     "range_95": [
+      -0.02,
+      0.0437
+     ]
+    },
+    "joins_proved_by_photos": {
+     "difference": 891,
+     "range_95": [
+      770.0,
+      1013.0
+     ]
+    },
+    "sizes_far_apart_share": {
+     "difference": 0.0368,
+     "range_95": [
+      -0.0057,
+      0.0861
+     ]
+    }
+   },
+   "test_hotels": {
+    "confirmed_joins": {
+     "difference": 565,
+     "range_95": [
+      321.0,
+      979.0
+     ]
+    },
+    "contradicted_share": {
+     "difference": -0.0152,
+     "range_95": [
+      -0.0754,
+      0.0231
+     ]
+    },
+    "joins_proved_by_photos": {
+     "difference": 275,
+     "range_95": [
+      212.0,
+      350.0
+     ]
+    },
+    "sizes_far_apart_share": {
+     "difference": -0.0106,
+     "range_95": [
+      -0.0782,
+      0.0562
+     ]
+    }
+   },
+   "better_by_the_protocol": false
+  }
+ },
+ "against_the_control": {
+  "mmbert_real, labels of real decisions, positives by photos": {
+   "today's features, labels of real decisions": {
+    "all_checked_hotels": {
+     "confirmed_joins": {
+      "difference": 748,
+      "range_95": [
+       516.975,
+       1088.025
+      ]
+     },
+     "contradicted_share": {
+      "difference": 0.0088,
+      "range_95": [
+       -0.0091,
+       0.0293
+      ]
+     },
+     "joins_proved_by_photos": {
+      "difference": 396,
+      "range_95": [
+       318.0,
+       483.025
+      ]
+     },
+     "sizes_far_apart_share": {
+      "difference": 0.0094,
+      "range_95": [
+       -0.0176,
+       0.0444
+      ]
+     }
+    },
+    "test_hotels": {
+     "confirmed_joins": {
+      "difference": 368,
+      "range_95": [
+       170.975,
+       712.05
+      ]
+     },
+     "contradicted_share": {
+      "difference": -0.0015,
+      "range_95": [
+       -0.0281,
+       0.0301
+      ]
+     },
+     "joins_proved_by_photos": {
+      "difference": 154,
+      "range_95": [
+       106.0,
+       209.0
+      ]
+     },
+     "sizes_far_apart_share": {
+      "difference": -0.0056,
+      "range_95": [
+       -0.0471,
+       0.0535
+      ]
+     }
+    },
+    "better_by_the_protocol": false
+   },
+   "today's features, labels of real decisions, positives by photos": {
+    "all_checked_hotels": {
+     "confirmed_joins": {
+      "difference": 642,
+      "range_95": [
+       405.0,
+       1014.025
+      ]
+     },
+     "contradicted_share": {
+      "difference": -0.0045,
+      "range_95": [
+       -0.0271,
+       0.0212
+      ]
+     },
+     "joins_proved_by_photos": {
+      "difference": 262,
+      "range_95": [
+       199.0,
+       329.0
+      ]
+     },
+     "sizes_far_apart_share": {
+      "difference": -0.0206,
+      "range_95": [
+       -0.0586,
+       0.0256
+      ]
+     }
+    },
+    "test_hotels": {
+     "confirmed_joins": {
+      "difference": 281,
+      "range_95": [
+       84.0,
+       641.1
+      ]
+     },
+     "contradicted_share": {
+      "difference": -0.0209,
+      "range_95": [
+       -0.0425,
+       0.0066
+      ]
+     },
+     "joins_proved_by_photos": {
+      "difference": 79,
+      "range_95": [
+       47.0,
+       114.0
+      ]
+     },
+     "sizes_far_apart_share": {
+      "difference": -0.0407,
+      "range_95": [
+       -0.0737,
+       0.0107
+      ]
+     }
+    },
+    "better_by_the_protocol": false
+   }
+  }
+ }
+}
