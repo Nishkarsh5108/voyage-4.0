@@ -41,7 +41,7 @@ def search(q: dict) -> dict:
         if res is None:
             raise ValueError(f"There is no saved search for {city}. Use a live search.")
     answers = E.simulate(res, n) if n > 1 else E.answers(res)
-    cards, ms = E.merge(answers)
+    cards, ms = E.merge(answers, res["adults"])
     sid = f"s{int(time.time() * 1000)}"
     with LOCK:
         SEARCHES[sid] = {"cards": {str(c[1]): c for c in cards}, "at": time.time()}
@@ -50,11 +50,11 @@ def search(q: dict) -> dict:
     rows = [(sup, c, rs) for sup, hs in answers for c, rs in hs]
     out = []
     for price, cid, rooms in cards[:200]:
-        offers = [o for _, _, vs, _ in rooms for _, os in vs for o in os]
-        out.append({**_hotel(cid), "from": price, "rooms": len(rooms), "offers": len(offers), "suppliers": len({o[1] for o in offers}), "first": [r[1] for r in rooms[:3]]})
+        offers = [o for _, _, ps, _ in rooms for _, os in ps for o in os]
+        out.append({**_hotel(cid), "from": price, "rooms": len(rooms), "plans": sum(len(r[2]) for r in rooms), "offers": len(offers), "suppliers": len({o[1] for o in offers}), "first": [r[1] for r in rooms[:3]]})
     return {"id": sid, "city": city, "checkin": res["checkin"], "checkout": res["checkout"], "adults": res["adults"], "mode": q.get("mode", "saved"), "wait_s": res["wall_s"],
             "hotels_asked": res["hotels_asked"], "suppliers": n, "merge_ms": ms, "before": {"hotel_answers": len(rows), "offers": sum(len(r[2]) for r in rows)},
-            "after": {"hotels": len(cards), "rooms": sum(len(c[2]) for c in cards)}, "cards": out}
+            "after": {"hotels": len(cards), "rooms": sum(len(c[2]) for c in cards), "plans": sum(len(r[2]) for c in cards for r in c[2])}, "cards": out}
 
 
 def hotel(q: dict) -> dict:
@@ -65,12 +65,14 @@ def hotel(q: dict) -> dict:
     B = E.cat.books[cid]
     ev = E.evidence.get(cid, {})
     out = []
-    for price, title, vs, f in rooms:
+    for price, title, ps, f in rooms:
         v = ev.get(f)
-        out.append({"room": title, "family": f, "from": price, "verdict": "vague" if title.endswith("type not stated") else v["verdict"] if v else "unseen", "merged": v["names"] if v else 0, "versions": [
-            {"version": t, "offers": [{"supplier": sup, "price": p, "name": r[0], "meal": r[2].replace("_", " "), "refundable": r[3]} for p, sup, r in os]} for t, os in vs]})
-    raw = [r[0] for _, _, vs, _ in rooms for _, os in vs for _, _, r in os]
-    return {**_hotel(cid), "rooms": out, "raw_names": raw, "match": E.hotel_evidence(cid), "static": {"names": len(B.by_name), "rooms": len(B.family_titles)}}
+        out.append({"room": title, "family": f, "from": price, "verdict": "vague" if title.endswith("type not stated") else v["verdict"] if v else "unseen", "merged": v["names"] if v else 0,
+                    "sizes": E.sizes(cid, f), "photo": E.photo(cid, f), "plans": [
+                        {"meals": m, "cancel": c, "offers": [{"supplier": sup, "price": p, "name": r[0], "version": E.cat.bed_and_view(cid, r[0]), "until": r[5], "sent": " / ".join(x for x in (str(r[2] or "").replace("_", " "),
+                         {True: "refundable", False: "not refundable"}.get(r[3], "")) if x)} for p, sup, r in os]} for (m, c), os in ps]})
+    raw = [f"{r[0]}  |  {r[2] or ''}  |  {'' if r[3] is None else 'refundable' if r[3] else 'not refundable'}" for _, _, ps, _ in rooms for _, os in ps for _, _, r in os]
+    return {**_hotel(cid), "rooms": out, "raw_names": raw, "match": E.hotel_evidence(cid), "static": {"names": E.listed.get(cid, 0), "rooms": len(B.family_titles)}}
 
 
 def scale(_q) -> dict:
@@ -82,18 +84,11 @@ def scale(_q) -> dict:
     return out
 
 
-GET = {"/api/status": lambda q: {"hotels": len(E.hotels), "canonical": len(E.codes), "names": sum(len(b.by_name) for b in E.cat.books.values()), "loaded_s": E.loaded_s},
-       "/api/search": search, "/api/hotel": hotel, "/api/evidence": lambda q: E.room_evidence(q["cid"], int(q["family"])), "/api/queue": lambda q: E.queue(), "/api/scale": scale, "/api/world": lambda q: E.world}
+GET = {"/api/status": lambda q: {"hotels": len(E.hotels), "canonical": len(E.codes), "names": sum(E.listed.values()), "loaded_s": E.loaded_s},
+       "/api/search": search, "/api/hotel": hotel, "/api/evidence": lambda q: E.room_evidence(q["cid"], int(q["family"])), "/api/examples": lambda q: E.examples(), "/api/scale": scale, "/api/world": lambda q: E.world}
 
 
-def _decide(b):
-    if b.get("says") not in ("same", "different", "unsure"):
-        raise ValueError("says must be same, different or unsure")
-    E.decide(b["cid"], int(b["family"]), b["says"])
-    return {"ok": True}
-
-
-POST = {"/api/try": lambda b: E.try_rooms(str(b.get("hotel", ""))[:200], [str(x)[:300] for x in b.get("names", [])]), "/api/decide": _decide, "/api/world": lambda b: E.world_start()}
+POST = {"/api/try": lambda b: E.try_rooms(str(b.get("hotel", ""))[:200], [str(x)[:300] for x in b.get("names", [])]), "/api/world": lambda b: E.world_start()}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -154,5 +149,5 @@ if __name__ == "__main__":
     port = ap.parse_args().port
     print("loading the catalogue ...", flush=True)
     E = Engine()
-    print(f"{len(E.hotels):,} TBO hotels, {sum(len(b.by_name) for b in E.cat.books.values()):,} room names loaded in {E.loaded_s} s\nCanon is running at http://127.0.0.1:{port}/", flush=True)
+    print(f"{len(E.hotels):,} TBO hotels, {sum(E.listed.values()):,} room names loaded in {E.loaded_s} s\nCanon is running at http://127.0.0.1:{port}/", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

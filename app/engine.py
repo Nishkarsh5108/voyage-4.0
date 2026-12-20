@@ -2,7 +2,7 @@
 
 Prices come from TBO's staging Search API, live or from a saved answer. TBO returns one merged stream and never names a supplier, so the
 many-supplier view is a simulation, marked as such everywhere: each simulated supplier sells a random part of the same hotels, under its own codes,
-with room names taken from that hotel's real TBO list and prices near the real ones.
+with room names taken from that hotel's real TBO list, prices near the real ones, and meals and cancellation written in its own way.
 """
 from __future__ import annotations
 
@@ -17,12 +17,14 @@ import re
 import threading
 import time
 from collections import defaultdict
+from functools import lru_cache
 from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from canon.plans import NO_CANCEL, NO_MEALS, terms
 from canon.roomgroup import split_perks
 from canon.rooms import parse_room
 from canon.scale import FEATURES, HotelIndex, veto
@@ -30,7 +32,10 @@ from canon.serve import Catalogue, build_book, to_json
 
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = {"dubai": 115936, "delhi": 130443}
-DECISIONS = ROOT / "data/processed/app_decisions.jsonl"
+# how simulated suppliers write the same terms: (room only, breakfast) in the meal field, or nothing there and everything in the room name
+STYLES = [("Room_Only", "BreakFast"), ("RO", "BB"), ("Without breakfast", "Bed & Breakfast"), None]
+
+_terms = lru_cache(maxsize=None)(terms)
 
 
 def _plain(v) -> str:
@@ -39,7 +44,15 @@ def _plain(v) -> str:
         return "yes" if v else "no"
     if isinstance(v, (list, tuple, set)):
         return ", ".join(_plain(x) for x in v)
-    return {"BB": "breakfast", "RO": "room only", "HB": "half board", "FB": "full board", "AI": "all inclusive"}.get(str(v), str(v).replace("_", " ").replace("+", " and "))
+    return {"BB": "breakfast", "RO": "room only", "HB": "half board", "FB": "full board", "AI": "all inclusive", "partial": "partly"}.get(str(v), str(v).replace("_", " ").replace("+", " and "))
+
+
+def free_until(room: dict) -> str:
+    """The last day on which an offer can be cancelled free of charge, as TBO's own policy steps give it; empty for a non-refundable offer."""
+    if not room.get("IsRefundable"):
+        return ""
+    first = min((dt.datetime.strptime(c["FromDate"], "%d-%m-%Y %H:%M:%S") for c in room.get("CancelPolicies") or [] if c["CancellationCharge"] > 0), default=None)
+    return (first - dt.timedelta(seconds=1)).date().isoformat() if first else ""
 
 
 def _jl(p):
@@ -62,6 +75,7 @@ class Engine:
                     self.hotels[str(h["HotelCode"])] = {
                         "city": city, "name": h.get("HotelName") or "", "stars": int(h.get("HotelRating") or 0), "address": re.sub(r"\s+", " ", h.get("Address") or "").strip(" ,"),
                         "lat": float(lat or 0), "lon": float(lon or 0), "image": img, "phone": h.get("PhoneNumber") or "", "web": h.get("HotelWebsiteUrl") or ""}
+        self.remember()
         self.codes = defaultdict(list)                               # canonical id -> its TBO codes
         for c, h in self.hotels.items():
             cid = self.cat.hotels.setdefault(("tbo", c), c)
@@ -74,11 +88,7 @@ class Engine:
         self.rules = lgb.Booster(model_file=str(G / "model_rules.lgb"))
         self.lock = threading.Lock()
         self.world: dict = {}
-        self.decisions = {}
-        if DECISIONS.exists():
-            for line in DECISIONS.read_text(encoding="utf-8").splitlines():
-                d = json.loads(line)
-                self.decisions[(d["cid"], d["family"])] = d
+        self.splits = [(cid, f, new) for cid, f, new in D.get("splits", [])]   # merges undone by the evidence, see scripts/build/room_evidence.py
         self.try_rooms("Warm up", ["Deluxe Room", "DLX KING RM", "Deluxe Suite", "Superior Twin Room"])  # compiles the pair features once
         g = np.random.default_rng(0)
         I = HotelIndex(np.array([f"hotel {i % 40}" for i in range(200)], dtype=object), 25 + g.random(200) * .01, 55 + g.random(200) * .01, (np.arange(200) % 2).astype(np.int16), np.zeros(200, dtype=np.uint64))
@@ -87,6 +97,12 @@ class Engine:
         gc.collect()
         gc.freeze()                                                  # the tables never change shape: keep the collector from walking them during a search
         self.loaded_s = round(time.time() - t, 1)
+
+    def remember(self) -> None:
+        """What TBO's catalogue lists, kept before the first search. The dictionaries take in every name a search brings, invented ones too, so the
+        simulation and the counts must not read them later: it would sell its own inventions again, and one search would differ from the next."""
+        self.listed = {cid: len(B.by_name) for cid, B in self.cat.books.items()}
+        self.sold = {cid: self._sold(cid) for cid in self.cat.books}
 
     # ------------------------------------------------------------------------------------------------ search
     def saved(self, city: str):
@@ -97,7 +113,7 @@ class Engine:
         """One real search on TBO's staging API: the `hotels` best known hotels of the city, 100 codes per request, four requests at a time."""
         from canon.tbo import TBOHotelClient
         codes = [c for c, h in self.hotels.items() if h["city"] == city and h["name"]]
-        codes.sort(key=lambda c: (-len(self.cat.books[self.cat.hotels[("tbo", c)]].by_name) if self.cat.hotels[("tbo", c)] in self.cat.books else 0, c))
+        codes.sort(key=lambda c: (-self.listed.get(self.cat.hotels[("tbo", c)], 0), c))
         co = (dt.date.fromisoformat(checkin) + dt.timedelta(days=nights)).isoformat()
         c = TBOHotelClient(timeout=40)
         t = time.perf_counter()
@@ -106,42 +122,51 @@ class Engine:
 
     @staticmethod
     def answers(res: dict):
-        return [("tbo", [(str(h["HotelCode"]), [(r["Name"][0], r["TotalFare"], r["MealType"], r["IsRefundable"], "") for r in h["Rooms"]]) for h in res["results"]])]
+        return [("tbo", [(str(h["HotelCode"]), [(r["Name"][0], r["TotalFare"], r["MealType"], r["IsRefundable"], "", free_until(r)) for r in h["Rooms"]]) for h in res["results"]])]
 
     def simulate(self, res: dict, suppliers: int, seed: int = 5):
         """The same city answered by more suppliers. Hotels and room names are real, who sells what at which price is invented."""
         rnd, out = random.Random(seed), self.answers(res)
         live = [(c, [r[1] for r in rs]) for c, rs in out[0][1]]
-        names = {c: self._sold(self.cat.hotels.get(("tbo", c))) for c, _ in live}
+        deadlines = [r[5] for _, rs in out[0][1] for r in rs if r[5]]
+        names = {c: self.sold.get(self.cat.hotels.get(("tbo", c)), []) for c, _ in live}
         for s in range(2, suppliers + 1):
-            sup, hs = f"supplier {s:02d}", []
+            sup, hs, style = f"supplier {s:02d}", [], STYLES[s % len(STYLES)]
             for c, prices in live:
                 if rnd.random() > 0.55 or not names.get(c):
                     continue
                 own = f"{s:02d}-{c}"
                 self.cat.hotels[(sup, own)] = self.cat.hotels[("tbo", c)]
-                hs.append((own, [(rnd.choice(names[c]), round(rnd.choice(prices) * rnd.uniform(.9, 1.15), 2), rnd.choice(("Room_Only", "BreakFast")), rnd.random() < .6, "")
-                                 for _ in range(rnd.randint(2, 6))]))
+                offers = []
+                for _ in range(rnd.randint(2, 6)):
+                    name, bb, free = rnd.choice(names[c]), rnd.random() < .5, rnd.random() < .6
+                    price, until = round(rnd.choice(prices) * rnd.uniform(.9, 1.15) * (1.08 if bb else 1) * (1.06 if free else 1), 2), rnd.choice(deadlines) if free and deadlines else ""
+                    if style:
+                        offers.append((name, price, style[bb], free, "", until))
+                    else:
+                        if any(_terms(name)):                        # a few names of the catalogue state terms themselves: adding others would contradict them
+                            continue
+                        offers.append((f"{name} - {'BB' if bb else 'RO'} - {'Refundable' if free else 'NRF'}", price, "", None, "", until))
+                if offers:
+                    hs.append((own, offers))
             out.append((sup, hs))
         return out
 
     def _sold(self, cid, rooms: int = 8) -> list:
         """Names of the hotel's main rooms: the `rooms` room types that TBO's catalogue lists under the most names."""
-        B = self.cat.books.get(cid)
-        if B is None:
-            return []
+        B = self.cat.books[cid]
         by = defaultdict(set)
         for n, s in B.by_name.items():
             if not B.family_titles[B.slots[s][0]].endswith("type not stated"):
                 by[B.slots[s][0]].add(n)
         return sorted(n for _, ns in sorted(by.items(), key=lambda z: (-len(z[1]), z[0]))[:rooms] for n in ns)
 
-    def merge(self, answers) -> tuple[list, float]:
+    def merge(self, answers, guests: int = 2) -> tuple[list, float]:
         with self.lock:
-            self.cat.merge(answers)                                  # first sight of new names; the second pass is the steady state
+            self.cat.merge(answers, guests)                          # first sight of new names; the second pass is the steady state
             t = time.perf_counter()
-            cards = self.cat.merge(answers)
-            to_json(cards, self.cat.names)
+            cards = self.cat.merge(answers, guests)
+            to_json(cards, self.cat)
             return cards, 1000 * (time.perf_counter() - t)
 
     # ------------------------------------------------------------------------------------------------ evidence
@@ -152,8 +177,7 @@ class Engine:
             return {}
         title = B.family_titles[family]
         out = {"title": title, "verdict": "vague" if title.endswith("type not stated") else "unseen", "names": 0, "parts": [], "links": [], "against": [], "inside": []}
-        d = self.decisions.get((cid, family))
-        out["decision"] = d and {"says": d["says"], "at": d["at"]}
+        out["split_from"] = next((B.family_titles[f] for c, f, new in self.splits if c == cid and new == family), "")
         if not v:
             ns = [n for n, s in B.by_name.items() if B.slots[s][0] == family]
             out["names"], out["parts"] = len(ns), [{"names": ns[:12], "more": max(0, len(ns) - 12), "size": 0, "photos": []}]
@@ -190,25 +214,34 @@ class Engine:
                             for r in P.itertuples()]
         return out
 
-    def decide(self, cid, family: int, says: str) -> None:
-        d = {"cid": cid, "family": family, "says": says, "at": dt.datetime.now().isoformat(timespec="seconds")}
-        self.decisions[(cid, family)] = d
-        with open(DECISIONS, "a", encoding="utf-8") as fh:
-            fh.write(json.dumps(d) + "\n")
+    def sizes(self, cid, family: int) -> list:
+        """The stated sizes of a category as [smallest, largest] in square feet; empty when nobody states one."""
+        v = self.evidence.get(cid, {}).get(family)
+        if not v:
+            return []
+        z = [q["size"] for q in v["parts"] if q["size"]] + [x[0] for _, lo, hi in v["inside"] for x in (lo, hi)]
+        return [round(min(z)), round(max(z))] if z else []
 
-    def queue(self, n: int = 60) -> dict:
-        """Groups for a person, most offers affected first: evidence against, then merges that only the names support."""
-        rows = []
+    def photo(self, cid, family: int) -> str:
+        """A photo that only this category carries (hotel-wide pictures were left out when the evidence was built)."""
+        v = self.evidence.get(cid, {}).get(family)
+        n = defaultdict(int)
+        for q in v["parts"] if v else ():
+            for u in q["photos"]:
+                n[u] += 1
+        return min(n, key=lambda u: (-n[u], u)) if n else ""
+
+    def examples(self, n: int = 12) -> dict:
+        """Real groups for each rule that settles a case by itself, the ones with most catalogue entries first."""
+        pick: dict = defaultdict(list)
+        split = {(c, f) for c, f, _ in self.splits} | {(c, new) for c, _, new in self.splits}
         for cid, H in self.evidence.items():
             for f, v in H.items():
-                if v["verdict"] in ("conflict", "names_only") and (cid, f) not in self.decisions:
-                    rows.append((v["verdict"] != "conflict", -v["entries"], cid, f, v))
-        rows.sort(key=lambda r: r[:4])
-        tot = {k: sum(r[4]["verdict"] == k for r in rows) for k in ("conflict", "names_only")}
-        pick = [r for r in rows if not r[0]][:n // 2] + [r for r in rows if r[0]][:n // 2]
-        return {"open": tot, "decided": len(self.decisions), "items": [
-            {"cid": c, "family": f, "hotel": self.cat.names.get(c, ""), "room": self.cat.books[c].family_titles[f], "verdict": v["verdict"], "names": v["names"], "entries": v["entries"]}
-            for _, _, c, f, v in pick]}
+                k = "conflict" if (cid, f) in split else v["verdict"] if v["verdict"] != "single" else None
+                if k:
+                    pick[k].append((-v["entries"], cid, f, v))
+        return {k: [{"cid": c, "family": f, "hotel": self.cat.names.get(c, ""), "room": self.cat.books[c].family_titles[f], "names": v["names"], "entries": v["entries"]}
+                    for _, c, f, v in sorted(rows, key=lambda r: r[:3])[:n]] for k, rows in pick.items()}
 
     # ------------------------------------------------------------------------------------------------ the world, now
     def world_start(self) -> dict:
@@ -266,6 +299,7 @@ class Engine:
         rooms = defaultdict(lambda: defaultdict(list))
         for n in names:
             f, v = B.slots[B.by_name[n.lower()]]
-            rooms[f][v].append({"name": n, "facts": self.facts(n)})
+            m, c = terms(n)
+            rooms[f][v].append({"name": n, "facts": self.facts(n), "plan": [m or NO_MEALS, c or NO_CANCEL]})
         return {"ms": ms, "names": len(names), "rooms": [{"room": B.family_titles[f], "versions": [{"version": v, "names": x} for v, x in vs.items()]}
                                                          for f, vs in sorted(rooms.items(), key=lambda z: (B.family_titles[z[0]].endswith("not stated"), z[0]))]}

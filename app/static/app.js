@@ -1,7 +1,7 @@
 "use strict";
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)], view = $("#view"), why = $("#why");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
-const n0 = x => Math.round(x).toLocaleString("en-IN"), pct = (x, d = 1) => (100 * x).toFixed(d) + "%", ms = x => x < 10 ? x.toFixed(1) : n0(x);
+const n0 = x => Math.round(x).toLocaleString("en-US"), pct = (x, d = 1) => (100 * x).toFixed(d) + "%", ms = x => x < 10 ? x.toFixed(1) : n0(x);
 const plural = (k, one, many) => `${n0(k)} ${k === 1 ? one : many || one + "s"}`;
 const usd = x => "$" + Number(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const VERDICT = {
@@ -9,7 +9,8 @@ const VERDICT = {
   facts: ["Same room facts", "Every name states the same room type, class, bedrooms and capacity, and no size speaks against it."],
   sizes: ["Sizes agree", "The wording differs and no photos are shared, but the stated sizes agree within 8%."],
   names_only: ["Names only", "The wording differs and there are no photos or sizes to check with. The model decided alone."],
-  conflict: ["Evidence against", "The names match, but the stated sizes say these may be two rooms. A person has to decide."],
+  conflict: ["Split again", "The model had joined different wordings, but the stated sizes or the photos speak against it. The rule takes them apart: when in doubt, two categories."],
+  two_sizes: ["Two sizes stated", "Every name says the same, but suppliers state clearly different sizes. No name could tell a guest which is meant, so it stays one category and shows the whole range."],
   single: ["One name", "Only one supplier name, so nothing was merged."],
   vague: ["Type not stated", "The supplier did not say which room this is. Canon shows it as it is and never guesses."],
   unseen: ["New in this search", "These names are not in the prepared dictionary and were placed by the rules. The next offline run checks them against photos and sizes."]
@@ -26,6 +27,8 @@ const chip = v => `<span class="tag ${v}">${VERDICT[v][0]}</span>`;
 const stars = k => k ? `<span class="stars" aria-label="${k} star${k > 1 ? "s" : ""}">${"★".repeat(k)}</span>` : "";
 const pic = u => u ? `<img class="pic" loading="lazy" alt="" src="${esc(u)}">` : `<span class="pic"></span>`;
 const facts = L => L && L.length ? `<p class="fx">${L.map(x => `<span><code>${esc(x.words)}</code> ${esc(x.fact)}: ${esc(x.value)}</span>`).join(" ")}</p>` : "";
+const day = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+const size = z => !z.length ? "" : z[0] === z[1] ? `${n0(z[0])} sq ft (${n0(z[0] * .0929)} m²)` : `${n0(z[0])} to ${n0(z[1])} sq ft`;
 const S = { form: { city: "dubai", checkin: "2027-01-20", nights: 2, adults: 2, mode: "saved", hotels: 400, suppliers: 1 }, res: null, shown: 25 };
 
 // ---------------------------------------------------------------------------------------------- search
@@ -64,13 +67,13 @@ function searchPage() {
 function results() {
   const r = S.res;
   const card = (c, i) => `<button class="hotel" data-i="${i}">${pic(c.image)}<span><h3>${esc(c.name)} ${stars(c.stars)}</h3><span class="addr quiet small">${esc(c.address)}</span>
-    <span class="tags"><span class="tag">${plural(c.rooms, "room")}</span><span class="tag">${plural(c.offers, "offer")}</span>${c.suppliers > 1 ? `<span class="tag">${c.suppliers} suppliers</span>` : ""}${c.codes > 1 ? `<span class="tag good">${c.codes} TBO codes joined</span>` : ""}</span>
+    <span class="tags"><span class="tag">${plural(c.rooms, "room category", "room categories")}</span><span class="tag">${plural(c.plans, "rate plan")}</span><span class="tag">${plural(c.offers, "offer")}</span>${c.suppliers > 1 ? `<span class="tag">${c.suppliers} suppliers</span>` : ""}${c.codes > 1 ? `<span class="tag good">${c.codes} TBO codes joined</span>` : ""}</span>
     <span class="quiet small">${c.first.map(esc).join(", ")}${c.rooms > 3 ? " and more" : ""}</span></span><span class="price"><span class="quiet small">from</span><b>${usd(c.from)}</b></span></button>`;
   $("#out").innerHTML = `<div class="sum"><div><b>${n0(r.before.offers)}</b><span>offers in ${plural(r.before.hotel_answers, "hotel answer")}</span></div>
-    <div><b>${n0(r.after.hotels)}</b><span>hotels, each shown once</span></div><div><b>${n0(r.after.rooms)}</b><span>rooms, each once per hotel</span></div>
+    <div><b>${n0(r.after.hotels)}</b><span>hotels, each shown once</span></div><div><b>${n0(r.after.rooms)}</b><span>room categories with ${n0(r.after.plans)} rate plans</span></div>
     <div><b>${ms(r.merge_ms)} ms</b><span>to merge everything, one core</span></div></div>
     <p class="quiet small">${esc(r.city[0].toUpperCase() + r.city.slice(1))}, ${esc(r.checkin)} to ${esc(r.checkout)}, ${plural(r.adults, "adult")}. ${r.mode === "live" ? `TBO answered for ${n0(r.hotels_asked)} hotel codes in ${r.wait_s.toFixed(1)} s.` : "Prices saved from a search on TBO's staging API."}
-    ${r.suppliers > 1 ? `<span class="tag sim">${r.suppliers - 1} simulated</span> The extra suppliers sell real hotels under real room names. Who sells what, and at which price, is invented.` : ""}</p>
+    ${r.suppliers > 1 ? `<span class="tag sim">${r.suppliers - 1} simulated</span> The extra suppliers sell real hotels under real room names. Who sells what, at which price and on which terms is invented.` : ""}</p>
     ${r.cards.slice(0, S.shown).map(card).join("")}${r.cards.length > S.shown ? `<button class="btn plain" id="more">Show more hotels</button>` : ""}`;
   for (const b of $$(".hotel")) b.onclick = () => { location.hash = "#/hotel/" + encodeURIComponent(r.cards[+b.dataset.i].cid); };
   if ($("#more")) $("#more").onclick = () => { S.shown += 25; results(); };
@@ -82,22 +85,33 @@ async function hotelPage(cid) {
   view.innerHTML = `<p class="wait">Opening the hotel.</p>`;
   let h;
   try { h = await api("/api/hotel?" + new URLSearchParams({ search: S.res.id, cid })); } catch (e) { S.res = null; view.innerHTML = fail(e) + `<a href="#/search">Back to the search</a>`; return; }
-  const total = h.rooms.reduce((a, r) => a + r.versions.reduce((b, v) => b + v.offers.length, 0), 0);
+  const total = h.rooms.reduce((a, r) => a + r.plans.reduce((b, p) => b + p.offers.length, 0), 0), lines = h.rooms.reduce((a, r) => a + r.plans.length, 0);
   view.innerHTML = `<a href="#/search">Back to all hotels</a><div class="head">${pic(h.image)}<div><h1>${esc(h.name)}</h1>${stars(h.stars)}<p class="quiet">${esc(h.address)}</p>
     ${h.codes > 1 ? `<button class="btn plain" id="same">Why are ${h.codes} TBO codes one hotel?</button>` : ""}
-    <p class="small quiet" style="margin-top:10px">TBO's catalogue lists ${plural(h.static.names, "room name")} for this hotel. Canon reads them as ${plural(h.static.rooms, "room")}.</p></div></div>
-    <div class="seg" role="group" aria-label="View"><button data-m="canon">Canon: ${plural(h.rooms.length, "room")}</button><button data-m="raw">As suppliers sent it: ${plural(total, "line")}</button></div><div id="rooms" style="margin-top:14px"></div>`;
-  const room = (r, i) => `<section class="room"><header><h3>${esc(r.room)}</h3>${chip(r.verdict)}<button class="link" data-why="${i}">${r.merged > 1 ? `Why are ${n0(r.merged)} names one room?` : "How was this read?"}</button></header>
-    ${r.versions.map((v, j) => `<div class="ver"><span>${esc(v.version)}</span><button class="link small" data-v="${i}-${j}">${plural(v.offers.length, "offer")}</button><b>${usd(v.offers[0].price)}</b></div><div class="offers" id="o${i}-${j}" hidden></div>`).join("")}</section>`;
+    <p class="small quiet" style="margin-top:10px">TBO's catalogue lists ${plural(h.static.names, "room name")} for this hotel. Canon reads them as ${plural(h.static.rooms, "room category", "room categories")}.</p></div></div>
+    <div class="seg" role="group" aria-label="View"><button data-m="canon">Canon: ${plural(h.rooms.length, "category", "categories")}, ${plural(lines, "rate plan")}</button><button data-m="raw">As suppliers sent it: ${plural(total, "line")}</button></div><div id="rooms" style="margin-top:14px"></div>`;
+  const NO_BED = "bed and view not stated", pick = h.rooms.map(() => ""), open = new Set();   // the bed and view a guest asks for, per category
+  const plan = (p, i, j) => {
+    const os = p.offers.filter(o => !pick[i] || o.version === pick[i]);
+    if (!os.length) return "";
+    const b = os[0], k = `${i}-${j}`, n = new Set(os.map(o => o.supplier)).size, free = p.cancel === "Free cancellation";
+    const more = !open.has(k) ? "" : `<div class="offers"><table><tr><th>Supplier</th><th>Room name as sent</th><th>Terms as sent</th><th>Bed and view</th><th>Free until</th><th class="n">Price</th></tr>${os.slice(0, 25).map(o => `<tr><td>${esc(o.supplier)}</td><td class="mono">${esc(o.name)}</td><td>${o.sent ? esc(o.sent) : "in the room name"}</td><td>${esc(o.version)}</td><td>${o.until ? day(o.until) : ""}</td><td class="n">${usd(o.price)}</td></tr>`).join("")}</table>${os.length > 25 ? `<p class="small quiet">and ${n0(os.length - 25)} more</p>` : ""}</div>`;
+    return `<div class="plan"><div><h4>${esc(p.meals)}</h4><p class="${free ? "free" : "quiet"}">${esc(p.cancel)}${b.until ? ` until ${day(b.until)}` : ""}</p></div>
+      <div class="small quiet">${b.version === NO_BED ? "Bed and view not stated" : `This price: ${esc(b.version)}`}<br><button class="link" data-o="${k}" aria-expanded="${open.has(k)}">${plural(os.length, "offer")}${n > 1 ? ` from ${n} suppliers` : ""}</button></div>
+      <b>${usd(b.price)}</b></div>${more}`;
+  };
+  const room = (r, i) => {
+    const beds = [...new Set(r.plans.flatMap(p => p.offers.map(o => o.version)))].sort((a, b) => (a === NO_BED) - (b === NO_BED) || a.localeCompare(b));
+    return `<section class="room"><header>${r.photo ? `<img class="rpic" loading="lazy" alt="" src="${esc(r.photo)}">` : ""}<div><h3>${esc(r.room)}</h3><p class="small quiet">${[size(r.sizes), `from ${usd(r.from)}`].filter(Boolean).join(" · ")}</p></div>${chip(r.verdict)}<button class="link" data-why="${i}">${r.merged > 1 ? `Why are ${n0(r.merged)} names one room?` : "How was this read?"}</button></header>
+    ${beds.length > 1 ? `<div class="beds" role="group" aria-label="Bed and view">${["", ...beds].map(b => `<button class="${pick[i] === b ? "on" : ""}" data-bed="${i}" data-v="${esc(b)}">${esc(b || "Any bed or view")}</button>`).join("")}</div>` : ""}
+    ${r.plans.map((p, j) => plan(p, i, j)).join("")}</section>`;
+  };
   const draw = m => {
     for (const b of $$(".seg button")) b.classList.toggle("on", b.dataset.m === m);
     $("#rooms").innerHTML = m === "raw" ? `<div class="raw mono">${h.raw_names.map(x => `<div>${esc(x)}</div>`).join("")}</div>` : h.rooms.map(room).join("");
     for (const b of $$("[data-why]")) b.onclick = () => openWhy(h.cid, h.rooms[+b.dataset.why].family, h.name);
-    for (const b of $$("[data-v]")) b.onclick = () => {
-      const [i, j] = b.dataset.v.split("-"), box = $(`#o${i}-${j}`), os = h.rooms[i].versions[j].offers;
-      box.hidden = !box.hidden;
-      box.innerHTML = `<table><tr><th>Supplier</th><th>Name it used</th><th>Meals</th><th>Cancellation</th><th class="n">Price</th></tr>${os.slice(0, 25).map(o => `<tr><td>${esc(o.supplier)}</td><td class="mono">${esc(o.name)}</td><td>${esc(o.meal)}</td><td>${o.refundable ? "refundable" : "not refundable"}</td><td class="n">${usd(o.price)}</td></tr>`).join("")}</table>${os.length > 25 ? `<p class="small quiet">and ${n0(os.length - 25)} more</p>` : ""}`;
-    };
+    for (const b of $$("[data-o]")) b.onclick = () => { const k = b.dataset.o; open.has(k) ? open.delete(k) : open.add(k); draw("canon"); $(`[data-o="${k}"]`).focus(); };
+    for (const b of $$("[data-bed]")) b.onclick = () => { pick[+b.dataset.bed] = b.dataset.v; draw("canon"); };
   };
   for (const b of $$(".seg button")) b.onclick = () => draw(b.dataset.m);
   if ($("#same")) $("#same").onclick = () => hotelWhy(h);
@@ -120,7 +134,7 @@ function hotelWhy(h) {
     <table><tr><th></th><th>Name</th><th>Address</th><th>Phone</th></tr>${h.match.codes.map((x, i) => `<tr><td>${i + 1}</td><td>${esc(x.name)}</td><td>${esc(x.address)}</td><td class="mono">${esc(x.phone)}</td></tr>`).join("")}</table>`);
 }
 
-async function openWhy(cid, family, hotel, after) {
+async function openWhy(cid, family, hotel) {
   show(`<p class="wait">Collecting the evidence.</p>`);
   let e;
   try { e = await api("/api/evidence?" + new URLSearchParams({ cid, family })); } catch (x) { show(fail(x)); return; }
@@ -131,43 +145,44 @@ async function openWhy(cid, family, hotel, after) {
   const part = (p, i) => `<div class="part"><b>${e.parts.length > 1 ? `Wording ${i + 1}` : plural(e.names, "supplier name")}</b>${p.size ? ` <span class="tag">${n0(p.size)} sq ft stated</span>` : ""}
     <ul>${p.names.map(x => `<li>${esc(x)}</li>`).join("")}</ul>${p.more ? `<p class="small quiet">and ${n0(p.more)} more</p>` : ""}${facts(p.facts)}
     ${p.photos.length ? `<div class="pics">${p.photos.map(u => `<figure class="${u.shared ? "shared" : ""}"><img loading="lazy" alt="room photo" src="${esc(u.url)}">${u.shared ? "<figcaption>shared</figcaption>" : ""}</figure>`).join("")}</div>` : ""}</div>`;
-  const said = { same: "one room", different: "different rooms", unsure: "cannot tell" };
   show(`<p class="small quiet" style="margin:0">${esc(hotel)}</p><h2 style="margin:2px 0 0">${esc(e.title)}</h2><div class="verdict ${e.verdict}"><b>${V[0]}</b>${V[1]}</div>
+    ${e.split_from ? `<p>The model had joined this with “${esc(e.split_from)}”. Sizes or photos spoke against it, so the rule split them.</p>` : ""}
     ${L.length ? `<ul>${L.slice(0, 8).map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}${e.parts.slice(0, 12).map(part).join("")}
-    ${e.parts.length > 12 ? `<p class="small quiet">and ${e.parts.length - 12} more wordings</p>` : ""}
-    <h3 style="margin:18px 0 8px">${e.decision ? `A person said: ${said[e.decision.says]}` : "Is this one room?"}</h3>
-    <div class="tags">${[["same", "Yes, one room"], ["different", "No, different rooms"], ["unsure", "Cannot tell"]].map(([k, t]) => `<button class="btn plain" data-says="${k}">${t}</button>`).join("")}</div>`);
-  for (const b of $$("[data-says]", why)) b.onclick = async () => {
-    try { await api("/api/decide", { cid, family, says: b.dataset.says }); why.hidden = true; if (after) after(); } catch (x) { show(fail(x)); }
-  };
+    ${e.parts.length > 12 ? `<p class="small quiet">and ${e.parts.length - 12} more wordings</p>` : ""}`);
 }
 
+const RULE = { facts: "One category", photos: "One category", sizes: "One category", names_only: "One category. The model was sure enough; the setting decides how sure it must be", two_sizes: "One category, with the range of sizes shown", conflict: "Split into two categories" };
 async function checkPage() {
-  view.innerHTML = `<h1>Which merges need a person?</h1><p class="wait">Loading.</p>`;
-  let q, s;
-  try { [q, s] = await Promise.all([api("/api/queue"), api("/api/scale")]); } catch (e) { view.innerHTML = fail(e); return; }
-  const g = s.room_evidence.all.groups, m = s.room_evidence.all.names;
-  view.innerHTML = `<h1>Which merges need a person?</h1><p>Canon groups rooms by their names. Photos and stated sizes then check each group. Groups with evidence against them come first, then those where only the names could be used.</p>
-    <table style="max-width:900px"><tr><th>Verdict</th><th class="n">Room groups</th><th class="n">Supplier names</th><th>Meaning</th></tr>${["facts", "photos", "sizes", "names_only", "conflict"].map(k => `<tr><td>${chip(k)}</td><td class="n">${n0(g[k] || 0)}</td><td class="n">${n0(m[k] || 0)}</td><td class="quiet">${VERDICT[k][1]}</td></tr>`).join("")}</table>
-    <h2>${plural(q.open.conflict, "group")} with evidence against, ${n0(q.open.names_only)} on names alone, ${n0(q.decided)} decided</h2>
-    ${q.items.map((x, i) => `<div class="q"><span><b>${esc(x.room)}</b> <span class="quiet">${esc(x.hotel)}</span><br><span class="small quiet">${plural(x.names, "name")} in ${plural(x.entries, "catalogue entry", "catalogue entries")}</span></span><span class="tags">${chip(x.verdict)}<button class="btn plain" data-q="${i}">Look and decide</button></span></div>`).join("")}`;
-  for (const b of $$("[data-q]")) b.onclick = () => { const x = q.items[+b.dataset.q]; openWhy(x.cid, x.family, x.hotel, checkPage); };
+  view.innerHTML = `<h1>Every case settles itself</h1><p class="wait">Loading.</p>`;
+  let x, s;
+  try { [x, s] = await Promise.all([api("/api/examples"), api("/api/scale")]); } catch (e) { view.innerHTML = fail(e); return; }
+  const E = s.room_evidence, g = { ...E.all.groups, conflict: E.split_by_rule }, held = Object.values(s.tbo_hotels.by_threshold.at_99.held_back_by_the_guard).reduce((a, b) => a + b, 0), K = ["facts", "photos", "sizes", "names_only", "two_sizes", "conflict"];
+  view.innerHTML = `<h1>Every case settles itself</h1><p>With millions of hotels nobody can review rooms by hand. Canon groups them by their names, photos and stated sizes check each group, and a fixed rule acts on the result.</p>
+    <table><tr><th>What the check finds</th><th class="n">Rooms</th><th>What it means</th><th>What happens</th></tr>${K.map(k => `<tr><td>${chip(k)}</td><td class="n">${n0(g[k] || 0)}</td><td class="quiet">${VERDICT[k][1]}</td><td>${RULE[k]}</td></tr>`).join("")}
+    <tr><td>${chip("vague")}</td><td class="n">${n0(E.names_without_a_stated_type)}<br><span class="quiet">names</span></td><td class="quiet">${VERDICT.vague[1]}</td><td>Own category, under the supplier's words</td></tr></table>
+    <p class="small quiet" style="margin-top:12px">Hotels work the same way. ${plural(held, "pair")} of TBO codes scored high enough to join, but the addresses name another flat, tower or house number. They stay separate hotels.</p>
+    ${K.filter(k => x[k]).reverse().map(k => `<h2>${VERDICT[k][0]}: examples</h2>${x[k].slice(0, k === "conflict" ? 12 : 5).map((q, i) => `<div class="q"><span><b>${esc(q.room)}</b> <span class="quiet">${esc(q.hotel)}</span><br><span class="small quiet">${plural(q.names, "name")} in ${plural(q.entries, "catalogue entry", "catalogue entries")}</span></span><button class="btn plain" data-k="${k}" data-q="${i}">Look at the evidence</button></div>`).join("")}`).join("")}`;
+  for (const b of $$("[data-q]")) b.onclick = () => { const q = x[b.dataset.k][+b.dataset.q]; openWhy(q.cid, q.family, q.hotel); };
 }
 
 // ---------------------------------------------------------------------------------------------- try your own
-const SAMPLE = ["STANDARD", "STNDRD", "STD", "Standard Room, 1 King Bed", "STD DBL RM CITY VIEW - BB - NRF", "Superior Twin Room", "SUP TWN RM W/ BREAKFAST", "SUPERIER ROOM, 2 TWIN BEDS, NON SMOKING", "Deluxe Room Sea View", "DLX KING SV",
+const SAMPLE = ["Executive Suite with Breakfast", "EXEC STE - BB - NRF", "Executive Suite without breakfast", "Executive Suite (Refundable)", "STANDARD", "STNDRD", "STD", "Standard Room, 1 King Bed", "STD DBL RM CITY VIEW - BB - NRF", "Superior Twin Room", "SUP TWN RM W/ BREAKFAST", "SUPERIER ROOM, 2 TWIN BEDS, NON SMOKING", "Deluxe Room Sea View", "DLX KING SV",
   "Deluxe Suite", "One Bedroom Suite", "1 BR STE KING", "Two Bedroom Suite", "2BR Suite, Sea View", "Run of House", "Room"].join("\n");
 function tryPage() {
-  view.innerHTML = `<h1>Try your own names</h1><p>Paste room names from any suppliers, one per line. Canon reads and groups them, and shows which word gave which fact.</p>
+  view.innerHTML = `<h1>Try your own names</h1><p>Paste room names from any suppliers, one per line. Canon reads them, groups them by category and then by meals and cancellation, and shows which word gave which fact.</p>
     <div class="two"><form id="t"><label class="small quiet">Hotel name (its own words are ignored in room names)<br><input class="text" name="hotel" style="width:100%;margin:4px 0 12px" value="Pearl Beach Hotel"></label>
     <textarea name="names" aria-label="Room names">${esc(SAMPLE)}</textarea><button class="btn" style="margin-top:10px">Group these names</button></form><div id="to"></div></div>`;
-  const read = v => `<div class="read"><span class="small quiet">${esc(v.version)}</span>${v.names.map(k => `<div class="mono">${esc(k.name)}</div>${facts(k.facts)}`).join("")}</div>`;
+  const plans = r => {
+    const P = new Map();
+    for (const v of r.versions) for (const k of v.names) { const t = k.plan.filter(x => !/not stated/.test(x)).join(", "); P.set(t, [...(P.get(t) || []), { ...k, version: v.version }]); }
+    return [...P].sort((a, b) => !a[0] - !b[0]).map(([t, ks]) => `<div class="read"><b>${esc(t || "Terms not in the name")}</b>${ks.map(k => `<div class="mono">${esc(k.name)} <span class="quiet">${esc(k.version)}</span></div>${facts(k.facts)}`).join("")}</div>`).join("");
+  };
   const run = async e => {
     if (e) e.preventDefault();
     const f = $("#t");
     try {
       const r = await api("/api/try", { hotel: f.hotel.value, names: f.names.value.split("\n") });
-      $("#to").innerHTML = `<p class="quiet">${plural(r.names, "name")}, ${plural(r.rooms.length, "room")}, ${ms(r.ms)} ms</p>` + r.rooms.map(x => `<section class="room"><header><h3>${esc(x.room)}</h3></header>${x.versions.map(read).join("")}</section>`).join("");
+      $("#to").innerHTML = `<p class="quiet">${plural(r.names, "name")}, ${plural(r.rooms.length, "room")}, ${ms(r.ms)} ms</p>` + r.rooms.map(x => `<section class="room"><header><h3>${esc(x.room)}</h3></header>${plans(x)}</section>`).join("");
     } catch (x) { $("#to").innerHTML = fail(x); }
   };
   $("#t").onsubmit = run;

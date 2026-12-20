@@ -10,8 +10,9 @@ from canon.rooms import parse_room, same_room  # noqa: E402
 from canon.address import held_back, out_of_place, plain, same_behind_a_chain  # noqa: E402
 from canon.roomgroup import PAIR_FEATURES, HotelRooms, family_key, group, split_perks  # noqa: E402
 from canon.scale import FEATURES, HotelIndex, veto  # noqa: E402
-from canon.serve import Catalogue, build_book, capacity, family_title  # noqa: E402
-from canon.verify import check_hotel  # noqa: E402
+from canon.plans import meals, terms  # noqa: E402
+from canon.serve import Catalogue, build_book, capacity, family_title, split_off  # noqa: E402
+from canon.verify import check_hotel, split  # noqa: E402
 
 
 # ---------------------------------------------------------------- rooms
@@ -103,13 +104,25 @@ def test_evidence_verdicts():
     assert judge(("Opera Suite", 0, A), ("Grand Opera Suite", 0, [])) == "names_only"
     assert judge(("Opera Suite", 800, []), ("Grand Opera Suite", 500, [])) == "conflict"
     assert judge(("Opera Suite", 800, A), ("Grand Opera Suite", 700, C)) == "conflict"
-    assert judge(("Deluxe Room", 300, []), ("DLX ROOM", 450, [])) == "conflict"              # one wording, two rooms
+    assert judge(("Deluxe Room", 300, []), ("DLX ROOM", 450, [])) == "two_sizes"             # one wording, nothing a guest could be told apart by
     assert judge(("Deluxe Room", 300, []), ("DLX ROOM", 305, [])) == "facts"
 
 
 def test_hotel_wide_photos_prove_nothing():
     lobby = [(f"Room type {i}", 0, ["lobby1", "lobby2"]) for i in range(9)]
     assert judge(("Opera Suite", 0, ["lobby1", "lobby2"]), ("Grand Opera Suite", 0, ["lobby1", "lobby2"]), *lobby) == "names_only"
+
+
+def test_a_contradicted_merge_is_undone_without_a_person():
+    names = {"Opera Suite": 800, "Grand Opera Suite": 500, "Royal Opera Suite": 790}
+    key = lambda n: family_key(parse_room(n), 0, set())  # noqa: E731
+    v = check_hotel([(n, ft, []) for n, ft in names.items()] + [("Opera Suite", 800, [])], lambda n: 0, key)[0]
+    parts = [sorted(n for i in g for n in v["parts"][i]["names"]) for g in split(v)]
+    assert parts == [["Opera Suite", "Royal Opera Suite"], ["Grand Opera Suite"]]
+    B = build_book("Pearl Hotel", list(names), lambda F: np.full(len(F), .99), 0.5)
+    B.by_name = dict.fromkeys(B.by_name, B.slot(0, ((), "", ())))                         # as if the model had joined all three
+    new = split_off(B, parts[1])
+    assert B.slots[B.place("grand opera suite")[0]][0] == new != B.slots[B.place("Opera Suite")[0]][0]
 
 
 # ---------------------------------------------------------------- hotels
@@ -146,15 +159,40 @@ def test_risky_merges_are_held_back(a, b, why):
 
 
 # ---------------------------------------------------------------- search time
-def test_search_merges_suppliers_and_keeps_versions_apart():
+@pytest.mark.parametrize("sent,guests,plan", [
+    ("Room_Only", 2, "Room only"), ("RO", 2, "Room only"), ("without breakfast", 2, "Room only"), ("BreakFast", 2, "Breakfast"), ("BB", 2, "Breakfast"),
+    ("Bed & Breakfast", 2, "Breakfast"), ("Breakfast_For_2", 2, "Breakfast"), ("Breakfast_For_2", 3, "Breakfast for 2"), ("Half_Board", 2, "Half board"),
+    ("BreakFast_Dinner", 2, "Half board"), ("All_Inclusive_All_Meal", 2, "All inclusive"), ("Lunch", 2, "Lunch"), ("", 2, None)])
+def test_meal_fields_become_one_word(sent, guests, plan):
+    assert meals(sent, guests) == plan
+
+
+@pytest.mark.parametrize("name,meal,cancel", [
+    ("Executive Suite with Breakfast", "Breakfast", None), ("Executive Suite without breakfast", "Room only", None), ("Exec Ste w/o breakfast - NRF", "Room only", "Non-refundable"),
+    ("Executive Suite - Breakfast not included", "Room only", None), ("EXEC STE - BB - Free Cancellation", "Breakfast", "Free cancellation"),
+    ("Executive Suite partially refundable", None, "Partly refundable"), ("Executive Suite, 20% off on breakfast", None, None), ("Executive Suite", None, None)])
+def test_terms_written_into_a_room_name(name, meal, cancel):
+    assert terms(name) == (meal, cancel)
+
+
+def test_search_groups_rate_plans_inside_a_category():
     book = build_book("Pearl Hotel", ["Deluxe Room with King Bed", "Deluxe Room with Twin Bed", "Executive Suite"], by_words, 0.5)
     cat = Catalogue({("a", "1"): "H", ("b", "77"): "H"}, {"H": book}, {"H": "Pearl Hotel"})
     cards = cat.merge([("a", [("1", [("Deluxe Room with King Bed", 120.0, "RO", True, "x"), ("Executive Suite", 300.0, "RO", True, "y")])]),
                        ("b", [("77", [("DLX KING ROOM", 110.0, "BB", False, "z"), ("Deluxe Room with Twin Bed", 90.0, "RO", True, "w")])])])
     assert len(cards) == 1 and cards[0][0] == 90.0                                        # one card, cheapest price first
     deluxe = next(r for r in cards[0][2] if r[1] == "Deluxe Room")
-    king = next(o for v, o in deluxe[2] if v.startswith("king"))
-    assert [x[0] for x in king] == [110.0, 120.0]                                         # both suppliers' king rooms side by side, the twin apart
+    plans = {title: [(o[0], o[1], cat.bed_and_view("H", o[2][0])) for o in offers] for title, offers in deluxe[2]}
+    assert plans == {("Room only", "Free cancellation"): [(90.0, "b", "twin bed"), (120.0, "a", "king bed")],  # one plan, best price first, and which bed it buys
+                     ("Breakfast", "Non-refundable"): [(110.0, "b", "king bed")]}
+
+
+def test_terms_come_from_the_name_when_the_field_is_empty():
+    cat = Catalogue({}, {}, {})
+    cards = cat.merge([("a", [("9", [("Executive Suite - BB - NRF", 80.0, None, None, ""), ("Executive Suite", 70.0, "", None, ""), ("EXEC STE - BB", 60.0, "Room_Only", False, "")])])])
+    cat.merge([("a", [("9", [(" EXEC STE ", 50.0, "RO", True, "")])])])
+    assert cat.bed_and_view(("a", "9"), " EXEC STE ") == "bed and view not stated"         # stray spaces around a known name
+    assert [p[0] for p in cards[0][2][0][2]] == [("Room only", "Non-refundable"), ("Meals not stated", "Cancellation not stated"), ("Breakfast", "Non-refundable")]
 
 
 def test_unknown_hotels_and_rooms_are_shown_not_guessed():
@@ -198,7 +236,28 @@ def test_a_postcode_from_elsewhere_marks_a_wrong_pin():
 def test_the_website_runs_the_same_rules():
     root = Path(__file__).resolve().parents[1]
     copies = [p for p in (root / "web/static/py").rglob("*.py")]
-    assert len(copies) == 6
+    assert len(copies) == 7
     for p in copies:
         original = root / "web/playground.py" if p.name == "playground.py" else root / "canon" / p.name
         assert p.read_text(encoding="utf-8") == original.read_text(encoding="utf-8"), f"{p.name} changed: run web/build_site_data.py"
+
+
+def test_the_simulation_does_not_feed_on_itself():
+    from app.engine import Engine
+    names = ["Deluxe Room, 1 King Bed", "Deluxe Room Non Refundable", "Executive Suite with Breakfast", "Executive Suite", "Superior Twin Room"]
+    E = Engine.__new__(Engine)                                                              # no data needed: one hotel, the simulation and the merge
+    E.cat = Catalogue({("tbo", "1"): "h"}, {"h": build_book("Pearl Hotel", names, lambda F: np.zeros(len(F)), .7)}, {"h": "Pearl Hotel"})
+    E.remember()
+    step = [{"FromDate": "19-01-2027 00:00:00", "CancellationCharge": 100}]
+    res = {"results": [{"HotelCode": "1", "Rooms": [{"Name": [names[0]], "TotalFare": 100.0, "MealType": "Room_Only", "IsRefundable": True, "CancelPolicies": step}]}]}
+    first = E.simulate(res, 40)
+    cards = E.cat.merge(first)
+    assert E.simulate(res, 40) == first                                                     # the names the first search brought are not sold again
+    offers = [(cancel, r) for _, _, rooms in cards for _, _, plans, _ in rooms for (_, cancel), os in plans for _, _, r in os]
+    assert len(offers) > 60 and all(bool(r[5]) == (cancel == "Free cancellation") for cancel, r in offers)
+
+
+def test_a_hotel_without_rooms_is_left_out():
+    cat = Catalogue({("a", "1"): "h", ("b", "1"): "h", ("a", "2"): "e"}, {}, {"h": "Pearl Hotel", "e": "Empty Hotel"})
+    cards = cat.merge([("a", [("1", []), ("2", [])]), ("b", [("1", [("Deluxe Room", 90.0, "RO", True, "x")])])])
+    assert [c[1] for c in cards] == ["h"] and len(cards[0][2]) == 1
