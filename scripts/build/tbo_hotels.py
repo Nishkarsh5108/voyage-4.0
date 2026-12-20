@@ -100,7 +100,7 @@ def guard(k):
 look, says, second = np.flatnonzero(pair & in_band(p) & ~chain & (why == "")), np.full(len(p), "", dtype=object), np.full(len(p), np.nan)
 L = SecondLook(checks=False)  # inside one supplier's list
 txt = {i: listing(*(T.at[i, c] for c in ("name", "address", "town", "post", "country", "stars"))) for i in np.unique(np.concatenate([A[look], B[look]]))}
-second[look] = L.score(p[look], F[look], ask([txt[i] for i in A[look]], [txt[i] for i in B[look]], [metres(d) for d in F[look, 0]]))
+second[look] = L.score(p[look], F[look], ask([txt[i] for i in A[look]], [txt[i] for i in B[look]], [metres(d) for d in F[look, 0]], both=True))
 says[look] = settle(second[look], top, L.bars[0.95], lambda x: guard(look[x]))
 forbidden = look[~np.isin(says[look], ("", "join", "possible"))]
 why[forbidden] = says[forbidden]

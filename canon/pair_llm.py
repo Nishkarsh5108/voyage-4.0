@@ -5,7 +5,7 @@ addresses are never part of that text, because they are the evidence the result 
 
 In use since 20 Dec 2026 for hotels, as a second look (SecondLook, ask, settle): only the uncertain pairs get a new score, and every pair it wants to join still has to pass
 Canon's vetoes. Results: reports/models/pair_llm.md. Torch is not part of Canon's environment, so the judge runs in a Python of its own (requirements-judge.txt):
-    <that python> -X utf8 -m canon.pair_llm MODEL_FOLDER PAIRS.parquet SCORES.parquet
+    <that python> -X utf8 -m canon.pair_llm MODEL_FOLDER PAIRS.parquet SCORES.parquet [both]
 """
 from __future__ import annotations
 
@@ -68,6 +68,18 @@ def listing(name, address="", town="", post="", country="", stars="") -> str:
     plain = lambda x: re.sub(r"[^\w]+", " ", _s(x, 400).lower().replace("'", "")).strip()  # noqa: E731
     return say(fields(WEB.sub(" ", name), "", "", PHONE.sub(" ", WEB.sub(" ", address)), "", town if plain(town) not in plain(address) else "", post if post and post not in address else "",
                       country, "", stars if stars and stars in "12345" else ""))
+
+
+SITE = re.compile(r"(https?://\S+|www\.\S+|\b[\w-]+\.(?:com|net|org|de|fr|it|es|co\.uk|ch|at|nl|eu|info|travel|hotel)\b\S*)", re.I)
+TEL = re.compile(r"\+?\d[\d\s().-]{6,}\d")
+
+
+def clean(x) -> str:
+    """A field of open data without web addresses and phone numbers. The same as in kaggle/pair_llm/export.py, which made the texts the judge learnt from."""
+    if not isinstance(x, str) or not x:
+        return ""
+    x = TEL.sub(lambda m: " " if sum(c.isdigit() for c in m.group(0)) >= 8 else m.group(0), SITE.sub(" ", x))
+    return re.sub(r"\s+", " ", x).strip()
 
 
 def metres(d: float) -> str:
@@ -222,8 +234,10 @@ class Judge:
         return out
 
 
-def ask(a: list, b: list, d: list, folder=None, python: str = "") -> np.ndarray:
-    """The judge's log odds of "same property", each pair read in both orders and averaged. Runs on this machine only: the hub is switched off, nothing is sent anywhere.
+def ask(a: list, b: list, d: list, both: bool = False, folder=None, python: str = "") -> np.ndarray:
+    """The judge's log odds of "same property". Runs on this machine only: the hub is switched off, nothing is sent anywhere.
+
+    The test on open data read every pair once, Overture's record first. both=True reads it in both orders, at twice the time, and averages: so it was done for TBO's list, where neither code comes first.
 
     Without torch in this Python the judge is started in its own: `python`, the variable CANON_JUDGE_PYTHON, or .venv-llm in the project folder."""
     folder = Path(folder or FOLDER / f"{JUDGE}_model")
@@ -234,7 +248,7 @@ def ask(a: list, b: list, d: list, folder=None, python: str = "") -> np.ndarray:
     else:
         os.environ["HF_HUB_OFFLINE"] = os.environ["TRANSFORMERS_OFFLINE"] = "1"
         J = Judge(folder)
-        z = (J.score(a, b, d) + J.score(b, a, d)) / 2
+        z = (J.score(a, b, d) + J.score(b, a, d)) / 2 if both else J.score(a, b, d)
         assert np.isfinite(z).all(), "the judge returned something that is not a number"
         return z
     import pandas as pd
@@ -245,7 +259,7 @@ def ask(a: list, b: list, d: list, folder=None, python: str = "") -> np.ndarray:
     with tempfile.TemporaryDirectory() as tmp:
         src, out = Path(tmp) / "pairs.parquet", Path(tmp) / "scores.parquet"
         pd.DataFrame({"a": a, "b": b, "far": d}).to_parquet(src, index=False)
-        subprocess.run([str(exe), "-X", "utf8", "-m", "canon.pair_llm", str(folder), str(src), str(out)], cwd=ROOT, check=True)
+        subprocess.run([str(exe), "-X", "utf8", "-m", "canon.pair_llm", str(folder), str(src), str(out), "both" if both else "once"], cwd=ROOT, check=True)
         z = pd.read_parquet(out)["logit"].to_numpy(np.float32)
     assert len(z) == len(a)
     return z
@@ -298,6 +312,19 @@ class SecondLook:
         return z
 
 
+def answers(a, b, p, saved, n: int) -> np.ndarray:
+    """Where each pair of a run stands in a table of answers prepared earlier (columns a, b, p; a < b < n), -1 where there is none.
+
+    An answer only counts when the first model gives the pair the same score now as then: after any change to the records or the model it is out of date and not used."""
+    key = saved["a"].to_numpy(np.int64) * n + saved["b"].to_numpy(np.int64)
+    o = np.argsort(key)
+    mine = np.asarray(a, dtype=np.int64) * n + np.asarray(b, dtype=np.int64)
+    at = o[np.minimum(np.searchsorted(key[o], mine), len(o) - 1)] if len(o) else np.zeros(len(mine), dtype=np.int64)
+    if not len(o):
+        return np.full(len(mine), -1)
+    return np.where((key[at] == mine) & (np.abs(saved["p"].to_numpy()[at] - np.asarray(p)) < 1e-4), at, -1)
+
+
 def settle(z, sure: float, likely: float, guard) -> np.ndarray:
     """What happens to each pair after the second look: "join" from `sure` on, "possible" from `likely` on, "" below. A pair that a rule forbids gets the rule's name instead.
 
@@ -313,4 +340,4 @@ if __name__ == "__main__":
 
     import pandas as pd
     P = pd.read_parquet(sys.argv[2])
-    P.assign(logit=ask(P["a"].tolist(), P["b"].tolist(), P["far"].tolist(), folder=sys.argv[1]))[["logit"]].to_parquet(sys.argv[3], index=False)
+    P.assign(logit=ask(P["a"].tolist(), P["b"].tolist(), P["far"].tolist(), both=sys.argv[4:] == ["both"], folder=sys.argv[1]))[["logit"]].to_parquet(sys.argv[3], index=False)

@@ -10,7 +10,7 @@ from canon.rooms import parse_room, same_room  # noqa: E402
 from canon.address import held_back, out_of_place, plain, same_behind_a_chain  # noqa: E402
 from canon.roomgroup import PAIR_FEATURES, HotelRooms, family_key, group, split_perks  # noqa: E402
 from canon.scale import FEATURES, HotelIndex, veto  # noqa: E402
-from canon.pair_llm import BAND, cheap_features, in_band, listing, settle  # noqa: E402
+from canon.pair_llm import BAND, answers, cheap_features, clean, in_band, listing, settle  # noqa: E402
 from canon.plans import meals, terms  # noqa: E402
 from canon.serve import Catalogue, build_book, capacity, family_title, split_off  # noqa: E402
 from canon.verify import check_hotel, split  # noqa: E402
@@ -253,6 +253,19 @@ def test_the_judge_never_sees_a_phone_or_a_web_address():
     t = listing("Hotel Example www.example.com", "12 Garden Road, +91 98765 43210, https://example.com/x", "Oldtown", "110001", "IN", "4")
     assert "98765" not in t and "43210" not in t and "example.com" not in t
     assert t.startswith("Hotel Example | 4 stars | 12 Garden Road") and t.endswith("110001 Oldtown, IN")
+
+
+def test_open_data_is_cleaned_before_the_judge_reads_it():
+    assert clean("Hotel Example, example.com, tel 98765 43210") == "Hotel Example, tel"
+    assert clean("12 Garden Road 110001") == "12 Garden Road 110001" and clean(None) == ""
+
+
+def test_prepared_answers_are_used_only_while_they_fit():
+    import pandas as pd
+    saved = pd.DataFrame({"a": [5, 0], "b": [7, 3], "p": [0.4, 0.6]})
+    assert answers([0, 5, 1], [3, 7, 2], [0.6, 0.4, 0.5], saved, 10).tolist() == [1, 0, -1]
+    assert answers([0], [3], [0.61], saved, 10).tolist() == [-1]                          # the first model says something else now: the answer is out of date
+    assert answers([0], [3], [0.6], saved.iloc[:0], 10).tolist() == [-1]
 
 
 def test_cheap_checks_compare_addresses():
