@@ -63,6 +63,17 @@ if S:
     L += ["| Judge and machine | Parameters, million | Pairs per second | Hours per million pairs |", "|---|---:|---:|---:|"] + [f"| {n} | {v['parameters_million']:,.0f} | {v['pairs_per_second']:,.0f} | {v['hours_per_million_pairs']:.2f} |" for n, v in S.items()]
 else:
     L.append("*Speed not measured yet.*")
+PRICE = 0.526  # US dollars an hour, AWS g4dn.xlarge (one T4, the whole machine), on demand, us-east-1, read on 20 Dec 2026: https://www.doit.com/compute/spot/us-east-1/g4dn.xlarge
+T4 = {}
+for f in sorted((ROOT / "data/interim/pair_llm/scores").glob("*_metrics.json")):
+    d = json.loads(f.read_text(encoding="utf-8"))
+    if d["name"] in ("judge_4b", "judge_bge", "small_no_teacher", "student_small"):
+        T4[d["name"]] = (d["base"], d["pairs_per_second"] / d["gpus"])
+if T4:
+    L += ["", f"On one Kaggle T4, and what that costs on a rented one (${PRICE} an hour for the whole machine, AWS g4dn.xlarge on demand, 20 Dec 2026):", "", "| Judge | Pairs per second on one T4 | US dollars per million pairs read | US dollars for the uncertain pairs of the world run |", "|---|---:|---:|---:|"]
+    need = sum(n for n, lo in zip(b, e) if .05 <= lo < .9872) / 1e6
+    L += [f"| {n} ({base}) | {v:,.0f} | {1e6 / v / 3600 * PRICE:.2f} | {need * 1e6 / v / 3600 * PRICE:.2f} |" for n, (base, v) in T4.items()]
+    L += ["", "All of them run on machines we control. No paid API and no token price is involved, and no search waits for them."]
 if E:
     L += ["", "## Ten typical mistakes", "", "Public data. Taken at fixed ranks among the most confident mistakes, not picked by hand."]
     for k, v in E["examples"].items():
