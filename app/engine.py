@@ -24,6 +24,7 @@ import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from canon.pair_llm import answers, in_band
 from canon.plans import NO_CANCEL, NO_MEALS, terms
 from canon.roomgroup import split_perks
 from canon.rooms import parse_room
@@ -256,6 +257,8 @@ class Engine:
         w = self.world
         try:
             D = pd.read_parquet(ROOT / "data/processed/world_demo.parquet")
+            read = ROOT / "data/processed/world_second_look.parquet"         # the judge's answers, scripts/build/world_second_look.py
+            R = pd.read_parquet(read) if read.exists() else None
             S = json.loads((ROOT / "data/processed/scale/scale.json").read_text(encoding="utf-8"))
             M = lgb.Booster(model_file=str(ROOT / "data/processed/scale/pair_model.lgb"))
             cols, names, nn, t0 = [FEATURES.index(f) for f in M.feature_name()], D["name"].to_numpy(), D["nn"].to_numpy(), time.perf_counter()
@@ -274,17 +277,32 @@ class Engine:
             done("Found likely partners on the map", "Scoring", pairs=len(C["a"]))
             F = I.features(C)
             p = M.predict(F[:, cols], num_threads=0).astype("float32")
-            done("Scored every pair", "Joining")
-            t = S["quality"]["ours"]["at_95"]["threshold"]
-            for k in (p >= 0.5).nonzero()[0]:
-                if veto(nn[C["a"][k]], nn[C["b"][k]]):
-                    p[k] = 0
-            lab, _ = I.cluster(C, p, t)
+            done("Scored every pair", "Joining" if R is None else "Looking up the uncertain pairs")
+            src, t = D["source"].to_numpy(), S["quality"]["ours"]["at_95"]["threshold"]
+            cross, first = src[C["a"]] != src[C["b"]], p >= t
+            z, yes = p, first
+            if R is not None:
+                unsure = (cross & in_band(p)).nonzero()[0]
+                where = answers(C["a"][unsure], C["b"][unsure], p[unsure], R, len(D))
+                has, where = unsure[where >= 0], where[where >= 0]
+                z, yes = p.copy(), first.copy()
+                z[has], yes[has] = R["score"].to_numpy()[where], R["join"].to_numpy()[where]
+                done(f"Looked up our language model's answers for {len(has):,} uncertain pairs between the two sources", "Joining", unsure=int(len(unsure)), read=int(len(has)))
+            kept = np.ones(len(p), dtype=bool)
+            for k in (first | yes).nonzero()[0]:                             # the vetoes are asked about every pair that either version would join
+                kept[k] = not veto(nn[C["a"][k]], nn[C["b"][k]])
+            lab, _ = I.cluster(C, np.where(yes & kept, z, 0).astype("float32"), 1e-6)
             done("Held back risky merges and joined the rest", "")
-            good = ((p >= t) & (D["source"].to_numpy()[C["a"]] != D["source"].to_numpy()[C["b"]])).nonzero()[0]
+            good, before = (yes & kept & cross).nonzero()[0], first & kept & cross
+            if R is not None:
+                won = [k for k in good if not before[k]]
+                row = dict(zip(has.tolist(), where.tolist()))
+                w.update(without=int(before.sum()), found=len(won), dropped=int((before & ~yes).sum()), second=[
+                    {"a": R["text_a"].iat[row[k]], "b": R["text_b"].iat[row[k]], "metres": round(float(F[k, 0])), "p": round(float(p[k]), 3), "z": round(float(z[k]), 3), "lat": round(float(I.lat[C["a"][k]]), 3),
+                     "lon": round(float(I.lon[C["a"][k]]), 3)} for k in random.Random(len(D)).sample(won, min(8, len(won)))])
             ex = [k for k in random.Random(len(D)).sample(list(good), min(4000, len(good))) if nn[C["a"][k]] != nn[C["b"][k]]][:14]
             w.update(hotels=int(len(set(lab.tolist()))), joined=int(len(good)), seconds=round(time.perf_counter() - t0, 2), examples=[
-                {"a": names[C["a"][k]], "b": names[C["b"][k]], "metres": round(float(F[k, 0])), "p": round(float(p[k]), 3), "lat": round(float(I.lat[C["a"][k]]), 3), "lon": round(float(I.lon[C["a"][k]]), 3)} for k in ex])
+                {"a": names[C["a"][k]], "b": names[C["b"][k]], "metres": round(float(F[k, 0])), "p": round(float(z[k]), 3), "lat": round(float(I.lat[C["a"][k]]), 3), "lon": round(float(I.lon[C["a"][k]]), 3)} for k in ex])
         except Exception as e:  # noqa: BLE001  shown on the page
             w["error"] = f"{type(e).__name__}: {e}"
         w["running"] = False

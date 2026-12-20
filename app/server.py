@@ -77,7 +77,7 @@ def hotel(q: dict) -> dict:
 
 def scale(_q) -> dict:
     out = {}
-    for k in ("scale", "serve", "room_group", "room_choice", "room_evidence", "tbo_hotels"):
+    for k in ("scale", "serve", "room_group", "room_choice", "room_evidence", "tbo_hotels", "pair_llm"):
         p = ROOT / f"reports/models/{k}.json"
         if p.exists():
             out[k] = json.loads(p.read_text(encoding="utf-8"))
