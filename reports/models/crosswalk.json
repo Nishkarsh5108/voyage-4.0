@@ -1,0 +1,109 @@
+{
+ "what": "crosswalk between Canon's Dubai hotels and two SYNTHETIC vendor mappings; no real vendor file was available",
+ "records": 5187,
+ "canon_hotels": 3893,
+ "vendor_a_planted_errors": {
+  "codes": {
+   "canon": 5187,
+   "vendor": 5135,
+   "both": 5084,
+   "only_canon": 103,
+   "only_vendor": 51
+  },
+  "pairs": {
+   "joined_by_vendor": 1959,
+   "joined_by_canon": 1899,
+   "joined_by_both": 1840,
+   "only_vendor_joins": 119,
+   "only_canon_joins": 59,
+   "canon_precision_against_vendor": 0.9689310163243813,
+   "canon_recall_against_vendor": 0.9392547217968351
+  },
+  "properties": {
+   "vendor_properties": 3821,
+   "canon_hotels": 3840,
+   "reproduced_exactly": 3682,
+   "split_by_canon": 59,
+   "canon_hotels_joining_vendor_properties": 40
+  },
+  "served": {
+   "cards": 3964,
+   "cards_vendor_alone": 3975,
+   "cards_canon_alone": 3944,
+   "codes_split_off_by_a_canon_rule": 40,
+   "vendor_properties_split_by_a_canon_rule": 39,
+   "rules_that_split": {
+    "unit": 30,
+    "number": 6,
+    "serviced": 3,
+    "no_name": 1
+   },
+   "vendor_joins_kept_although_canon_apart": 20,
+   "canon_joins_not_applied": 40,
+   "unmapped_codes_joined_to_a_vendor_property": 49,
+   "unmapped_codes_on_a_canon_card": 54
+  },
+  "planted": {
+   "wrong_joins_a_canon_rule_forbids": 40,
+   "wrong_joins_without_a_rule": 20,
+   "missed_joins": 40,
+   "codes_not_mapped": 103,
+   "codes_canon_has_no_record_of": 51
+  },
+  "recovered": {
+   "wrong_joins_a_canon_rule_forbids_split_on_the_page": 40,
+   "wrong_joins_without_a_rule_left_as_the_vendor_has_them": 20,
+   "missed_joins_listed_as_canon_joins_not_applied": 40,
+   "unmapped_codes": 103,
+   "unmapped_codes_whose_canon_hotel_has_mapped_codes": 50,
+   "of_those_placed_with_those_codes": 50,
+   "unmapped_codes_alone_in_their_canon_hotel": 53
+  },
+  "rules_seen_in_planted_joins": {
+   "unit": 30,
+   "number": 6,
+   "serviced": 3,
+   "no_name": 1
+  }
+ },
+ "vendor_b_same_name_within_200m": {
+  "codes": {
+   "canon": 5187,
+   "vendor": 5187,
+   "both": 5187,
+   "only_canon": 0,
+   "only_vendor": 0
+  },
+  "pairs": {
+   "joined_by_vendor": 1063,
+   "joined_by_canon": 1980,
+   "joined_by_both": 1060,
+   "only_vendor_joins": 3,
+   "only_canon_joins": 920,
+   "canon_precision_against_vendor": 0.5353535353535354,
+   "canon_recall_against_vendor": 0.9971777986829727
+  },
+  "properties": {
+   "vendor_properties": 4467,
+   "canon_hotels": 3893,
+   "reproduced_exactly": 3394,
+   "split_by_canon": 1,
+   "canon_hotels_joining_vendor_properties": 496
+  },
+  "served": {
+   "cards": 4469,
+   "cards_vendor_alone": 4467,
+   "cards_canon_alone": 3893,
+   "codes_split_off_by_a_canon_rule": 2,
+   "vendor_properties_split_by_a_canon_rule": 1,
+   "rules_that_split": {
+    "no_name": 2
+   },
+   "vendor_joins_kept_although_canon_apart": 0,
+   "canon_joins_not_applied": 496,
+   "unmapped_codes_joined_to_a_vendor_property": 0,
+   "unmapped_codes_on_a_canon_card": 0
+  },
+  "what": "SYNTHETIC vendor: two codes are one property when their normalised names are equal and the pins are at most 200 m apart"
+ }
+}
