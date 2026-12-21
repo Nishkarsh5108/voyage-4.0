@@ -6,7 +6,7 @@ Output: data/raw/global/overture_lodging.parquet  Overture Places, every place w
 Each Overture file part and each OSM tag value is saved on its own under data/raw/global/parts/, so a re-run resumes.
 The QLever endpoint has a query-time budget per client; on HTTP 429 the script waits as long as the server asks.
 
-Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\download\\global_lodging.py [--only overture|osm]
+Usage : .venv\\Scripts\\python.exe -X utf8 scripts\\download\\global_lodging.py [--only overture|osm] [--release 2026-10-21.0] [--out data/raw/global]
 """
 import argparse
 import io
@@ -122,7 +122,11 @@ SELECT ?o ?name ?en ?lat ?lon ?street ?no ?post ?city ?phone ?cphone ?web ?cweb 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", choices=["overture", "osm"])
+    ap.add_argument("--release", default=RELEASE, help="Overture release, e.g. 2026-10-21.0")
+    ap.add_argument("--out", default=str(OUT), help="folder for the two parquet files (parts go in its parts/)")
     a = ap.parse_args()
+    RELEASE, OUT = a.release, Path(a.out)
+    PARTS = OUT / "parts"
     PARTS.mkdir(parents=True, exist_ok=True)
     if a.only != "overture":
         osm()
