@@ -13,6 +13,7 @@ and room once with all suppliers' offers underneath, and shows the evidence for 
 | **Merge** | at every search | Looks up hotel codes and room names, groups the offers, reads a name it has never seen with rules. No model call, no network call |
 
 Results, each with what it was measured against: [reports/round2_results.md](reports/round2_results.md).
+The Round 2 submission (deck, video script, supporting documents and the scripts that build and check them): [submission/round2/](submission/round2/README.md).
 
 ## The demo app
 
@@ -64,6 +65,7 @@ python -X utf8 scripts/build/world_second_look.py --data data/raw/global   # the
 | `docs/`, `research/` | The architecture, and the research from before the build |
 | `data/` | Local only, never committed: `raw/` (downloads), `interim/` (what scripts pass to each other), `processed/` (what the app and the reports read), `archive/` (old backups and logs that nothing reads) |
 | `web/` | The public story website. Described below |
+| `submission/round2/` | The Round 2 submission: the 10-slide deck (pptx and pdf), the video script, the supporting documents and their ZIP, and the scripts that build and check them |
 | `submission/round1/` | What was handed in for Round 1. Not used any more, except for its map outline of Dubai |
 
 ## The website
@@ -151,7 +153,8 @@ The AI judges in [reports/round2_results.md](reports/round2_results.md) were use
 |---|---|---|
 | Archivo, IBM Plex Sans and Mono | SIL Open Font License 1.1 | `web/static/fonts/`, licence files next to them |
 | Pyodide 0.29.5 | MPL-2.0 | Loaded from cdn.jsdelivr.net by the website's try-it box |
-| PptxGenJS | MIT | Builds the decks (`scripts/deck/`) |
+| PptxGenJS | MIT | Builds the decks (`scripts/deck/`, `submission/round2/tools/`) |
+| markdown-it-py, XlsxWriter, pypdf | MIT, BSD-2-Clause, BSD-3-Clause | Build and check the Round 2 supporting documents (`submission/round2/tools/`) |
 | Leaflet 1.9.4 | BSD-2-Clause | Round 1 demo only |
 
 **Data**

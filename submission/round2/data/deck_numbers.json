@@ -1,0 +1,7957 @@
+{
+ "deck": "submission/round2/Canon_Round2.pptx",
+ "refs": {
+  "rec": {
+   "name": "rec",
+   "value": 3876097,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "against": "real open data (Overture + OpenStreetMap)"
+  },
+  "rec_ov": {
+   "name": "rec_ov",
+   "value": 3063219,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "overture"
+   ],
+   "against": "real open data"
+  },
+  "rec_osm": {
+   "name": "rec_osm",
+   "value": 812878,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "osm"
+   ],
+   "against": "real open data"
+  },
+  "countries": {
+   "name": "countries",
+   "value": 246,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "countries"
+   ],
+   "against": "real open data"
+  },
+  "world_s": {
+   "name": "world_s",
+   "value": 133.83838814999945,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone"
+  },
+  "world_gb": {
+   "name": "world_gb",
+   "value": 10.9493408203125,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "rss_gb"
+   ],
+   "against": "same run"
+  },
+  "world_pairs": {
+   "name": "world_pairs",
+   "value": 6145228,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "pairs"
+   ],
+   "against": "same run"
+  },
+  "threads": {
+   "name": "threads",
+   "value": 4,
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "against": "Kaggle CPU machine"
+  },
+  "hotels_out": {
+   "name": "hotels_out",
+   "value": 3661008,
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "canonical_hotels"
+   ],
+   "against": "output of the world run"
+  },
+  "block_recall": {
+   "name": "block_recall",
+   "value": 0.9760360309322154,
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "blocking_recall"
+   ],
+   "against": "phones and websites as truth"
+  },
+  "pairs_per_rec": {
+   "name": "pairs_per_rec",
+   "value": 1.5854164640358588,
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "pairs_per_record"
+   ],
+   "against": "world run"
+  },
+  "r100k_n": {
+   "name": "r100k_n",
+   "value": 100000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 100000,
+     "threads": 4
+    },
+    "records"
+   ],
+   "against": "real open data"
+  },
+  "r100k_s": {
+   "name": "r100k_s",
+   "value": 2.934176087999731,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 100000,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "against": "Kaggle CPU machine, 4 threads"
+  },
+  "r300k_n": {
+   "name": "r300k_n",
+   "value": 300000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 300000,
+     "threads": 4
+    },
+    "records"
+   ],
+   "against": "real open data"
+  },
+  "r300k_s": {
+   "name": "r300k_s",
+   "value": 9.197531508999418,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 300000,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "against": "Kaggle CPU machine, 4 threads"
+  },
+  "r1m_n": {
+   "name": "r1m_n",
+   "value": 1000000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 1000000,
+     "threads": 4
+    },
+    "records"
+   ],
+   "against": "real open data"
+  },
+  "r1m_s": {
+   "name": "r1m_s",
+   "value": 32.33194415999969,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 1000000,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "against": "Kaggle CPU machine, 4 threads"
+  },
+  "r2m_n": {
+   "name": "r2m_n",
+   "value": 2000000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 2000000,
+     "threads": 4
+    },
+    "records"
+   ],
+   "against": "real open data"
+  },
+  "r2m_s": {
+   "name": "r2m_s",
+   "value": 66.20653941900127,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 2000000,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "against": "Kaggle CPU machine, 4 threads"
+  },
+  "sim1_n": {
+   "name": "sim1_n",
+   "value": 7752194,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 1 simulated suppliers"
+    },
+    "records"
+   ],
+   "against": "real records + 1 simulated copy"
+  },
+  "sim1_s": {
+   "name": "sim1_s",
+   "value": 456.71465011799955,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 1 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "against": "simulated supplier"
+  },
+  "sim2_n": {
+   "name": "sim2_n",
+   "value": 11628291,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "records"
+   ],
+   "against": "real records + 2 simulated copies"
+  },
+  "sim2_s": {
+   "name": "sim2_s",
+   "value": 971.9483064100004,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "against": "simulated suppliers"
+  },
+  "sim2_gb": {
+   "name": "sim2_gb",
+   "value": 17.055423736572266,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "rss_gb"
+   ],
+   "against": "simulated suppliers"
+  },
+  "inc_n": {
+   "name": "inc_n",
+   "value": 100000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "new_records"
+   ],
+   "against": "new records against the 3.88 M index"
+  },
+  "inc_s": {
+   "name": "inc_s",
+   "value": 4.571653784998489,
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "seconds"
+   ],
+   "against": "against the 3.88 M index"
+  },
+  "test_pairs": {
+   "name": "test_pairs",
+   "value": 108462,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "pairs"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "test_tiles": {
+   "name": "test_tiles",
+   "value": 173,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "tiles"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "rc_today": {
+   "name": "rc_today",
+   "value": 0.8869,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "today",
+    "recall_at_threshold"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "rc_cheap": {
+   "name": "rc_cheap",
+   "value": 0.9354,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "cheap: fields and rivals",
+    "recall_at_threshold"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "rc_best": {
+   "name": "rc_best",
+   "value": 0.94088,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "pr_best": {
+   "name": "pr_best",
+   "value": 0.95104,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "precision_at_threshold"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "rc_today_lo": {
+   "name": "rc_today_lo",
+   "value": 0.86132,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "ranges",
+    "today",
+    "recall_at_threshold",
+    0
+   ],
+   "against": "95% bootstrap over whole map tiles"
+  },
+  "rc_today_hi": {
+   "name": "rc_today_hi",
+   "value": 0.90308,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "ranges",
+    "today",
+    "recall_at_threshold",
+    1
+   ],
+   "against": "95% bootstrap over whole map tiles"
+  },
+  "rc_cheap_lo": {
+   "name": "rc_cheap_lo",
+   "value": 0.92664,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "ranges",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    0
+   ],
+   "against": "95% bootstrap over whole map tiles"
+  },
+  "rc_cheap_hi": {
+   "name": "rc_cheap_hi",
+   "value": 0.94135,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "ranges",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    1
+   ],
+   "against": "95% bootstrap over whole map tiles"
+  },
+  "rc_best_lo": {
+   "name": "rc_best_lo",
+   "value": 0.93352,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "ranges",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    0
+   ],
+   "against": "95% bootstrap over whole map tiles"
+  },
+  "rc_best_hi": {
+   "name": "rc_best_hi",
+   "value": 0.94597,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "ranges",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    1
+   ],
+   "against": "95% bootstrap over whole map tiles"
+  },
+  "gain_cheap": {
+   "name": "gain_cheap",
+   "value": 0.0485,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_cheap_lo": {
+   "name": "gain_cheap_lo",
+   "value": 0.03779,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_cheap_hi": {
+   "name": "gain_cheap_hi",
+   "value": 0.06591,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_lm": {
+   "name": "gain_lm",
+   "value": 0.00548,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_lm_lo": {
+   "name": "gain_lm_lo",
+   "value": 0.00377,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_lm_hi": {
+   "name": "gain_lm_hi",
+   "value": 0.00792,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_all": {
+   "name": "gain_all",
+   "value": 0.05398,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_all_lo": {
+   "name": "gain_all_lo",
+   "value": 0.04203,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "gain_all_hi": {
+   "name": "gain_all_hi",
+   "value": 0.07359,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "rc_tokenset": {
+   "name": "rc_tokenset",
+   "value": 0.7967321589227153,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy token set, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, same pairs"
+  },
+  "rc_jw": {
+   "name": "rc_jw",
+   "value": 0.6731868705923325,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "Jaro-Winkler, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, same pairs"
+  },
+  "rc_ratio": {
+   "name": "rc_ratio",
+   "value": 0.6166526395217228,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy ratio, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, same pairs"
+  },
+  "rc_first": {
+   "name": "rc_first",
+   "value": 0.8869025161795862,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_95",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "band_share": {
+   "name": "band_share",
+   "value": 22.7,
+   "file": "reports/models/pair_llm.md",
+   "md": "reach the judge in the world run: ([\\d.]+)%",
+   "flags": "",
+   "group": 1,
+   "against": "world run's candidate pairs"
+  },
+  "band_pairs": {
+   "name": "band_pairs",
+   "value": 1392230,
+   "file": "reports/models/pair_llm.md",
+   "md": "\\(([\\d,]+) of [\\d,]+\\)\\.",
+   "flags": "",
+   "group": 1,
+   "against": "world run's candidate pairs"
+  },
+  "band_share_f": {
+   "name": "band_share_f",
+   "value": 0.22699999999999998,
+   "derived": "band_share / 100",
+   "against": "world run's candidate pairs"
+  },
+  "lm_gpu": {
+   "name": "lm_gpu",
+   "value": 1510.8,
+   "file": "reports/models/pair_llm_speed.json",
+   "path": [
+    "small judge (mmBERT-small), laptop GPU",
+    "pairs_per_second"
+   ],
+   "against": "laptop GPU (RTX 4050), measured three times"
+  },
+  "lm_cpu": {
+   "name": "lm_cpu",
+   "value": 40.4,
+   "file": "reports/models/pair_llm_speed.json",
+   "path": [
+    "small judge (mmBERT-small), laptop CPU",
+    "pairs_per_second"
+   ],
+   "against": "laptop CPU"
+  },
+  "usd_small": {
+   "name": "usd_small",
+   "value": 0.12,
+   "file": "reports/models/pair_llm.md",
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": "",
+   "group": 1,
+   "against": "one Kaggle T4, priced as a rented AWS g4dn.xlarge on demand"
+  },
+  "usd_small_world": {
+   "name": "usd_small_world",
+   "value": 0.17,
+   "file": "reports/models/pair_llm.md",
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| [\\d.]+ \\| ([\\d.]+) \\|",
+   "flags": "",
+   "group": 1,
+   "against": "uncertain pairs of the world run, same price"
+  },
+  "usd_bge": {
+   "name": "usd_bge",
+   "value": 0.4,
+   "file": "reports/models/pair_llm.md",
+   "md": "\\| judge_bge \\(BAAI\\/bge-reranker-v2-m3\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": "",
+   "group": 1,
+   "against": "same machine and price"
+  },
+  "usd_4b": {
+   "name": "usd_4b",
+   "value": 6.51,
+   "file": "reports/models/pair_llm.md",
+   "md": "\\| judge_4b \\(Qwen\\/Qwen3-Reranker-4B\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": "",
+   "group": 1,
+   "against": "same machine and price"
+  },
+  "usd_hour": {
+   "name": "usd_hour",
+   "value": 0.526,
+   "file": "reports/models/pair_llm.md",
+   "md": "\\(\\$([\\d.]+) an hour for the whole machine",
+   "flags": "",
+   "group": 1,
+   "against": "AWS g4dn.xlarge on demand, read 20 Dec 2026"
+  },
+  "room_labels_ok": {
+   "name": "room_labels_ok",
+   "value": 601,
+   "file": "reports/models/pair_llm.md",
+   "md": "only ([\\d,]+) of the [\\d,]+ room labels in use",
+   "flags": "",
+   "group": 1,
+   "against": "room labels in use"
+  },
+  "room_labels": {
+   "name": "room_labels",
+   "value": 53100,
+   "file": "reports/models/pair_llm.md",
+   "md": "only [\\d,]+ of the ([\\d,]+) room labels in use",
+   "flags": "",
+   "group": 1,
+   "against": "room labels in use"
+  },
+  "dxb_codes": {
+   "name": "dxb_codes",
+   "value": 5338,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "hotel_list"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "dxb_listed": {
+   "name": "dxb_listed",
+   "value": 2788,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "hotels_with_room_list"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "dxb_entries": {
+   "name": "dxb_entries",
+   "value": 213115,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "room_entries_total"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "dxb_max": {
+   "name": "dxb_max",
+   "value": 3017,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "room_entries_per_hotel",
+    "max"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "dxb_over500": {
+   "name": "dxb_over500",
+   "value": 134,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "hotels_over_500_room_entries"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "dxb_pairs": {
+   "name": "dxb_pairs",
+   "value": 1641,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "pairs",
+    "candidate_pairs"
+   ],
+   "against": "naive rule: under 150 m apart, name token-set ≥ 90"
+  },
+  "c500_h": {
+   "name": "c500_h",
+   "value": 134,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    0,
+    "hotels"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c500_e": {
+   "name": "c500_e",
+   "value": 110264,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    0,
+    "entries"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c101_h": {
+   "name": "c101_h",
+   "value": 341,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    1,
+    "hotels"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c101_e": {
+   "name": "c101_e",
+   "value": 86687,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    1,
+    "entries"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c11_h": {
+   "name": "c11_h",
+   "value": 273,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    2,
+    "hotels"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c11_e": {
+   "name": "c11_e",
+   "value": 12676,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    2,
+    "entries"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c2_h": {
+   "name": "c2_h",
+   "value": 611,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    3,
+    "hotels"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c2_e": {
+   "name": "c2_e",
+   "value": 2059,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    3,
+    "entries"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c1_h": {
+   "name": "c1_h",
+   "value": 1429,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    4,
+    "hotels"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "c1_e": {
+   "name": "c1_e",
+   "value": 1429,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    4,
+    "entries"
+   ],
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "small_h": {
+   "name": "small_h",
+   "value": 2313,
+   "derived": "c11_h + c2_h + c1_h",
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "small_e": {
+   "name": "small_e",
+   "value": 16164,
+   "derived": "c11_e + c2_e + c1_e",
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "share500": {
+   "name": "share500",
+   "value": 0.517392018393825,
+   "derived": "c500_e / dxb_entries",
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "share101": {
+   "name": "share101",
+   "value": 0.4067616075827605,
+   "derived": "c101_e / dxb_entries",
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "share_small": {
+   "name": "share_small",
+   "value": 0.07584637402341458,
+   "derived": "small_e / dxb_entries",
+   "against": "TBO staging catalogue, Dubai"
+  },
+  "refresh_days": {
+   "name": "refresh_days",
+   "value": 15,
+   "file": "PROGRESS.md",
+   "md": "refreshed every (\\d+) days",
+   "flags": "",
+   "group": 1,
+   "against": "TBO's static-data guide, as noted in PROGRESS.md"
+  },
+  "tbo_codes": {
+   "name": "tbo_codes",
+   "value": 10938,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "tbo_codes"
+   ],
+   "against": "TBO staging, Dubai and Delhi, codes with a map pin"
+  },
+  "tbo_hotels": {
+   "name": "tbo_hotels",
+   "value": 10694,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "canonical_hotels"
+   ],
+   "against": "output at the 99% setting"
+  },
+  "tbo_extra": {
+   "name": "tbo_extra",
+   "value": 244,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "codes_that_are_extra"
+   ],
+   "against": "output at the 99% setting"
+  },
+  "extra_delhi": {
+   "name": "extra_delhi",
+   "value": 204,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "by_city_extra",
+    "delhi"
+   ],
+   "against": "output at the 99% setting"
+  },
+  "extra_dubai": {
+   "name": "extra_dubai",
+   "value": 40,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "by_city_extra",
+    "dubai"
+   ],
+   "against": "output at the 99% setting"
+  },
+  "listed_pairs": {
+   "name": "listed_pairs",
+   "value": 224,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "second_look",
+    "possible_pairs"
+   ],
+   "against": "second look on TBO's list: listed, not joined"
+  },
+  "join_prec": {
+   "name": "join_prec",
+   "value": 0.9909369415368905,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_99",
+    "precision"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "st_model": {
+   "name": "st_model",
+   "value": 164,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "model alone",
+    "extra_codes"
+   ],
+   "against": "output, 99% setting"
+  },
+  "st_addr": {
+   "name": "st_addr",
+   "value": 150,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "with the name and address rules",
+    "extra_codes"
+   ],
+   "against": "output, 99% setting"
+  },
+  "st_chain": {
+   "name": "st_chain",
+   "value": 244,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "with the chain rule too (in use)",
+    "extra_codes"
+   ],
+   "against": "output, 99% setting"
+  },
+  "st_equal": {
+   "name": "st_equal",
+   "value": 157,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "exact name within 200 m, no model",
+    "extra_codes"
+   ],
+   "against": "output, no model"
+  },
+  "ai_h_right": {
+   "name": "ai_h_right",
+   "value": 50,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels joined",
+    "right"
+   ],
+   "against": "3 AI judges, one per maker, blind to Canon; not people"
+  },
+  "ai_c_right": {
+   "name": "ai_c_right",
+   "value": 30,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels joined by the chain rule",
+    "right"
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_h_wrong": {
+   "name": "ai_h_wrong",
+   "value": 0,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels joined",
+    "wrong"
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_c_wrong": {
+   "name": "ai_c_wrong",
+   "value": 0,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels joined by the chain rule",
+    "wrong"
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_hotels_right": {
+   "name": "ai_hotels_right",
+   "value": 80,
+   "derived": "ai_h_right + ai_c_right",
+   "against": "3 AI judges, not people"
+  },
+  "ai_hotels_seen": {
+   "name": "ai_hotels_seen",
+   "value": 80,
+   "derived": "ai_h_right + ai_c_right + ai_h_wrong + ai_c_wrong",
+   "against": "3 AI judges, not people"
+  },
+  "ai_hotels_lo": {
+   "name": "ai_hotels_lo",
+   "value": 0.937,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_hotels_joined",
+    "interval_95",
+    0
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_rooms": {
+   "name": "ai_rooms",
+   "value": 0.9544,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "share_right"
+   ],
+   "against": "3 AI judges, not people; weighted to how often each kind of join occurs"
+  },
+  "ai_rooms_lo": {
+   "name": "ai_rooms_lo",
+   "value": 0.8817,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "interval_95",
+    0
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_rooms_hi": {
+   "name": "ai_rooms_hi",
+   "value": 0.9768,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "interval_95",
+    1
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ap_ours": {
+   "name": "ap_ours",
+   "value": 0.8699807434919568,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "ours, rules and hotel context only",
+    "average_precision"
+   ],
+   "against": "shared rare photos and stated sizes, held-out hotels"
+  },
+  "ap_jw": {
+   "name": "ap_jw",
+   "value": 0.6817580692222582,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "Jaro-Winkler",
+    "average_precision"
+   ],
+   "against": "same pairs"
+  },
+  "ap_ts": {
+   "name": "ap_ts",
+   "value": 0.5586900534903957,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "fuzzy token set",
+    "average_precision"
+   ],
+   "against": "same pairs"
+  },
+  "ap_e5": {
+   "name": "ap_e5",
+   "value": 0.512070664916987,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "encoder e5-base, as downloaded",
+    "average_precision"
+   ],
+   "against": "same pairs"
+  },
+  "room_test_pairs": {
+   "name": "room_test_pairs",
+   "value": 13068,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairs",
+    "test"
+   ],
+   "against": "pairs in held-out hotels"
+  },
+  "names_all": {
+   "name": "names_all",
+   "value": 226000,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "distinct_names"
+   ],
+   "against": "TBO staging catalogue, Dubai and Delhi"
+  },
+  "room_hotels": {
+   "name": "room_hotels",
+   "value": 6596,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "hotels"
+   ],
+   "against": "TBO staging catalogue, Dubai and Delhi"
+  },
+  "n_facts": {
+   "name": "n_facts",
+   "value": 147166,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "facts"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "g_facts": {
+   "name": "g_facts",
+   "value": 20052,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "facts"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_photos": {
+   "name": "n_photos",
+   "value": 1385,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "photos"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "g_photos": {
+   "name": "g_photos",
+   "value": 174,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "photos"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_sizes": {
+   "name": "n_sizes",
+   "value": 1035,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "sizes"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "g_sizes": {
+   "name": "g_sizes",
+   "value": 119,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "sizes"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_names_only": {
+   "name": "n_names_only",
+   "value": 11781,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "names_only"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "g_names_only": {
+   "name": "g_names_only",
+   "value": 2051,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "names_only"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_two_sizes": {
+   "name": "n_two_sizes",
+   "value": 12461,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "two_sizes"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "g_two_sizes": {
+   "name": "g_two_sizes",
+   "value": 596,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "two_sizes"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_single": {
+   "name": "n_single",
+   "value": 23467,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "single"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "g_single": {
+   "name": "g_single",
+   "value": 23467,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "single"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_notype": {
+   "name": "n_notype",
+   "value": 28705,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "names_without_a_stated_type"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "split": {
+   "name": "split",
+   "value": 4,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "split_by_rule"
+   ],
+   "against": "evidence rules of canon/verify.py"
+  },
+  "n_proved": {
+   "name": "n_proved",
+   "value": 2420,
+   "derived": "n_photos + n_sizes",
+   "against": "evidence rules"
+  },
+  "g_proved": {
+   "name": "g_proved",
+   "value": 293,
+   "derived": "g_photos + g_sizes",
+   "against": "evidence rules"
+  },
+  "ch_k": {
+   "name": "ch_k",
+   "value": 9,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "contradicted"
+   ],
+   "against": "shared photos and stated sizes, test hotels"
+  },
+  "ch_n": {
+   "name": "ch_n",
+   "value": 121,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "checkable"
+   ],
+   "against": "shared photos and stated sizes, test hotels"
+  },
+  "ch_share": {
+   "name": "ch_share",
+   "value": 0.0744,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "contradicted_share"
+   ],
+   "against": "test hotels"
+  },
+  "ch_noise": {
+   "name": "ch_noise",
+   "value": 0.0865,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "noise_share"
+   ],
+   "against": "names that say the same words but state two sizes"
+  },
+  "ch_lo": {
+   "name": "ch_lo",
+   "value": 0.03962223436060222,
+   "derived": "(ch_k / ch_n + 1.96 * 1.96 / (2 * ch_n) - 1.96 * sqrt(ch_k / ch_n * (1 - ch_k / ch_n) / ch_n + 1.96 * 1.96 / (4 * ch_n * ch_n))) / (1 + 1.96 * 1.96 / ch_n)",
+   "against": "Wilson 95% interval"
+  },
+  "ch_hi": {
+   "name": "ch_hi",
+   "value": 0.1353322679847698,
+   "derived": "(ch_k / ch_n + 1.96 * 1.96 / (2 * ch_n) + 1.96 * sqrt(ch_k / ch_n * (1 - ch_k / ch_n) / ch_n + 1.96 * 1.96 / (4 * ch_n * ch_n))) / (1 + 1.96 * 1.96 / ch_n)",
+   "against": "Wilson 95% interval"
+  },
+  "abl_rooms_all": {
+   "name": "abl_rooms_all",
+   "value": 0.0728,
+   "file": "reports/models/ablation_rooms.json",
+   "path": [
+    "hotels",
+    "all rules (in use)",
+    "contradicted_share_of_joins"
+   ],
+   "against": "3,068 cross-fitted hotels"
+  },
+  "abl_rooms_none": {
+   "name": "abl_rooms_none",
+   "value": 0.1578,
+   "file": "reports/models/ablation_rooms.json",
+   "path": [
+    "hotels",
+    "no rule at all, model only",
+    "contradicted_share_of_joins"
+   ],
+   "against": "3,068 cross-fitted hotels"
+  },
+  "abl_rooms_facts": {
+   "name": "abl_rooms_facts",
+   "value": 0.7449,
+   "file": "reports/models/ablation_rooms.json",
+   "path": [
+    "pairs",
+    "without features",
+    "facts read from the name (type, class, bedrooms, beds, view, guests, features)",
+    "average_precision"
+   ],
+   "against": "same as the pair test"
+  },
+  "abl_rank": {
+   "name": "abl_rank",
+   "value": -3.97,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "without",
+    "neighbourhood (rank_name, rank_geo, density)",
+    "recall_at_95_change_points",
+    0
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "abl_names": {
+   "name": "abl_names",
+   "value": -23.01,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "only",
+    "names (letters and words)",
+    "recall_at_95_change_points",
+    0
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "abl_logreg": {
+   "name": "abl_logreg",
+   "value": -3.92,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "other models",
+    "logistic regression, same features",
+    "recall_at_95_change_points",
+    0
+   ],
+   "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "abl_random": {
+   "name": "abl_random",
+   "value": 0.91347,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "split at random instead of by map tile",
+    "recall_at_95"
+   ],
+   "against": "random split, never quoted as a result"
+  },
+  "srch_offers": {
+   "name": "srch_offers",
+   "value": 3029,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "offers"
+   ],
+   "against": "TBO staging, whole Dubai, one saved search"
+  },
+  "srch_cards": {
+   "name": "srch_cards",
+   "value": 634,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "cards"
+   ],
+   "against": "same search"
+  },
+  "srch_blocks": {
+   "name": "srch_blocks",
+   "value": 1220,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "room_blocks"
+   ],
+   "against": "same search"
+  },
+  "srch_plans": {
+   "name": "srch_plans",
+   "value": 2192,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "rate_plans"
+   ],
+   "against": "same search"
+  },
+  "srch_ms": {
+   "name": "srch_ms",
+   "value": 9.864050000032876,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "against": "one laptop core (i5-13420H), median of 300 runs"
+  },
+  "srch_p99": {
+   "name": "srch_p99",
+   "value": 16.44356899741979,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p99_ms"
+   ],
+   "against": "same"
+  },
+  "srch_sps": {
+   "name": "srch_sps",
+   "value": 104.7147502139126,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "searches_per_second_per_core"
+   ],
+   "against": "one laptop core"
+  },
+  "cpu_busy": {
+   "name": "cpu_busy",
+   "value": 18.2,
+   "file": "reports/models/serve.json",
+   "path": [
+    "cpu_load_before"
+   ],
+   "against": "laptop load before the run"
+  },
+  "s5_offers": {
+   "name": "s5_offers",
+   "value": 68155,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "offers"
+   ],
+   "against": "suppliers beyond TBO simulated"
+  },
+  "s5_ms": {
+   "name": "s5_ms",
+   "value": 152.7901000008569,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "p50_ms"
+   ],
+   "against": "one laptop core; suppliers simulated"
+  },
+  "s5_sup": {
+   "name": "s5_sup",
+   "value": 5,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "suppliers"
+   ],
+   "against": "simulated suppliers"
+  },
+  "s20_offers": {
+   "name": "s20_offers",
+   "value": 272205,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 20
+    },
+    "offers"
+   ],
+   "against": "suppliers beyond TBO simulated"
+  },
+  "s20_ms": {
+   "name": "s20_ms",
+   "value": 437.00465000074473,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 20
+    },
+    "p50_ms"
+   ],
+   "against": "one laptop core; suppliers simulated"
+  },
+  "s20_sup": {
+   "name": "s20_sup",
+   "value": 20,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 20
+    },
+    "suppliers"
+   ],
+   "against": "simulated suppliers"
+  },
+  "s70_offers": {
+   "name": "s70_offers",
+   "value": 952410,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "offers"
+   ],
+   "against": "suppliers beyond TBO simulated"
+  },
+  "s70_ms": {
+   "name": "s70_ms",
+   "value": 1272.7865999986534,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "p50_ms"
+   ],
+   "against": "one laptop core; suppliers simulated"
+  },
+  "s70_sup": {
+   "name": "s70_sup",
+   "value": 70,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "suppliers"
+   ],
+   "against": "simulated suppliers"
+  },
+  "typ_offers": {
+   "name": "typ_offers",
+   "value": 10000,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "offers"
+   ],
+   "against": "simulated suppliers"
+  },
+  "typ_hotels": {
+   "name": "typ_hotels",
+   "value": 2000,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "hotel_answers"
+   ],
+   "against": "simulated suppliers"
+  },
+  "typ_sup": {
+   "name": "typ_sup",
+   "value": 5,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "suppliers"
+   ],
+   "against": "simulated suppliers"
+  },
+  "typ_ms": {
+   "name": "typ_ms",
+   "value": 29.770099998131627,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "p50_ms"
+   ],
+   "against": "one laptop core; suppliers simulated"
+  },
+  "ex_names": {
+   "name": "ex_names",
+   "value": 21,
+   "file": "submission/round2/data/example_rooms.json",
+   "path": [
+    "names"
+   ],
+   "against": "the app's invented example"
+  },
+  "ex_rooms": {
+   "name": "ex_rooms",
+   "value": 10,
+   "derived": "10",
+   "against": "the app's invented example: rooms in example_rooms.json"
+  },
+  "ex_shown": {
+   "name": "ex_shown",
+   "value": 12,
+   "derived": "12",
+   "against": "names shown on the slide"
+  },
+  "p_facts": {
+   "name": "p_facts",
+   "value": 0.6511769911504425,
+   "derived": "n_facts / names_all",
+   "against": "share of all names"
+  },
+  "p_proved": {
+   "name": "p_proved",
+   "value": 0.010707964601769912,
+   "derived": "n_proved / names_all",
+   "against": "share of all names"
+  },
+  "p_names_only": {
+   "name": "p_names_only",
+   "value": 0.0521283185840708,
+   "derived": "n_names_only / names_all",
+   "against": "share of all names"
+  },
+  "p_two_sizes": {
+   "name": "p_two_sizes",
+   "value": 0.05513716814159292,
+   "derived": "n_two_sizes / names_all",
+   "against": "share of all names"
+  },
+  "p_single": {
+   "name": "p_single",
+   "value": 0.1038362831858407,
+   "derived": "n_single / names_all",
+   "against": "share of all names"
+  },
+  "p_notype": {
+   "name": "p_notype",
+   "value": 0.12701327433628318,
+   "derived": "n_notype / names_all",
+   "against": "share of all names"
+  }
+ },
+ "slides": [
+  {
+   "slide": 1,
+   "name": "layout",
+   "text": "VoyageHack 4.0  ·  Multi-Supplier Optimization  ·  Round 2 prototype",
+   "kind": "label"
+  },
+  {
+   "slide": 1,
+   "name": "rec",
+   "text": "3.9",
+   "kind": "m1",
+   "scale": 0.000001,
+   "decimals": 1,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "countries",
+   "text": "246",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 246,
+   "against": "real open data",
+   "source": "reports/models/scale.json → records → countries",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "countries"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "world_s",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 133.83838814999945,
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone",
+   "source": "reports/models/scale.json → speed → {\"records\":3876097,\"threads\":4} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "against": "Kaggle CPU machine",
+   "source": "reports/models/scale.json → machine → cpu_threads",
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "layout",
+   "text": "2 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 2,
+   "name": "layout",
+   "text": "500 101 100",
+   "kind": "label"
+  },
+  {
+   "slide": 2,
+   "name": "dxb_entries",
+   "text": "213,115",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 213115,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "reports/eda/tbo_staging.json → cities → dubai → details → room_entries_total",
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "room_entries_total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_listed",
+   "text": "2,788",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2788,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "reports/eda/tbo_staging.json → cities → dubai → details → hotels_with_room_list",
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "hotels_with_room_list"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_over500",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 134,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "reports/eda/tbo_staging.json → cities → dubai → details → hotels_over_500_room_entries",
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "hotels_over_500_room_entries"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "c500_h",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 134,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "submission/round2/data/tbo_room_counts.json → cities → dubai → classes → 0 → hotels",
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    0,
+    "hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "share500",
+   "text": "51.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.517392018393825,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "= c500_e / dxb_entries",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "c500_e / dxb_entries"
+  },
+  {
+   "slide": 2,
+   "name": "c101_h",
+   "text": "341",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 341,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "submission/round2/data/tbo_room_counts.json → cities → dubai → classes → 1 → hotels",
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    1,
+    "hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "share101",
+   "text": "40.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.4067616075827605,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "= c101_e / dxb_entries",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "c101_e / dxb_entries"
+  },
+  {
+   "slide": 2,
+   "name": "dxb_max",
+   "text": "3,017",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3017,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "reports/eda/tbo_staging.json → cities → dubai → details → room_entries_per_hotel → max",
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "room_entries_per_hotel",
+    "max"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "small_h",
+   "text": "2,313",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2313,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "= c11_h + c2_h + c1_h",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "c11_h + c2_h + c1_h"
+  },
+  {
+   "slide": 2,
+   "name": "share_small",
+   "text": "7.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.07584637402341458,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "= small_e / dxb_entries",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "small_e / dxb_entries"
+  },
+  {
+   "slide": 2,
+   "name": "dxb_codes",
+   "text": "5,338",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 5338,
+   "against": "TBO staging catalogue, Dubai",
+   "source": "reports/eda/tbo_staging.json → cities → dubai → hotel_list",
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "hotel_list"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_pairs",
+   "text": "1,641",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1641,
+   "against": "naive rule: under 150 m apart, name token-set ≥ 90",
+   "source": "reports/eda/tbo_staging.json → cities → dubai → pairs → candidate_pairs",
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "pairs",
+    "candidate_pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "layout",
+   "text": "150",
+   "kind": "label"
+  },
+  {
+   "slide": 2,
+   "name": "layout",
+   "text": "4 8 5 6 2",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "refresh_days",
+   "text": "15",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 15,
+   "against": "TBO's static-data guide, as noted in PROGRESS.md",
+   "source": "PROGRESS.md → /refreshed every (\\d+) days/",
+   "file": "PROGRESS.md",
+   "path": null,
+   "md": "refreshed every (\\d+) days",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "3 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "1 21 Apache-2.0",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "block_recall",
+   "text": "97.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.9760360309322154,
+   "against": "phones and websites as truth",
+   "source": "reports/models/scale.json → end_to_end → blocking_recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "blocking_recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "pairs_per_rec",
+   "text": "1.6",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 1.5854164640358588,
+   "against": "world run",
+   "source": "reports/models/scale.json → end_to_end → pairs_per_record",
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "pairs_per_record"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "rec",
+   "text": "3.88",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "world_s",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 133.83838814999945,
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone",
+   "source": "reports/models/scale.json → speed → {\"records\":3876097,\"threads\":4} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "against": "Kaggle CPU machine",
+   "source": "reports/models/scale.json → machine → cpu_threads",
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "band_share",
+   "text": "22.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 22.7,
+   "against": "world run's candidate pairs",
+   "source": "reports/models/pair_llm.md → /reach the judge in the world run: ([\\d.]+)%/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "reach the judge in the world run: ([\\d.]+)%",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "lm_gpu",
+   "text": "1,511",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1510.8,
+   "against": "laptop GPU (RTX 4050), measured three times",
+   "source": "reports/models/pair_llm_speed.json → small judge (mmBERT-small), laptop GPU → pairs_per_second",
+   "file": "reports/models/pair_llm_speed.json",
+   "path": [
+    "small judge (mmBERT-small), laptop GPU",
+    "pairs_per_second"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "rec",
+   "text": "3.88",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "hotels_out",
+   "text": "3.66",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3661008,
+   "against": "output of the world run",
+   "source": "reports/models/scale.json → end_to_end → canonical_hotels",
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "canonical_hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "names_all",
+   "text": "226,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 226000,
+   "against": "TBO staging catalogue, Dubai and Delhi",
+   "source": "reports/models/room_evidence.json → distinct_names",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "distinct_names"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "room_hotels",
+   "text": "6,596",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 6596,
+   "against": "TBO staging catalogue, Dubai and Delhi",
+   "source": "reports/models/room_evidence.json → hotels",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "1",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "2",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "3",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "4",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "5",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "layout",
+   "text": "6",
+   "kind": "label"
+  },
+  {
+   "slide": 3,
+   "name": "srch_offers",
+   "text": "3,029",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3029,
+   "against": "TBO staging, whole Dubai, one saved search",
+   "source": "reports/models/serve.json → real_search → offers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "against": "one laptop core (i5-13420H), median of 300 runs",
+   "source": "reports/models/serve.json → real_search → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_best",
+   "text": "94%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.94088,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → student_small, with cheap → recall_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "pr_best",
+   "text": "95%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.95104,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → student_small, with cheap → precision_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "precision_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "test_pairs",
+   "text": "108,462",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 108462,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → pairs",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "test_tiles",
+   "text": "173",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 173,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → tiles",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "tiles"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "4 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "95",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "50",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "60",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "70",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "80",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "90",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "100%",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "rc_ratio",
+   "text": "61.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.6166526395217228,
+   "against": "open data, phones and websites as truth, test map tiles, same pairs",
+   "source": "reports/models/scale.json → quality → fuzzy ratio, distance-damped → at_95 → recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy ratio, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_jw",
+   "text": "67.3%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.6731868705923325,
+   "against": "open data, phones and websites as truth, test map tiles, same pairs",
+   "source": "reports/models/scale.json → quality → Jaro-Winkler, distance-damped → at_95 → recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "Jaro-Winkler, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_tokenset",
+   "text": "79.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.7967321589227153,
+   "against": "open data, phones and websites as truth, test map tiles, same pairs",
+   "source": "reports/models/scale.json → quality → fuzzy token set, distance-damped → at_95 → recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy token set, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_today",
+   "text": "88.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.8869,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → today → recall_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "today",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_cheap",
+   "text": "93.5%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.9354,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → cheap: fields and rivals → recall_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "cheap: fields and rivals",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_best",
+   "text": "94.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.94088,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → student_small, with cheap → recall_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_cheap",
+   "text": "+4.9",
+   "kind": "pts1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0485,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → against_today → cheap: fields and rivals → recall_at_threshold → difference",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_cheap_lo",
+   "text": "3.8",
+   "kind": "pt1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.03779,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → against_today → cheap: fields and rivals → recall_at_threshold → range_95 → 0",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_cheap_hi",
+   "text": "6.6",
+   "kind": "pt1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.06591,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → against_today → cheap: fields and rivals → recall_at_threshold → range_95 → 1",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_lm",
+   "text": "+0.55",
+   "kind": "pts2",
+   "scale": 100,
+   "decimals": 2,
+   "value": 0.00548,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → against_cheap_control → student_small, with cheap → recall_at_threshold → difference",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_lm_lo",
+   "text": "0.38",
+   "kind": "pt2",
+   "scale": 100,
+   "decimals": 2,
+   "value": 0.00377,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → against_cheap_control → student_small, with cheap → recall_at_threshold → range_95 → 0",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_lm_hi",
+   "text": "0.79",
+   "kind": "pt2",
+   "scale": 100,
+   "decimals": 2,
+   "value": 0.00792,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → against_cheap_control → student_small, with cheap → recall_at_threshold → range_95 → 1",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "block_recall",
+   "text": "97.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.9760360309322154,
+   "against": "phones and websites as truth",
+   "source": "reports/models/scale.json → end_to_end → blocking_recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "blocking_recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "band_share",
+   "text": "22.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 22.7,
+   "against": "world run's candidate pairs",
+   "source": "reports/models/pair_llm.md → /reach the judge in the world run: ([\\d.]+)%/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "reach the judge in the world run: ([\\d.]+)%",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "1 2 3 21",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "5 6",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "abl_rank",
+   "text": "−4.0",
+   "kind": "chg1",
+   "scale": 1,
+   "decimals": 1,
+   "value": -3.97,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/ablation_hotels.json → without → neighbourhood (rank_name, rank_geo, density) → recall_at_95_change_points → 0",
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "without",
+    "neighbourhood (rank_name, rank_geo, density)",
+    "recall_at_95_change_points",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "abl_logreg",
+   "text": "−3.9",
+   "kind": "chg1",
+   "scale": 1,
+   "decimals": 1,
+   "value": -3.92,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/ablation_hotels.json → other models → logistic regression, same features → recall_at_95_change_points → 0",
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "other models",
+    "logistic regression, same features",
+    "recall_at_95_change_points",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "abl_names",
+   "text": "−23.0",
+   "kind": "chg1",
+   "scale": 1,
+   "decimals": 1,
+   "value": -23.01,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/ablation_hotels.json → only → names (letters and words) → recall_at_95_change_points → 0",
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "only",
+    "names (letters and words)",
+    "recall_at_95_change_points",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "5 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "Executive Suite with Breakfast",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "EXEC STE - BB - NRF",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "Executive Suite without breakfast",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "Executive Suite (Refundable)",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "STANDARD",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "STNDRD",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "STD",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "Standard Room, 1 King Bed",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "STD DBL RM CITY VIEW - BB - NRF",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "Superior Twin Room",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "SUP TWN RM W/ BREAKFAST",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "SUPERIER ROOM, 2 TWIN BEDS, NON SMOKING",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "ex_shown",
+   "text": "12",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 12,
+   "against": "names shown on the slide",
+   "source": "= 12",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "12"
+  },
+  {
+   "slide": 5,
+   "name": "ex_names",
+   "text": "21",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 21,
+   "against": "the app's invented example",
+   "source": "submission/round2/data/example_rooms.json → names",
+   "file": "submission/round2/data/example_rooms.json",
+   "path": [
+    "names"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ex_rooms",
+   "text": "10",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10,
+   "against": "the app's invented example: rooms in example_rooms.json",
+   "source": "= 10",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "10"
+  },
+  {
+   "slide": 5,
+   "name": "room_test_pairs",
+   "text": "13,068",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 13068,
+   "against": "pairs in held-out hotels",
+   "source": "reports/models/room_group.json → pairs → test",
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairs",
+    "test"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "0.4",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "layout",
+   "text": "0.9",
+   "kind": "label"
+  },
+  {
+   "slide": 5,
+   "name": "ap_e5",
+   "text": "0.512",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.512070664916987,
+   "against": "same pairs",
+   "source": "reports/models/room_group.json → pairwise → encoder e5-base, as downloaded → average_precision",
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "encoder e5-base, as downloaded",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_ts",
+   "text": "0.559",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.5586900534903957,
+   "against": "same pairs",
+   "source": "reports/models/room_group.json → pairwise → fuzzy token set → average_precision",
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "fuzzy token set",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_jw",
+   "text": "0.682",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.6817580692222582,
+   "against": "same pairs",
+   "source": "reports/models/room_group.json → pairwise → Jaro-Winkler → average_precision",
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "Jaro-Winkler",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_ours",
+   "text": "0.870",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.8699807434919568,
+   "against": "shared rare photos and stated sizes, held-out hotels",
+   "source": "reports/models/room_group.json → pairwise → ours, rules and hotel context only → average_precision",
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "ours, rules and hotel context only",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "layout",
+   "text": "6 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 6,
+   "name": "names_all",
+   "text": "226,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 226000,
+   "against": "TBO staging catalogue, Dubai and Delhi",
+   "source": "reports/models/room_evidence.json → distinct_names",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "distinct_names"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "room_hotels",
+   "text": "6,596",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 6596,
+   "against": "TBO staging catalogue, Dubai and Delhi",
+   "source": "reports/models/room_evidence.json → hotels",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "n_facts",
+   "text": "147,166",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 147166,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → names → facts",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "facts"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "g_facts",
+   "text": "20,052",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 20052,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → groups → facts",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "facts"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "p_facts",
+   "text": "65.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.6511769911504425,
+   "against": "share of all names",
+   "source": "= n_facts / names_all",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_facts / names_all"
+  },
+  {
+   "slide": 6,
+   "name": "n_proved",
+   "text": "2,420",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2420,
+   "against": "evidence rules",
+   "source": "= n_photos + n_sizes",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_photos + n_sizes"
+  },
+  {
+   "slide": 6,
+   "name": "g_proved",
+   "text": "293",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 293,
+   "against": "evidence rules",
+   "source": "= g_photos + g_sizes",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "g_photos + g_sizes"
+  },
+  {
+   "slide": 6,
+   "name": "p_proved",
+   "text": "1.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.010707964601769912,
+   "against": "share of all names",
+   "source": "= n_proved / names_all",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_proved / names_all"
+  },
+  {
+   "slide": 6,
+   "name": "n_names_only",
+   "text": "11,781",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 11781,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → names → names_only",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "names_only"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "g_names_only",
+   "text": "2,051",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2051,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → groups → names_only",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "names_only"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "p_names_only",
+   "text": "5.2%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0521283185840708,
+   "against": "share of all names",
+   "source": "= n_names_only / names_all",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_names_only / names_all"
+  },
+  {
+   "slide": 6,
+   "name": "n_two_sizes",
+   "text": "12,461",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 12461,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → names → two_sizes",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "two_sizes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "g_two_sizes",
+   "text": "596",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 596,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → groups → two_sizes",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "two_sizes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "p_two_sizes",
+   "text": "5.5%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.05513716814159292,
+   "against": "share of all names",
+   "source": "= n_two_sizes / names_all",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_two_sizes / names_all"
+  },
+  {
+   "slide": 6,
+   "name": "n_single",
+   "text": "23,467",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 23467,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → all → names → single",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "names",
+    "single"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "p_single",
+   "text": "10.4%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.1038362831858407,
+   "against": "share of all names",
+   "source": "= n_single / names_all",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_single / names_all"
+  },
+  {
+   "slide": 6,
+   "name": "n_notype",
+   "text": "28,705",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 28705,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → names_without_a_stated_type",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "names_without_a_stated_type"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "p_notype",
+   "text": "12.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.12701327433628318,
+   "against": "share of all names",
+   "source": "= n_notype / names_all",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_notype / names_all"
+  },
+  {
+   "slide": 6,
+   "name": "split",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "against": "evidence rules of canon/verify.py",
+   "source": "reports/models/room_evidence.json → split_by_rule",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "split_by_rule"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_share",
+   "text": "7.4%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0744,
+   "against": "test hotels",
+   "source": "reports/models/room_choice.json → test_hotels → rules → contradicted_share",
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "contradicted_share"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_k",
+   "text": "9",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 9,
+   "against": "shared photos and stated sizes, test hotels",
+   "source": "reports/models/room_choice.json → test_hotels → rules → contradicted",
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "contradicted"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_n",
+   "text": "121",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 121,
+   "against": "shared photos and stated sizes, test hotels",
+   "source": "reports/models/room_choice.json → test_hotels → rules → checkable",
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "checkable"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_lo",
+   "text": "4",
+   "kind": "pct0n",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.03962223436060222,
+   "against": "Wilson 95% interval",
+   "source": "= (ch_k / ch_n + 1.96 * 1.96 / (2 * ch_n) - 1.96 * sqrt(ch_k / ch_n * (1 - ch_k / ch_n) / ch_n + 1.96 * 1.96 / (4 * ch_n * ch_n))) / (1 + 1.96 * 1.96 / ch_n)",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "(ch_k / ch_n + 1.96 * 1.96 / (2 * ch_n) - 1.96 * sqrt(ch_k / ch_n * (1 - ch_k / ch_n) / ch_n + 1.96 * 1.96 / (4 * ch_n * ch_n))) / (1 + 1.96 * 1.96 / ch_n)"
+  },
+  {
+   "slide": 6,
+   "name": "ch_hi",
+   "text": "14%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.1353322679847698,
+   "against": "Wilson 95% interval",
+   "source": "= (ch_k / ch_n + 1.96 * 1.96 / (2 * ch_n) + 1.96 * sqrt(ch_k / ch_n * (1 - ch_k / ch_n) / ch_n + 1.96 * 1.96 / (4 * ch_n * ch_n))) / (1 + 1.96 * 1.96 / ch_n)",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "(ch_k / ch_n + 1.96 * 1.96 / (2 * ch_n) + 1.96 * sqrt(ch_k / ch_n * (1 - ch_k / ch_n) / ch_n + 1.96 * 1.96 / (4 * ch_n * ch_n))) / (1 + 1.96 * 1.96 / ch_n)"
+  },
+  {
+   "slide": 6,
+   "name": "ch_noise",
+   "text": "8.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0865,
+   "against": "names that say the same words but state two sizes",
+   "source": "reports/models/room_choice.json → test_hotels → rules → noise_share",
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "noise_share"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_hotels_right",
+   "text": "80",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 80,
+   "against": "3 AI judges, not people",
+   "source": "= ai_h_right + ai_c_right",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_h_right + ai_c_right"
+  },
+  {
+   "slide": 6,
+   "name": "ai_hotels_seen",
+   "text": "80",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 80,
+   "against": "3 AI judges, not people",
+   "source": "= ai_h_right + ai_c_right + ai_h_wrong + ai_c_wrong",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_h_right + ai_c_right + ai_h_wrong + ai_c_wrong"
+  },
+  {
+   "slide": 6,
+   "name": "ai_hotels_lo",
+   "text": "93.7",
+   "kind": "pct1n",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.937,
+   "against": "3 AI judges, not people",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → all_hotels_joined → interval_95 → 0",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_hotels_joined",
+    "interval_95",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rooms",
+   "text": "95.4%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.9544,
+   "against": "3 AI judges, not people; weighted to how often each kind of join occurs",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → all_rooms_joined → share_right",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "share_right"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rooms_lo",
+   "text": "88",
+   "kind": "pct0n",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.8817,
+   "against": "3 AI judges, not people",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → all_rooms_joined → interval_95 → 0",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "interval_95",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rooms_hi",
+   "text": "98%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.9768,
+   "against": "3 AI judges, not people",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → all_rooms_joined → interval_95 → 1",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "interval_95",
+    1
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "layout",
+   "text": "100",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "against": "Kaggle CPU machine",
+   "source": "reports/models/scale.json → machine → cpu_threads",
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "cpu_busy",
+   "text": "18",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 18.2,
+   "against": "laptop load before the run",
+   "source": "reports/models/serve.json → cpu_load_before",
+   "file": "reports/models/serve.json",
+   "path": [
+    "cpu_load_before"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "7 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "0",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "250",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "500",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "750",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "1,000",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "0",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "4 M",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "8 M",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "12 M",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "rec",
+   "text": "3.88",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "world_s",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 133.83838814999945,
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone",
+   "source": "reports/models/scale.json → speed → {\"records\":3876097,\"threads\":4} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "1",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "sim1_n",
+   "text": "7.75",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 7752194,
+   "against": "real records + 1 simulated copy",
+   "source": "reports/models/scale.json → speed → {\"data\":\"3,876,097 real + 1 simulated suppliers\"} → records",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 1 simulated suppliers"
+    },
+    "records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim1_s",
+   "text": "457",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 456.71465011799955,
+   "against": "simulated supplier",
+   "source": "reports/models/scale.json → speed → {\"data\":\"3,876,097 real + 1 simulated suppliers\"} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 1 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "2",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "sim2_n",
+   "text": "11.63",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 11628291,
+   "against": "real records + 2 simulated copies",
+   "source": "reports/models/scale.json → speed → {\"data\":\"3,876,097 real + 2 simulated suppliers\"} → records",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim2_s",
+   "text": "972",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 971.9483064100004,
+   "against": "simulated suppliers",
+   "source": "reports/models/scale.json → speed → {\"data\":\"3,876,097 real + 2 simulated suppliers\"} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "inc_n",
+   "text": "100,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 100000,
+   "against": "new records against the 3.88 M index",
+   "source": "reports/models/scale.json → incremental → {\"new_records\":100000} → new_records",
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "new_records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "rec",
+   "text": "3.88",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "inc_s",
+   "text": "4.6",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 4.571653784998489,
+   "against": "against the 3.88 M index",
+   "source": "reports/models/scale.json → incremental → {\"new_records\":100000} → seconds",
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "seconds"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "0",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "350",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "700",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "1,050",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "1,400",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "0",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "250k",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "500k",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "750k",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "layout",
+   "text": "1 M",
+   "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "srch_offers",
+   "text": "3,029",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3029,
+   "against": "TBO staging, whole Dubai, one saved search",
+   "source": "reports/models/serve.json → real_search → offers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "against": "one laptop core (i5-13420H), median of 300 runs",
+   "source": "reports/models/serve.json → real_search → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s5_sup",
+   "text": "5",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 5,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":5} → suppliers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "suppliers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s5_offers",
+   "text": "68,155",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 68155,
+   "against": "suppliers beyond TBO simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":5} → offers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s5_ms",
+   "text": "153",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 152.7901000008569,
+   "against": "one laptop core; suppliers simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":5} → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s20_sup",
+   "text": "20",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 20,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":20} → suppliers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 20
+    },
+    "suppliers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s20_offers",
+   "text": "272,205",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 272205,
+   "against": "suppliers beyond TBO simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":20} → offers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 20
+    },
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s20_ms",
+   "text": "437",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 437.00465000074473,
+   "against": "one laptop core; suppliers simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":20} → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 20
+    },
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s70_sup",
+   "text": "70",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 70,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":70} → suppliers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "suppliers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s70_offers",
+   "text": "952,410",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 952410,
+   "against": "suppliers beyond TBO simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":70} → offers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s70_ms",
+   "text": "1,273",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1272.7865999986534,
+   "against": "one laptop core; suppliers simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":70} → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "srch_sps",
+   "text": "104.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 104.7147502139126,
+   "against": "one laptop core",
+   "source": "reports/models/serve.json → real_search → searches_per_second_per_core",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "searches_per_second_per_core"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_hotels",
+   "text": "2,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2000,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → typical_2000_hotel_answers → hotel_answers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "hotel_answers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_sup",
+   "text": "5",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 5,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → typical_2000_hotel_answers → suppliers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "suppliers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_offers",
+   "text": "10,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10000,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → typical_2000_hotel_answers → offers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_ms",
+   "text": "29.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 29.770099998131627,
+   "against": "one laptop core; suppliers simulated",
+   "source": "reports/models/serve.json → typical_2000_hotel_answers → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_small",
+   "text": "$0.12",
+   "kind": "usd2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.12,
+   "against": "one Kaggle T4, priced as a rented AWS g4dn.xlarge on demand",
+   "source": "reports/models/pair_llm.md → /\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_hour",
+   "text": "0.526",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.526,
+   "against": "AWS g4dn.xlarge on demand, read 20 Dec 2026",
+   "source": "reports/models/pair_llm.md → /\\(\\$([\\d.]+) an hour for the whole machine/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\(\\$([\\d.]+) an hour for the whole machine",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "layout",
+   "text": "20 Dec 2026",
+   "kind": "label"
+  },
+  {
+   "slide": 8,
+   "name": "layout",
+   "text": "8 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 8,
+   "name": "srch_sps",
+   "text": "104.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 104.7147502139126,
+   "against": "one laptop core",
+   "source": "reports/models/serve.json → real_search → searches_per_second_per_core",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "searches_per_second_per_core"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "rec",
+   "text": "3.88",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "world_s",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 133.83838814999945,
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone",
+   "source": "reports/models/scale.json → speed → {\"records\":3876097,\"threads\":4} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "against": "Kaggle CPU machine",
+   "source": "reports/models/scale.json → machine → cpu_threads",
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "band_share",
+   "text": "22.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 22.7,
+   "against": "world run's candidate pairs",
+   "source": "reports/models/pair_llm.md → /reach the judge in the world run: ([\\d.]+)%/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "reach the judge in the world run: ([\\d.]+)%",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_small",
+   "text": "$0.12",
+   "kind": "usd2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.12,
+   "against": "one Kaggle T4, priced as a rented AWS g4dn.xlarge on demand",
+   "source": "reports/models/pair_llm.md → /\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_small_world",
+   "text": "$0.17",
+   "kind": "usd2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.17,
+   "against": "uncertain pairs of the world run, same price",
+   "source": "reports/models/pair_llm.md → /\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| [\\d.]+ \\| ([\\d.]+) \\|/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| [\\d.]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "band_pairs",
+   "text": "1,392,230",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1392230,
+   "against": "world run's candidate pairs",
+   "source": "reports/models/pair_llm.md → /\\(([\\d,]+) of [\\d,]+\\)\\./",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\(([\\d,]+) of [\\d,]+\\)\\.",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_small",
+   "text": "0.12",
+   "kind": "d2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.12,
+   "against": "one Kaggle T4, priced as a rented AWS g4dn.xlarge on demand",
+   "source": "reports/models/pair_llm.md → /\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_bge",
+   "text": "0.40",
+   "kind": "d2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.4,
+   "against": "same machine and price",
+   "source": "reports/models/pair_llm.md → /\\| judge_bge \\(BAAI\\/bge-reranker-v2-m3\\) \\| [\\d,]+ \\| ([\\d.]+) \\|/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| judge_bge \\(BAAI\\/bge-reranker-v2-m3\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_4b",
+   "text": "6.51",
+   "kind": "d2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 6.51,
+   "against": "same machine and price",
+   "source": "reports/models/pair_llm.md → /\\| judge_4b \\(Qwen\\/Qwen3-Reranker-4B\\) \\| [\\d,]+ \\| ([\\d.]+) \\|/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| judge_4b \\(Qwen\\/Qwen3-Reranker-4B\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_codes",
+   "text": "10,938",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10938,
+   "against": "TBO staging, Dubai and Delhi, codes with a map pin",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → tbo_codes",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "tbo_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_hotels",
+   "text": "10,694",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10694,
+   "against": "output at the 99% setting",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → canonical_hotels",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "canonical_hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_extra",
+   "text": "244",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 244,
+   "against": "output at the 99% setting",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → codes_that_are_extra",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "codes_that_are_extra"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "extra_delhi",
+   "text": "204",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 204,
+   "against": "output at the 99% setting",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → by_city_extra → delhi",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "by_city_extra",
+    "delhi"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "extra_dubai",
+   "text": "40",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 40,
+   "against": "output at the 99% setting",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → by_city_extra → dubai",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "by_city_extra",
+    "dubai"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "layout",
+   "text": "200",
+   "kind": "label"
+  },
+  {
+   "slide": 8,
+   "name": "st_equal",
+   "text": "157",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 157,
+   "against": "output, no model",
+   "source": "reports/models/ablation_tbo.json → exact name within 200 m, no model → extra_codes",
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "exact name within 200 m, no model",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "st_model",
+   "text": "164",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 164,
+   "against": "output, 99% setting",
+   "source": "reports/models/ablation_tbo.json → steps → at_99 → model alone → extra_codes",
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "model alone",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "st_addr",
+   "text": "150",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 150,
+   "against": "output, 99% setting",
+   "source": "reports/models/ablation_tbo.json → steps → at_99 → with the name and address rules → extra_codes",
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "with the name and address rules",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "st_chain",
+   "text": "244",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 244,
+   "against": "output, 99% setting",
+   "source": "reports/models/ablation_tbo.json → steps → at_99 → with the chain rule too (in use) → extra_codes",
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "with the chain rule too (in use)",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "listed_pairs",
+   "text": "224",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 224,
+   "against": "second look on TBO's list: listed, not joined",
+   "source": "reports/models/tbo_hotels.json → second_look → possible_pairs",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "second_look",
+    "possible_pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "21 Dec 2026",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "9 / 10",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "refresh_days",
+   "text": "15",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 15,
+   "against": "TBO's static-data guide, as noted in PROGRESS.md",
+   "source": "PROGRESS.md → /refreshed every (\\d+) days/",
+   "file": "PROGRESS.md",
+   "path": null,
+   "md": "refreshed every (\\d+) days",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "rec",
+   "text": "3.88",
+   "kind": "m2",
+   "scale": 0.000001,
+   "decimals": 2,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "world_s",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 133.83838814999945,
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone",
+   "source": "reports/models/scale.json → speed → {\"records\":3876097,\"threads\":4} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "inc_n",
+   "text": "100,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 100000,
+   "against": "new records against the 3.88 M index",
+   "source": "reports/models/scale.json → incremental → {\"new_records\":100000} → new_records",
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "new_records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "inc_s",
+   "text": "4.6",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 4.571653784998489,
+   "against": "against the 3.88 M index",
+   "source": "reports/models/scale.json → incremental → {\"new_records\":100000} → seconds",
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "seconds"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "1",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "2",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "3",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "4",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "5",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "join_prec",
+   "text": "99%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.9909369415368905,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/scale.json → quality → ours → at_99 → precision",
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_99",
+    "precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "95",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "70",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "1",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "2",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "3",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "4",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "5",
+   "kind": "label"
+  },
+  {
+   "slide": 9,
+   "name": "layout",
+   "text": "then open http://127.0.0.1:8770",
+   "kind": "label"
+  },
+  {
+   "slide": 10,
+   "name": "layout",
+   "text": "4.0",
+   "kind": "label"
+  },
+  {
+   "slide": 10,
+   "name": "rec",
+   "text": "3.9",
+   "kind": "m1",
+   "scale": 0.000001,
+   "decimals": 1,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "world_s",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 133.83838814999945,
+   "against": "Kaggle CPU machine, 4 threads, no GPU, first model alone",
+   "source": "reports/models/scale.json → speed → {\"records\":3876097,\"threads\":4} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "against": "Kaggle CPU machine",
+   "source": "reports/models/scale.json → machine → cpu_threads",
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "rc_best",
+   "text": "94.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.94088,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → student_small, with cheap → recall_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "pr_best",
+   "text": "95%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.95104,
+   "against": "open data, phones and websites as truth, test map tiles",
+   "source": "reports/models/pair_llm.json → results → student_small, with cheap → precision_at_threshold",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "precision_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "tbo_codes",
+   "text": "10,938",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10938,
+   "against": "TBO staging, Dubai and Delhi, codes with a map pin",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → tbo_codes",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "tbo_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "tbo_hotels",
+   "text": "10,694",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10694,
+   "against": "output at the 99% setting",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → canonical_hotels",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "canonical_hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "names_all",
+   "text": "226,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 226000,
+   "against": "TBO staging catalogue, Dubai and Delhi",
+   "source": "reports/models/room_evidence.json → distinct_names",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "distinct_names"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "against": "one laptop core (i5-13420H), median of 300 runs",
+   "source": "reports/models/serve.json → real_search → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "s70_sup",
+   "text": "70",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 70,
+   "against": "simulated suppliers",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":70} → suppliers",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "suppliers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "s70_ms",
+   "text": "1,273",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1272.7865999986534,
+   "against": "one laptop core; suppliers simulated",
+   "source": "reports/models/serve.json → simulated → {\"suppliers\":70} → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "sim2_n",
+   "text": "11.6",
+   "kind": "m1",
+   "scale": 0.000001,
+   "decimals": 1,
+   "value": 11628291,
+   "against": "real records + 2 simulated copies",
+   "source": "reports/models/scale.json → speed → {\"data\":\"3,876,097 real + 2 simulated suppliers\"} → records",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "layout",
+   "text": "2",
+   "kind": "label"
+  },
+  {
+   "slide": 10,
+   "name": "sim2_s",
+   "text": "972",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 971.9483064100004,
+   "against": "simulated suppliers",
+   "source": "reports/models/scale.json → speed → {\"data\":\"3,876,097 real + 2 simulated suppliers\"} → total_s",
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "room_labels_ok",
+   "text": "601",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 601,
+   "against": "room labels in use",
+   "source": "reports/models/pair_llm.md → /only ([\\d,]+) of the [\\d,]+ room labels in use/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "only ([\\d,]+) of the [\\d,]+ room labels in use",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "room_labels",
+   "text": "53,100",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 53100,
+   "against": "room labels in use",
+   "source": "reports/models/pair_llm.md → /only [\\d,]+ of the ([\\d,]+) room labels in use/",
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "only [\\d,]+ of the ([\\d,]+) room labels in use",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  }
+ ],
+ "notes": [
+  {
+   "slide": 1,
+   "name": "rec",
+   "text": "3,876,097",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3876097,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "rec_ov",
+   "text": "3,063,219",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3063219,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "overture"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "rec_osm",
+   "text": "812,878",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 812878,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "osm"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "countries",
+   "text": "246",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 246,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "countries"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "world_s",
+   "text": "133.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 133.83838814999945,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "world_gb",
+   "text": "10.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 10.9493408203125,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "rss_gb"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 1,
+   "name": "hotels_out",
+   "text": "3,661,008",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3661008,
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "canonical_hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_entries",
+   "text": "213,115",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 213115,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "room_entries_total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_listed",
+   "text": "2,788",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2788,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "hotels_with_room_list"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "c500_h",
+   "text": "134",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 134,
+   "file": "submission/round2/data/tbo_room_counts.json",
+   "path": [
+    "cities",
+    "dubai",
+    "classes",
+    0,
+    "hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "share500",
+   "text": "51.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.517392018393825,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "c500_e / dxb_entries"
+  },
+  {
+   "slide": 2,
+   "name": "dxb_max",
+   "text": "3,017",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3017,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "details",
+    "room_entries_per_hotel",
+    "max"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_codes",
+   "text": "5,338",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 5338,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "hotel_list"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 2,
+   "name": "dxb_pairs",
+   "text": "1,641",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1641,
+   "file": "reports/eda/tbo_staging.json",
+   "path": [
+    "cities",
+    "dubai",
+    "pairs",
+    "candidate_pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "refresh_days",
+   "text": "15",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 15,
+   "file": "PROGRESS.md",
+   "path": null,
+   "md": "refreshed every (\\d+) days",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "block_recall",
+   "text": "97.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.9760360309322154,
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "blocking_recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "pairs_per_rec",
+   "text": "1.6",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 1.5854164640358588,
+   "file": "reports/models/scale.json",
+   "path": [
+    "end_to_end",
+    "pairs_per_record"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "band_share",
+   "text": "22.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 22.7,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "reach the judge in the world run: ([\\d.]+)%",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "lm_gpu",
+   "text": "1,511",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1510.8,
+   "file": "reports/models/pair_llm_speed.json",
+   "path": [
+    "small judge (mmBERT-small), laptop GPU",
+    "pairs_per_second"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "lm_cpu",
+   "text": "40",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 40.4,
+   "file": "reports/models/pair_llm_speed.json",
+   "path": [
+    "small judge (mmBERT-small), laptop CPU",
+    "pairs_per_second"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "rec",
+   "text": "3,876,097",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3876097,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "world_s",
+   "text": "133.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 133.83838814999945,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_offers",
+   "text": "3,029",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3029,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_cards",
+   "text": "634",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 634,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "cards"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_blocks",
+   "text": "1,220",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1220,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "room_blocks"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_plans",
+   "text": "2,192",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2192,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "rate_plans"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_p99",
+   "text": "16.4",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 16.44356899741979,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p99_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "test_pairs",
+   "text": "108,462",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 108462,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "test_tiles",
+   "text": "173",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 173,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "tiles"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_ratio",
+   "text": "61.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.6166526395217228,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy ratio, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_jw",
+   "text": "67.3%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.6731868705923325,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "Jaro-Winkler, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_tokenset",
+   "text": "79.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.7967321589227153,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy token set, distance-damped",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_first",
+   "text": "88.7%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.8869025161795862,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_95",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc_best",
+   "text": "94.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.94088,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_all",
+   "text": "+5.4",
+   "kind": "pts1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.05398,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_all_lo",
+   "text": "4.2",
+   "kind": "pt1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.04203,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_all_hi",
+   "text": "7.4",
+   "kind": "pt1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.07359,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_cheap",
+   "text": "+4.9",
+   "kind": "pts1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0485,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_today",
+    "cheap: fields and rivals",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_lm",
+   "text": "+0.55",
+   "kind": "pts2",
+   "scale": 100,
+   "decimals": 2,
+   "value": 0.00548,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "difference"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_lm_lo",
+   "text": "0.38",
+   "kind": "pt2",
+   "scale": 100,
+   "decimals": 2,
+   "value": 0.00377,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "gain_lm_hi",
+   "text": "0.79",
+   "kind": "pt2",
+   "scale": 100,
+   "decimals": 2,
+   "value": 0.00792,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "against_cheap_control",
+    "student_small, with cheap",
+    "recall_at_threshold",
+    "range_95",
+    1
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "abl_rank",
+   "text": "4.0",
+   "kind": "abs1",
+   "scale": 1,
+   "decimals": 1,
+   "value": -3.97,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "without",
+    "neighbourhood (rank_name, rank_geo, density)",
+    "recall_at_95_change_points",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "abl_names",
+   "text": "23.0",
+   "kind": "abs1",
+   "scale": 1,
+   "decimals": 1,
+   "value": -23.01,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "only",
+    "names (letters and words)",
+    "recall_at_95_change_points",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "abl_logreg",
+   "text": "3.9",
+   "kind": "abs1",
+   "scale": 1,
+   "decimals": 1,
+   "value": -3.92,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "other models",
+    "logistic regression, same features",
+    "recall_at_95_change_points",
+    0
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "abl_random",
+   "text": "91.3%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.91347,
+   "file": "reports/models/ablation_hotels.json",
+   "path": [
+    "split at random instead of by map tile",
+    "recall_at_95"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "room_test_pairs",
+   "text": "13,068",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 13068,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairs",
+    "test"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_ours",
+   "text": "0.870",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.8699807434919568,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "ours, rules and hotel context only",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_jw",
+   "text": "0.682",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.6817580692222582,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "Jaro-Winkler",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_ts",
+   "text": "0.559",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.5586900534903957,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "fuzzy token set",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "ap_e5",
+   "text": "0.512",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.512070664916987,
+   "file": "reports/models/room_group.json",
+   "path": [
+    "pairwise",
+    "encoder e5-base, as downloaded",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 5,
+   "name": "abl_rooms_facts",
+   "text": "0.745",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.7449,
+   "file": "reports/models/ablation_rooms.json",
+   "path": [
+    "pairs",
+    "without features",
+    "facts read from the name (type, class, bedrooms, beds, view, guests, features)",
+    "average_precision"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "g_facts",
+   "text": "20,052",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 20052,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "facts"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "g_proved",
+   "text": "293",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 293,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "g_photos + g_sizes"
+  },
+  {
+   "slide": 6,
+   "name": "g_names_only",
+   "text": "2,051",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2051,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "names_only"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "g_two_sizes",
+   "text": "596",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 596,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "all",
+    "groups",
+    "two_sizes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "split",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "split_by_rule"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_k",
+   "text": "9",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 9,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "contradicted"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_n",
+   "text": "121",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 121,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "checkable"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_share",
+   "text": "7.4%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0744,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "contradicted_share"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ch_noise",
+   "text": "8.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0865,
+   "file": "reports/models/room_choice.json",
+   "path": [
+    "test_hotels",
+    "rules",
+    "noise_share"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "abl_rooms_all",
+   "text": "7.3%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.0728,
+   "file": "reports/models/ablation_rooms.json",
+   "path": [
+    "hotels",
+    "all rules (in use)",
+    "contradicted_share_of_joins"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "abl_rooms_none",
+   "text": "15.8%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.1578,
+   "file": "reports/models/ablation_rooms.json",
+   "path": [
+    "hotels",
+    "no rule at all, model only",
+    "contradicted_share_of_joins"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_hotels_right",
+   "text": "80",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 80,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_h_right + ai_c_right"
+  },
+  {
+   "slide": 6,
+   "name": "ai_hotels_seen",
+   "text": "80",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 80,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_h_right + ai_c_right + ai_h_wrong + ai_c_wrong"
+  },
+  {
+   "slide": 6,
+   "name": "ai_rooms",
+   "text": "95.4%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.9544,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "all_rooms_joined",
+    "share_right"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "rec",
+   "text": "3,876,097",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3876097,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "world_s",
+   "text": "133.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 133.83838814999945,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "world_gb",
+   "text": "10.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 10.9493408203125,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "rss_gb"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "world_pairs",
+   "text": "6,145,228",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 6145228,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "r1m_s",
+   "text": "32.3",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 32.33194415999969,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 1000000,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "r2m_s",
+   "text": "66.2",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 66.20653941900127,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 2000000,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim1_n",
+   "text": "7,752,194",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 7752194,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 1 simulated suppliers"
+    },
+    "records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim1_s",
+   "text": "456.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 456.71465011799955,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 1 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim2_n",
+   "text": "11,628,291",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 11628291,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim2_s",
+   "text": "971.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 971.9483064100004,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "sim2_gb",
+   "text": "17.1",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 17.055423736572266,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "data": "3,876,097 real + 2 simulated suppliers"
+    },
+    "rss_gb"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "inc_n",
+   "text": "100,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 100000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "new_records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "inc_s",
+   "text": "4.57",
+   "kind": "d2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 4.571653784998489,
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "seconds"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "srch_offers",
+   "text": "3,029",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3029,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "srch_p99",
+   "text": "16.4",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 16.44356899741979,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p99_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "srch_sps",
+   "text": "104.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 104.7147502139126,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "searches_per_second_per_core"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s5_offers",
+   "text": "68,155",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 68155,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s5_ms",
+   "text": "152.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 152.7901000008569,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 5
+    },
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s70_offers",
+   "text": "952,410",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 952410,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "s70_ms",
+   "text": "1272.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 1272.7865999986534,
+   "file": "reports/models/serve.json",
+   "path": [
+    "simulated",
+    {
+     "suppliers": 70
+    },
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "srch_sps",
+   "text": "104.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 104.7147502139126,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "searches_per_second_per_core"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "rec",
+   "text": "3,876,097",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3876097,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "world_s",
+   "text": "133.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 133.83838814999945,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "threads",
+   "text": "4",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 4,
+   "file": "reports/models/scale.json",
+   "path": [
+    "machine",
+    "cpu_threads"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "band_share",
+   "text": "22.7",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 22.7,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "reach the judge in the world run: ([\\d.]+)%",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "band_pairs",
+   "text": "1,392,230",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1392230,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\(([\\d,]+) of [\\d,]+\\)\\.",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_hour",
+   "text": "0.526",
+   "kind": "d3",
+   "scale": 1,
+   "decimals": 3,
+   "value": 0.526,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\(\\$([\\d.]+) an hour for the whole machine",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_small",
+   "text": "$0.12",
+   "kind": "usd2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.12,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_small_world",
+   "text": "$0.17",
+   "kind": "usd2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 0.17,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| student_small \\(jhu-clsp\\/mmBERT-small\\) \\| [\\d,]+ \\| [\\d.]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "usd_4b",
+   "text": "$6.51",
+   "kind": "usd2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 6.51,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "\\| judge_4b \\(Qwen\\/Qwen3-Reranker-4B\\) \\| [\\d,]+ \\| ([\\d.]+) \\|",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_codes",
+   "text": "10,938",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10938,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "tbo_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_hotels",
+   "text": "10,694",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10694,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "canonical_hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_extra",
+   "text": "244",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 244,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "codes_that_are_extra"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "extra_delhi",
+   "text": "204",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 204,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "by_city_extra",
+    "delhi"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "extra_dubai",
+   "text": "40",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 40,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "by_city_extra",
+    "dubai"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "st_model",
+   "text": "164",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 164,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "model alone",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "st_equal",
+   "text": "157",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 157,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "exact name within 200 m, no model",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "st_addr",
+   "text": "150",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 150,
+   "file": "reports/models/ablation_tbo.json",
+   "path": [
+    "steps",
+    "at_99",
+    "with the name and address rules",
+    "extra_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "tbo_extra",
+   "text": "244",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 244,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "codes_that_are_extra"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 8,
+   "name": "listed_pairs",
+   "text": "224",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 224,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "second_look",
+    "possible_pairs"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "refresh_days",
+   "text": "15",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 15,
+   "file": "PROGRESS.md",
+   "path": null,
+   "md": "refreshed every (\\d+) days",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "rec",
+   "text": "3,876,097",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 3876097,
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "world_s",
+   "text": "133.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 133.83838814999945,
+   "file": "reports/models/scale.json",
+   "path": [
+    "speed",
+    {
+     "records": 3876097,
+     "threads": 4
+    },
+    "total_s"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "inc_n",
+   "text": "100,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 100000,
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "new_records"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
+   "name": "inc_s",
+   "text": "4.57",
+   "kind": "d2",
+   "scale": 1,
+   "decimals": 2,
+   "value": 4.571653784998489,
+   "file": "reports/models/scale.json",
+   "path": [
+    "incremental",
+    {
+     "new_records": 100000
+    },
+    "seconds"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "rc_best",
+   "text": "94.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.94088,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "tbo_codes",
+   "text": "10,938",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10938,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "tbo_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "tbo_hotels",
+   "text": "10,694",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10694,
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "canonical_hotels"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "names_all",
+   "text": "226,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 226000,
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "distinct_names"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "room_labels_ok",
+   "text": "601",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 601,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "only ([\\d,]+) of the [\\d,]+ room labels in use",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "room_labels",
+   "text": "53,100",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 53100,
+   "file": "reports/models/pair_llm.md",
+   "path": null,
+   "md": "only [\\d,]+ of the ([\\d,]+) room labels in use",
+   "flags": null,
+   "group": 1,
+   "derived": null
+  }
+ ]
+}

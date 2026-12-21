@@ -1,0 +1,562 @@
+{
+ "source": "app/static/app.js SAMPLE, grouped by app.engine.Engine.try_rooms with data/processed/room_group (model in use)",
+ "invented": true,
+ "hotel": "Pearl Beach Hotel",
+ "stop": 0.7,
+ "names": 21,
+ "rooms": [
+  {
+   "room": "Executive Suite",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "Executive Suite with Breakfast",
+       "facts": [
+        {
+         "words": "with breakfast",
+         "fact": "board",
+         "value": "breakfast"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        },
+        {
+         "words": "executive",
+         "fact": "room class",
+         "value": "executive"
+        }
+       ],
+       "plan": [
+        "Breakfast",
+        "Cancellation not stated"
+       ]
+      },
+      {
+       "name": "EXEC STE - BB - NRF",
+       "facts": [
+        {
+         "words": "bed and breakfast",
+         "fact": "board",
+         "value": "breakfast"
+        },
+        {
+         "words": "non refundable",
+         "fact": "refundable",
+         "value": "no"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        },
+        {
+         "words": "executive",
+         "fact": "room class",
+         "value": "executive"
+        }
+       ],
+       "plan": [
+        "Breakfast",
+        "Non-refundable"
+       ]
+      },
+      {
+       "name": "Executive Suite without breakfast",
+       "facts": [
+        {
+         "words": "without breakfast",
+         "fact": "board",
+         "value": "room only"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        },
+        {
+         "words": "executive",
+         "fact": "room class",
+         "value": "executive"
+        }
+       ],
+       "plan": [
+        "Room only",
+        "Cancellation not stated"
+       ]
+      },
+      {
+       "name": "Executive Suite (Refundable)",
+       "facts": [
+        {
+         "words": "refundable",
+         "fact": "refundable",
+         "value": "yes"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        },
+        {
+         "words": "executive",
+         "fact": "room class",
+         "value": "executive"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Free cancellation"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Standard Room",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "STANDARD",
+       "facts": [
+        {
+         "words": "standard",
+         "fact": "room class",
+         "value": "standard"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      },
+      {
+       "name": "STNDRD",
+       "facts": [
+        {
+         "words": "standard",
+         "fact": "room class",
+         "value": "standard"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      },
+      {
+       "name": "STD",
+       "facts": [
+        {
+         "words": "standard",
+         "fact": "room class",
+         "value": "standard"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    },
+    {
+     "version": "king bed",
+     "names": [
+      {
+       "name": "Standard Room, 1 King Bed",
+       "facts": [
+        {
+         "words": "1 king bed",
+         "fact": "beds",
+         "value": "king"
+        },
+        {
+         "words": "standard",
+         "fact": "room class",
+         "value": "standard"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    },
+    {
+     "version": "double bed, city view",
+     "names": [
+      {
+       "name": "STD DBL RM CITY VIEW - BB - NRF",
+       "facts": [
+        {
+         "words": "bed and breakfast",
+         "fact": "board",
+         "value": "breakfast"
+        },
+        {
+         "words": "non refundable",
+         "fact": "refundable",
+         "value": "no"
+        },
+        {
+         "words": "city view",
+         "fact": "view",
+         "value": "city"
+        },
+        {
+         "words": "double",
+         "fact": "beds",
+         "value": "double"
+        },
+        {
+         "words": "standard",
+         "fact": "room class",
+         "value": "standard"
+        }
+       ],
+       "plan": [
+        "Breakfast",
+        "Non-refundable"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Superior Room",
+   "versions": [
+    {
+     "version": "twin bed",
+     "names": [
+      {
+       "name": "Superior Twin Room",
+       "facts": [
+        {
+         "words": "twin",
+         "fact": "beds",
+         "value": "twin"
+        },
+        {
+         "words": "superior",
+         "fact": "room class",
+         "value": "superior"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      },
+      {
+       "name": "SUP TWN RM W/ BREAKFAST",
+       "facts": [
+        {
+         "words": "with breakfast",
+         "fact": "board",
+         "value": "breakfast"
+        },
+        {
+         "words": "twin",
+         "fact": "beds",
+         "value": "twin"
+        },
+        {
+         "words": "superior",
+         "fact": "room class",
+         "value": "superior"
+        }
+       ],
+       "plan": [
+        "Breakfast",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    },
+    {
+     "version": "twin bed, non smoking",
+     "names": [
+      {
+       "name": "SUPERIER ROOM, 2 TWIN BEDS, NON SMOKING",
+       "facts": [
+        {
+         "words": "non smoking",
+         "fact": "features",
+         "value": "non smoking"
+        },
+        {
+         "words": "2 twin beds",
+         "fact": "beds",
+         "value": "twin"
+        },
+        {
+         "words": "superior",
+         "fact": "room class",
+         "value": "superior"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Deluxe Room",
+   "versions": [
+    {
+     "version": "sea view",
+     "names": [
+      {
+       "name": "Deluxe Room Sea View",
+       "facts": [
+        {
+         "words": "sea view",
+         "fact": "view",
+         "value": "sea"
+        },
+        {
+         "words": "deluxe",
+         "fact": "room class",
+         "value": "deluxe"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    },
+    {
+     "version": "king bed, sea view",
+     "names": [
+      {
+       "name": "DLX KING SV",
+       "facts": [
+        {
+         "words": "sea view",
+         "fact": "view",
+         "value": "sea"
+        },
+        {
+         "words": "king",
+         "fact": "beds",
+         "value": "king"
+        },
+        {
+         "words": "deluxe",
+         "fact": "room class",
+         "value": "deluxe"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Deluxe Suite",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "Deluxe Suite",
+       "facts": [
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        },
+        {
+         "words": "deluxe",
+         "fact": "room class",
+         "value": "deluxe"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "One Bedroom Suite",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "One Bedroom Suite",
+       "facts": [
+        {
+         "words": "one bedroom",
+         "fact": "bedrooms",
+         "value": "1"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    },
+    {
+     "version": "king bed",
+     "names": [
+      {
+       "name": "1 BR STE KING",
+       "facts": [
+        {
+         "words": "1 bedroom",
+         "fact": "bedrooms",
+         "value": "1"
+        },
+        {
+         "words": "king",
+         "fact": "beds",
+         "value": "king"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Two Bedroom Suite",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "Two Bedroom Suite",
+       "facts": [
+        {
+         "words": "two bedroom",
+         "fact": "bedrooms",
+         "value": "2"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "2Br Suite",
+   "versions": [
+    {
+     "version": "sea view",
+     "names": [
+      {
+       "name": "2BR Suite, Sea View",
+       "facts": [
+        {
+         "words": "sea view",
+         "fact": "view",
+         "value": "sea"
+        },
+        {
+         "words": "suite",
+         "fact": "room type",
+         "value": "suite"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Room type not stated",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "Room",
+       "facts": [],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "room": "Room type not stated",
+   "versions": [
+    {
+     "version": "bed and view not stated",
+     "names": [
+      {
+       "name": "Run of House",
+       "facts": [
+        {
+         "words": "run of house",
+         "fact": "room type",
+         "value": "run of house"
+        }
+       ],
+       "plan": [
+        "Meals not stated",
+        "Cancellation not stated"
+       ]
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
