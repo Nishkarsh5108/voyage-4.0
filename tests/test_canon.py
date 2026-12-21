@@ -22,6 +22,11 @@ def test_the_mentors_standard_example(raw):
     assert same_room(parse_room(raw), parse_room("Standard Room"))
 
 
+@pytest.mark.parametrize("a,b", [("STD KNG", "Standard King Room"), ("CLB RM KNG", "Club King Room")])
+def test_king_and_club_abbreviations(a, b):
+    assert same_room(parse_room(a), parse_room(b))
+
+
 @pytest.mark.parametrize("a,b", [("DLX DBL SV - BB - NRF", "Deluxe Double Room, Sea View"), ("Superior Twin - Room Only", "SUP TWN RM BB")])
 def test_rate_words_do_not_change_the_room(a, b):
     assert same_room(parse_room(a), parse_room(b))

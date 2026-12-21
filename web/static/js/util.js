@@ -12,8 +12,14 @@ const mq = matchMedia("(prefers-reduced-motion: reduce)");
 export const reduced = () => mq.matches;
 export const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-export async function getJSON(url, opts) {
-  const r = await fetch(url, opts);
+export async function getJSON(url, opts, tries = 3) {
+  let r;
+  for (let i = 1; ; i++) {
+    const stop = new AbortController(), timer = setTimeout(() => stop.abort(), 10000);
+    try { r = await fetch(url, { ...opts, signal: stop.signal }); clearTimeout(timer); if (r.ok || r.status < 500 || i >= tries) break; }
+    catch (e) { clearTimeout(timer); if (i >= tries) throw e; }
+    await new Promise(res => setTimeout(res, 600 * i));
+  }
   let body = null;
   try { body = await r.json(); } catch { /* not json */ }
   if (!r.ok) { const e = new Error((body && body.error) || `${r.status} ${r.statusText}`); e.body = body; e.status = r.status; throw e; }

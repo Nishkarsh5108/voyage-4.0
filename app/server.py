@@ -98,7 +98,7 @@ def scale(_q) -> dict:
     return out
 
 
-GET = {"/api/status": lambda q: {"hotels": len(E.hotels), "canonical": len(E.codes), "names": sum(E.listed.values()), "loaded_s": E.loaded_s},
+GET = {"/api/status": lambda q: {"hotels": len(E.hotels), "pinned": sum(1 for h in E.hotels.values() if h["lat"] or h["lon"]), "canonical": len(E.codes), "names": sum(E.listed.values()), "loaded_s": E.loaded_s},
        "/api/search": search, "/api/hotel": hotel, "/api/evidence": lambda q: E.room_evidence(q["cid"], int(q["family"])), "/api/examples": lambda q: E.examples(), "/api/scale": scale, "/api/world": lambda q: E.world}
 
 

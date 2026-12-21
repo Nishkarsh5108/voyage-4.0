@@ -259,5 +259,5 @@ function go() {
 }
 addEventListener("hashchange", go);
 addEventListener("keydown", e => { if (e.key === "Escape") why.hidden = true; });
-api("/api/status").then(s => { $("#status").textContent = `${n0(s.hotels)} TBO codes, ${n0(s.canonical)} hotels, ${n0(s.names)} room names`; }).catch(() => {});
+api("/api/status").then(s => { $("#status").textContent = `${n0(s.hotels)} TBO codes (${n0(s.pinned)} with a map pin), ${n0(s.canonical)} hotels, ${n0(s.names)} room names`; }).catch(() => {});
 go();

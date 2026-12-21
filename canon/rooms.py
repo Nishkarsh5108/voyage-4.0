@@ -24,7 +24,7 @@ from canon._trace import SpanTrace
 # ----------------------------------------------------------------------------- normalisation
 ABBREV = {
     "dbl": "double", "dble": "double", "twn": "twin", "sgl": "single", "sngl": "single", "tpl": "triple", "trpl": "triple", "trp": "triple",
-    "quad": "quadruple", "qdpl": "quadruple", "qd": "quadruple", "qn": "queen", "kg": "king",
+    "quad": "quadruple", "qdpl": "quadruple", "qd": "quadruple", "qn": "queen", "kg": "king", "kng": "king", "clb": "club",
     "dlx": "deluxe", "dx": "deluxe", "dlxe": "deluxe", "std": "standard", "stnd": "standard", "sup": "superior", "supr": "superior",
     "exec": "executive", "exe": "executive", "prem": "premium", "jr": "junior", "jnr": "junior", "ste": "suite", "apt": "apartment",
     "appt": "apartment", "rm": "room", "rms": "rooms", "fam": "family", "bfst": "breakfast", "bkfst": "breakfast", "brkfst": "breakfast",
