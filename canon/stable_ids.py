@@ -80,16 +80,6 @@ class Registry:
         return hotel_id if status.get(hotel_id) == "active" else ""
 
 
-def _groups(keys, groups) -> pd.DataFrame:
-    """key, g (the group's smallest key, so the group label the caller used does not matter), size."""
-    cur = pd.DataFrame({"key": pd.Series(keys, dtype=str).to_numpy(), "label": np.asarray(groups)})
-    if cur["key"].duplicated().any():
-        raise ValueError("a record key is listed twice in one run")
-    cur["g"] = cur.groupby("label")["key"].transform("min")
-    cur["size"] = cur.groupby("g")["key"].transform("size")
-    return cur[["key", "g", "size"]]
-
-
 def first_run(keys, groups, run: str = "run1") -> Registry:
     """IDs for a first build: every group gets a new one."""
     reg, _, _ = carry_over(None, keys, groups, run)
@@ -102,83 +92,101 @@ def carry_over(prev: Registry | None, keys, groups, run: str):
     keys    one key per record of this run (supplier and code, e.g. "tbo:1234567")
     groups  any label per record; records with the same label are one hotel
     Returns (registry for the next run, events per ID, counts).
+    Keys, groups and IDs are turned into integers once; the rest is array work, so a world-sized run takes seconds, not minutes.
     """
-    cur = _groups(keys, groups)
-    gsize = cur.drop_duplicates("g").set_index("g")["size"]
+    keys = np.asarray(pd.Series(keys, dtype=object).astype(str), dtype=object)
     if prev is None:
-        prev = Registry(pd.DataFrame({"key": pd.Series([], dtype=str), "hotel_id": pd.Series([], dtype=str)}), pd.DataFrame({c: [] for c in ID_COLUMNS}), "")
+        prev = Registry(pd.DataFrame({"key": pd.Series([], dtype=object), "hotel_id": pd.Series([], dtype=object)}), pd.DataFrame({c: [] for c in ID_COLUMNS}), "")
+    pk = prev.records["key"].to_numpy(dtype=object)
+    ph = prev.records["hotel_id"].to_numpy(dtype=object)
+    code, uniq = pd.factorize(np.concatenate([keys, pk]), sort=True)       # sorted, so "smallest key" means the same in every run
+    ck, pc = code[: len(keys)], code[len(keys):]
+    if len(np.unique(ck)) != len(ck):
+        raise ValueError("a record key is listed twice in one run")
+    lab = pd.factorize(np.asarray(groups))[0]
+    gmin = np.full(lab.max() + 1 if len(lab) else 0, np.iinfo(np.int64).max, dtype=np.int64)
+    np.minimum.at(gmin, lab, ck)
+    gk, gi = np.unique(gmin[lab], return_inverse=True)                     # group index, ordered by the group's smallest key
+    G = len(gk)
+    gsize = np.bincount(gi, minlength=G)
+
     ids = prev.ids.copy()
-    taken = set(ids["hotel_id"])
-    active_prev = ids.loc[ids["status"] == "active", ["hotel_id", "seq"]]
-    old_size = prev.records.groupby("hotel_id").size()
+    hc, huniq = pd.factorize(ph)
+    H = len(huniq)
+    old_size = np.bincount(hc, minlength=H)
+    seq_of = ids.set_index("hotel_id")["seq"].reindex(huniq).to_numpy(dtype=np.int64) if H else np.zeros(0, dtype=np.int64)
 
     # 1. shared records of every (group, previous ID)
-    both = cur.merge(prev.records, on="key", how="inner")
-    pairs = both.groupby(["g", "hotel_id"]).size().rename("n").reset_index()
-    pairs["old_share"] = pairs["n"] / pairs["hotel_id"].map(old_size).to_numpy()
-    pairs["new_share"] = pairs["n"] / pairs["g"].map(gsize).to_numpy()
-    pairs["seq"] = pairs["hotel_id"].map(active_prev.set_index("hotel_id")["seq"]).to_numpy()
-    pairs = pairs.sort_values(["n", "old_share", "new_share", "seq", "hotel_id", "g"], ascending=[False, False, False, True, True, True], kind="stable")
+    h_of_key = np.full(len(uniq), -1, dtype=np.int64)
+    h_of_key[pc] = hc
+    hcur = h_of_key[ck]
+    both = hcur >= 0
+    pair, n = np.unique(gi[both].astype(np.int64) * max(H, 1) + hcur[both], return_counts=True)
+    Pg, Ph = pair // max(H, 1), pair % max(H, 1)
+    order = np.lexsort((Pg, seq_of[Ph], -n / gsize[Pg], -n / old_size[Ph], -n))
+    Pg, Ph, n = Pg[order], Ph[order], n[order]
 
     # 2. strongest first; a pair alone on both sides cannot clash with another, so only the rest needs the loop
-    alone = ~pairs["g"].duplicated(keep=False) & ~pairs["hotel_id"].duplicated(keep=False)
-    got = dict(zip(pairs.loc[alone, "g"], pairs.loc[alone, "hotel_id"]))
-    used = set(got.values())
-    for g, h in zip(pairs.loc[~alone, "g"].to_numpy(), pairs.loc[~alone, "hotel_id"].to_numpy()):
-        if g not in got and h not in used:
+    got = np.full(G, -1, dtype=np.int64)
+    used = np.zeros(H, dtype=bool)
+    alone = (np.bincount(Pg, minlength=G)[Pg] == 1) & (np.bincount(Ph, minlength=H)[Ph] == 1)
+    got[Pg[alone]] = Ph[alone]
+    used[Ph[alone]] = True
+    for g, h in zip(Pg[~alone].tolist(), Ph[~alone].tolist()):
+        if got[g] < 0 and not used[h]:
             got[g] = h
-            used.add(h)
+            used[h] = True
 
     # 3. new IDs, in key order so the salts do not depend on anything else
-    seq = int(ids["seq"].max()) + 1 if len(ids) else 0
-    biggest_from = pairs.drop_duplicates("g").set_index("g")["hotel_id"]     # for a split: the old ID most of the group came from
-    fresh = sorted(set(gsize.index) - set(got))
-    born_ids, born_why = [], []
-    for g in fresh:
-        cid = mint(g, taken)
+    taken = set(ids["hotel_id"])
+    fresh = np.flatnonzero(got < 0)
+    first = np.full(G, -1, dtype=np.int64)                                   # for a split: the old ID most of the group came from
+    fg, fi = np.unique(Pg, return_index=True)
+    first[fg] = Ph[fi]
+    born = []
+    for g in fresh.tolist():
+        cid = mint(uniq[gk[g]], taken)
         taken.add(cid)
-        got[g] = cid
-        born_ids.append(cid)
-    src = biggest_from.reindex(fresh).fillna("").to_numpy(dtype=object) if fresh else np.array([], dtype=object)
-    cur["hotel_id"] = cur["g"].map(got)
+        born.append(cid)
+    name = np.empty(G, dtype=object)
+    carried_g = np.flatnonzero(got >= 0)
+    name[carried_g] = huniq[got[carried_g]]
+    name[fresh] = born
+    src = np.array([huniq[h] if h >= 0 else "" for h in first[fresh].tolist()], dtype=object)
 
     # 4. what happened to every previous ID
-    act = active_prev["hotel_id"].to_numpy(dtype=object)
-    act_set = set(act)
-    carried = pd.Series({h: g for g, h in got.items() if h in act_set}, dtype=object)
-    n_of = pairs.set_index(["g", "hotel_id"])["n"]
-    kept = pd.DataFrame({"hotel_id": carried.index.to_numpy(dtype=object), "g": carried.to_numpy(dtype=object)})
-    if len(kept):
-        n = n_of.reindex(pd.MultiIndex.from_arrays([kept["g"], kept["hotel_id"]])).to_numpy()
-        same = (n == kept["hotel_id"].map(old_size).to_numpy()) & (n == kept["g"].map(gsize).to_numpy())
-        kept["event"] = np.where(same, "kept", "kept, records changed")
-    else:
-        kept["event"] = []
-    holds = pairs.sort_values(["hotel_id", "n", "g"], ascending=[True, False, True], kind="stable").drop_duplicates("hotel_id").set_index("hotel_id")["g"]
-    lost = pd.Series(act, dtype=object)
-    lost = lost[~lost.isin(kept["hotel_id"])].reset_index(drop=True)
-    to = lost.map(holds).map(got)
-    merged = to.notna()
-    retire = pd.DataFrame({"hotel_id": lost.to_numpy(dtype=object), "redirect": to.fillna("").to_numpy(dtype=object)})
-    retire["why"] = np.where(merged, "merged into " + retire["redirect"], "gone: none of its codes is listed")
-    if len(retire):
-        m = ids["hotel_id"].isin(retire["hotel_id"])
-        r = retire.set_index("hotel_id")
+    n_got = np.zeros(G, dtype=np.int64)
+    key_got = got[Pg] == Ph
+    n_got[Pg[key_got]] = n[key_got]
+    same = (n_got[carried_g] == old_size[got[carried_g]]) & (n_got[carried_g] == gsize[carried_g])
+    hold = np.full(H, -1, dtype=np.int64)                                    # the group that holds most of an old ID's codes
+    o2 = np.lexsort((Pg, -n, Ph))
+    hh, hi = np.unique(Ph[o2], return_index=True)
+    hold[hh] = Pg[o2][hi]
+    lost = np.flatnonzero(~used)
+    to = np.array([name[hold[h]] if hold[h] >= 0 else "" for h in lost.tolist()], dtype=object)
+    lost_ids = np.asarray(huniq, dtype=object)[lost]
+    if len(lost):
+        r = pd.DataFrame({"redirect": to, "why": np.where(to != "", "merged into " + to.astype(str), "gone: none of its codes is listed")}, index=lost_ids)
+        m = ids["hotel_id"].isin(r.index).to_numpy()
         ids.loc[m, "status"] = "retired"
         ids.loc[m, "retired"] = run
-        ids.loc[m, "redirect"] = ids.loc[m, "hotel_id"].map(r["redirect"]).to_numpy()
-        ids.loc[m, "why"] = ids.loc[m, "hotel_id"].map(r["why"]).to_numpy()
-    if fresh:
-        born = pd.DataFrame({"hotel_id": born_ids, "seq": np.arange(seq, seq + len(fresh), dtype=np.int64), "status": "active", "born": run, "retired": "",
-                             "redirect": "", "why": np.where(src != "", "split from " + src.astype(str), "new")})
-        ids = pd.concat([ids, born], ignore_index=True) if len(ids) else born
+        ids.loc[m, "redirect"] = r["redirect"].reindex(ids.loc[m, "hotel_id"]).to_numpy()
+        ids.loc[m, "why"] = r["why"].reindex(ids.loc[m, "hotel_id"]).to_numpy()
+    if len(fresh):
+        seq = int(ids["seq"].max()) + 1 if len(ids) else 0
+        new = pd.DataFrame({"hotel_id": born, "seq": np.arange(seq, seq + len(fresh), dtype=np.int64), "status": "active", "born": run, "retired": "",
+                            "redirect": "", "why": np.where(src != "", "split from " + src.astype(str), "new")})
+        ids = pd.concat([ids, new], ignore_index=True) if len(ids) else new
     ids = ids[ID_COLUMNS].astype({"seq": np.int64})
-    ev = pd.concat([kept[["hotel_id", "event"]].assign(other=""),
-                    pd.DataFrame({"hotel_id": retire["hotel_id"], "event": np.where(merged, "merged", "gone"), "other": retire["redirect"]}),
-                    pd.DataFrame({"hotel_id": born_ids, "event": np.where(src != "", "split", "new"), "other": src})], ignore_index=True)
-    counts = {"records": len(cur), "records_in_both_runs": len(both), "records_new": len(cur) - len(both), "records_gone": len(prev.records) - len(both),
-              "hotels": int(len(gsize)), **{f"ids_{k}": int(v) for k, v in ev["event"].value_counts().items()}}
-    reg = Registry(cur[["key", "hotel_id"]].sort_values("key", kind="stable").reset_index(drop=True), ids, run)
+    ev = pd.concat([pd.DataFrame({"hotel_id": name[carried_g], "event": np.where(same, "kept", "kept, records changed"), "other": ""}),
+                    pd.DataFrame({"hotel_id": lost_ids, "event": np.where(to != "", "merged", "gone"), "other": to}),
+                    pd.DataFrame({"hotel_id": born, "event": np.where(src != "", "split", "new"), "other": src})], ignore_index=True)
+    nb = int(both.sum())
+    counts = {"records": len(keys), "records_in_both_runs": nb, "records_new": len(keys) - nb, "records_gone": len(pk) - nb, "hotels": int(G),
+              **{f"ids_{k}": int(v) for k, v in ev["event"].value_counts().items()}}
+    o = np.argsort(ck, kind="stable")
+    reg = Registry(pd.DataFrame({"key": keys[o], "hotel_id": name[gi[o]]}), ids, run)
     return reg, ev, counts
 
 

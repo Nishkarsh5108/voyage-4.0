@@ -1,0 +1,485 @@
+{
+ "what": "business impact computed from Canon's result files; see docs/market.md for the sources of every outside price",
+ "figures": {
+  "search_offers_to_rate_plan_lines": {
+   "value": 0.27632882139319903,
+   "unit": "share fewer lines",
+   "kind": "measured",
+   "arithmetic": "1 - 2192 rate-plan lines / 3029 offers",
+   "inputs": {
+    "offers": {
+     "file": "serve.json",
+     "key": "real_search.offers",
+     "value": 3029
+    },
+    "rate_plans": {
+     "file": "serve.json",
+     "key": "real_search.rate_plans",
+     "value": 2192
+    }
+   }
+  },
+  "search_offers_per_room_block": {
+   "value": 2.482786885245902,
+   "unit": "offers",
+   "kind": "measured",
+   "arithmetic": "3029 / 1220",
+   "inputs": {
+    "offers": {
+     "file": "serve.json",
+     "key": "real_search.offers",
+     "value": 3029
+    },
+    "room_blocks": {
+     "file": "serve.json",
+     "key": "real_search.room_blocks",
+     "value": 1220
+    }
+   }
+  },
+  "search_room_blocks_per_card": {
+   "value": 1.9242902208201893,
+   "unit": "room blocks",
+   "kind": "measured",
+   "arithmetic": "1220 / 634",
+   "inputs": {
+    "room_blocks": {
+     "file": "serve.json",
+     "key": "real_search.room_blocks",
+     "value": 1220
+    },
+    "cards": {
+     "file": "serve.json",
+     "key": "real_search.cards",
+     "value": 634
+    }
+   }
+  },
+  "search_duplicate_cards_removed": {
+   "value": 2,
+   "unit": "cards",
+   "kind": "measured",
+   "arithmetic": "636 hotel answers - 634 cards (TBO's own stream is already one list, so few repeat)",
+   "inputs": {
+    "hotel_answers": {
+     "file": "serve.json",
+     "key": "real_search.hotel_answers",
+     "value": 636
+    },
+    "cards": {
+     "file": "serve.json",
+     "key": "real_search.cards",
+     "value": 634
+    }
+   }
+  },
+  "search_merge_ms_median": {
+   "value": 9.864050000032876,
+   "unit": "ms on one laptop core",
+   "kind": "measured",
+   "arithmetic": "median of 300 runs",
+   "inputs": {
+    "p50": {
+     "file": "serve.json",
+     "key": "real_search.p50_ms",
+     "value": 9.864050000032876
+    }
+   }
+  },
+  "simulated_5_suppliers_cards_removed": {
+   "value": 0.553591079157802,
+   "unit": "share fewer cards",
+   "kind": "simulated",
+   "arithmetic": "1 - 6085 cards / 13631 hotel answers",
+   "inputs": {
+    "hotel_answers": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=5].hotel_answers",
+     "value": 13631
+    },
+    "cards": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=5].cards",
+     "value": 6085
+    }
+   }
+  },
+  "simulated_5_suppliers_lines": {
+   "value": 0.4981439366150686,
+   "unit": "share fewer lines than offers",
+   "kind": "simulated",
+   "arithmetic": "1 - 34204 rate-plan lines / 68155 offers",
+   "inputs": {
+    "offers": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=5].offers",
+     "value": 68155
+    },
+    "rate_plans": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=5].rate_plans",
+     "value": 34204
+    }
+   }
+  },
+  "simulated_20_suppliers_cards_removed": {
+   "value": 0.8788413144505061,
+   "unit": "share fewer cards",
+   "kind": "simulated",
+   "arithmetic": "1 - 6596 cards / 54441 hotel answers",
+   "inputs": {
+    "hotel_answers": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=20].hotel_answers",
+     "value": 54441
+    },
+    "cards": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=20].cards",
+     "value": 6596
+    }
+   }
+  },
+  "simulated_20_suppliers_lines": {
+   "value": 0.7657757939788028,
+   "unit": "share fewer lines than offers",
+   "kind": "simulated",
+   "arithmetic": "1 - 63757 rate-plan lines / 272205 offers",
+   "inputs": {
+    "offers": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=20].offers",
+     "value": 272205
+    },
+    "rate_plans": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=20].rate_plans",
+     "value": 63757
+    }
+   }
+  },
+  "simulated_70_suppliers_cards_removed": {
+   "value": 0.9653720561522874,
+   "unit": "share fewer cards",
+   "kind": "simulated",
+   "arithmetic": "1 - 6596 cards / 190482 hotel answers",
+   "inputs": {
+    "hotel_answers": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=70].hotel_answers",
+     "value": 190482
+    },
+    "cards": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=70].cards",
+     "value": 6596
+    }
+   }
+  },
+  "simulated_70_suppliers_lines": {
+   "value": 0.9033409980995579,
+   "unit": "share fewer lines than offers",
+   "kind": "simulated",
+   "arithmetic": "1 - 92059 rate-plan lines / 952410 offers",
+   "inputs": {
+    "offers": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=70].offers",
+     "value": 952410
+    },
+    "rate_plans": {
+     "file": "serve.json",
+     "key": "simulated[suppliers=70].rate_plans",
+     "value": 92059
+    }
+   }
+  },
+  "simulated_typical_search_cards_removed": {
+   "value": 0.532,
+   "unit": "share fewer cards",
+   "kind": "simulated",
+   "arithmetic": "1 - 936 / 2000 (5 simulated suppliers, 2,000 hotel answers)",
+   "inputs": {
+    "hotel_answers": {
+     "file": "serve.json",
+     "key": "typical_2000_hotel_answers.hotel_answers",
+     "value": 2000
+    },
+    "cards": {
+     "file": "serve.json",
+     "key": "typical_2000_hotel_answers.cards",
+     "value": 936
+    }
+   }
+  },
+  "catalogue_extra_codes_share_at_99": {
+   "value": 0.022307551654781495,
+   "unit": "share of TBO codes",
+   "kind": "measured",
+   "arithmetic": "244 / 10938",
+   "inputs": {
+    "extra": {
+     "file": "tbo_hotels.json",
+     "key": "by_threshold.at_99.codes_that_are_extra",
+     "value": 244
+    },
+    "codes": {
+     "file": "tbo_hotels.json",
+     "key": "by_threshold.at_99.tbo_codes",
+     "value": 10938
+    }
+   }
+  },
+  "catalogue_extra_codes_share_at_95": {
+   "value": 0.058145913329676356,
+   "unit": "share of TBO codes",
+   "kind": "measured",
+   "arithmetic": "636 / 10938 (looser setting; not the one Canon joins TBO's list at)",
+   "inputs": {
+    "extra": {
+     "file": "tbo_hotels.json",
+     "key": "by_threshold.at_95.codes_that_are_extra",
+     "value": 636
+    },
+    "codes": {
+     "file": "tbo_hotels.json",
+     "key": "by_threshold.at_95.tbo_codes",
+     "value": 10938
+    }
+   }
+  },
+  "room_names_per_room_group": {
+   "value": 4.86450418648701,
+   "unit": "names",
+   "kind": "measured",
+   "arithmetic": "226000 distinct names / 46459 room groups (sum of all.groups)",
+   "inputs": {
+    "names": {
+     "file": "room_evidence.json",
+     "key": "distinct_names",
+     "value": 226000
+    },
+    "groups": {
+     "file": "room_evidence.json",
+     "key": "sum(all.groups)",
+     "value": 46459
+    }
+   }
+  },
+  "room_groups_per_hotel": {
+   "value": 7.043511218920558,
+   "unit": "room groups",
+   "kind": "measured",
+   "arithmetic": "46459 / 6596 hotels",
+   "inputs": {
+    "groups": {
+     "file": "room_evidence.json",
+     "key": "sum(all.groups)",
+     "value": 46459
+    },
+    "hotels": {
+     "file": "room_evidence.json",
+     "key": "hotels",
+     "value": 6596
+    }
+   }
+  },
+  "room_names_per_hotel": {
+   "value": 34.263189812007276,
+   "unit": "names",
+   "kind": "measured",
+   "arithmetic": "226000 / 6596",
+   "inputs": {
+    "names": {
+     "file": "room_evidence.json",
+     "key": "distinct_names",
+     "value": 226000
+    },
+    "hotels": {
+     "file": "room_evidence.json",
+     "key": "hotels",
+     "value": 6596
+    }
+   }
+  },
+  "world_rebuild_first_model_usd": {
+   "value": 0.009368687170499962,
+   "unit": "USD",
+   "kind": "estimate",
+   "arithmetic": "133.8 s / 3600 x $0.252 an hour (r6i.xlarge on demand; the run was on a Kaggle 4-thread Xeon, not this machine)",
+   "inputs": {
+    "seconds": {
+     "file": "scale.json",
+     "key": "speed[records=3876097,threads=4].total_s",
+     "value": 133.83838814999945
+    },
+    "rss_gb": {
+     "file": "scale.json",
+     "key": "speed[...].rss_gb",
+     "value": 10.9493408203125
+    }
+   }
+  },
+  "world_second_look_usd": {
+   "value": 0.17,
+   "unit": "USD",
+   "kind": "estimate",
+   "arithmetic": "1,392,230 uncertain pairs at 1,204 pairs/s on one T4, priced at AWS g4dn.xlarge on demand $0.526/h (as stated in pair_llm.md)",
+   "inputs": {
+    "usd": {
+     "file": "pair_llm.md",
+     "key": "Cost table, student_small, US dollars for the uncertain pairs of the world run",
+     "value": 0.17
+    },
+    "unsure_pairs": {
+     "file": "pair_llm.md",
+     "key": "Cost, share of candidate pairs that reach the judge",
+     "value": 1392230
+    }
+   }
+  },
+  "world_second_look_hours_one_t4": {
+   "value": 0.3212047803617571,
+   "unit": "hours",
+   "kind": "estimate",
+   "arithmetic": "1,392,230 / 1,204 pairs/s / 3600",
+   "inputs": {
+    "unsure_pairs": {
+     "file": "pair_llm.md",
+     "key": "Cost",
+     "value": 1392230
+    },
+    "pairs_per_s": {
+     "file": "pair_llm.md",
+     "key": "Cost table, student_small, pairs per second on one T4",
+     "value": 1204
+    }
+   }
+  },
+  "refresh_cycles_per_year": {
+   "value": 24.333333333333332,
+   "unit": "cycles",
+   "kind": "estimate",
+   "arithmetic": "365 / 15 days (TBO's refresh period, docs/tbo_api.md)",
+   "inputs": {}
+  },
+  "full_rebuild_compute_usd_per_year": {
+   "value": 4.364638054482166,
+   "unit": "USD a year",
+   "kind": "estimate",
+   "arithmetic": "24.33 cycles x ($0.0094 hotel rebuild + $0.17 second look); a full rebuild every cycle, the dearest way. Room dictionaries, storage, transfer and people are not in it",
+   "inputs": {}
+  },
+  "incremental_100k_new_codes_seconds": {
+   "value": 4.571653784998489,
+   "unit": "s",
+   "kind": "measured",
+   "arithmetic": "100,000 new records against the 3.88 M index, 4 threads",
+   "inputs": {
+    "seconds": {
+     "file": "scale.json",
+     "key": "incremental[new_records=100000].seconds",
+     "value": 4.571653784998489
+    }
+   }
+  },
+  "search_merge_usd_per_million_searches": {
+   "value": 0.16712067750007312,
+   "unit": "USD",
+   "kind": "estimate",
+   "arithmetic": "1,000,000 / 104.7 searches a second per core / 3600 x $0.252 / 4 vCPU (measured on one laptop core, priced as one cloud vCPU; supplier waiting time not included)",
+   "inputs": {
+    "searches_per_s": {
+     "file": "serve.json",
+     "key": "real_search.searches_per_second_per_core",
+     "value": 104.7147502139126
+    }
+   }
+  },
+  "id_churn refresh 5 % carried over": {
+   "value": 0.006807935076645627,
+   "unit": "share of codes listed in both builds whose hotel ID changed",
+   "kind": "simulated",
+   "arithmetic": "mean over seeds",
+   "inputs": {
+    "share": {
+     "file": "stable_ids.json",
+     "key": "scenarios['refresh 5 %']['carried over'].records_changed_share.mean",
+     "value": 0.006807935076645627
+    }
+   }
+  },
+  "id_churn refresh 5 % union-find root (today)": {
+   "value": 0.9378268710550046,
+   "unit": "share of codes listed in both builds whose hotel ID changed",
+   "kind": "simulated",
+   "arithmetic": "mean over seeds",
+   "inputs": {
+    "share": {
+     "file": "stable_ids.json",
+     "key": "scenarios['refresh 5 %']['union-find root (today)'].records_changed_share.mean",
+     "value": 0.9378268710550046
+    }
+   }
+  },
+  "id_churn same records, another order carried over": {
+   "value": 0.0,
+   "unit": "share of codes listed in both builds whose hotel ID changed",
+   "kind": "measured",
+   "arithmetic": "mean over seeds",
+   "inputs": {
+    "share": {
+     "file": "stable_ids.json",
+     "key": "scenarios['same records, another order']['carried over'].records_changed_share.mean",
+     "value": 0.0
+    }
+   }
+  },
+  "id_churn same records, another order union-find root (today)": {
+   "value": 0.9995758627337576,
+   "unit": "share of codes listed in both builds whose hotel ID changed",
+   "kind": "measured",
+   "arithmetic": "mean over seeds",
+   "inputs": {
+    "share": {
+     "file": "stable_ids.json",
+     "key": "scenarios['same records, another order']['union-find root (today)'].records_changed_share.mean",
+     "value": 0.9995758627337576
+    }
+   }
+  },
+  "crosswalk_planted_rule_breaking_joins_split": {
+   "value": 1.0,
+   "unit": "share",
+   "kind": "simulated",
+   "arithmetic": "split on the page / planted (synthetic vendor file)",
+   "inputs": {
+    "split": {
+     "file": "crosswalk.json",
+     "key": "vendor_a_planted_errors.recovered.wrong_joins_a_canon_rule_forbids_split_on_the_page",
+     "value": 40
+    },
+    "planted": {
+     "file": "crosswalk.json",
+     "key": "vendor_a_planted_errors.planted.wrong_joins_a_canon_rule_forbids",
+     "value": 40
+    }
+   }
+  },
+  "vendor_list_price_hotel_and_room_mapping_usd_per_year": {
+   "value": 13176,
+   "unit": "USD a year",
+   "kind": "list price",
+   "arithmetic": "12 x ($499 + $599) a month, the entry plans on Vervotech's pricing page, before its traffic fee ($199 a month plus $1 per 10 API calls). Not TBO's price: TBO's terms are not public",
+   "inputs": {}
+  }
+ },
+ "not_computed": [
+  "revenue",
+  "conversion",
+  "bookings",
+  "TBO's vendor fee",
+  "agent time saved",
+  "people needed to run Canon"
+ ]
+}

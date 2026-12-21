@@ -1,0 +1,1101 @@
+{
+ "what": "hotel ID churn between two builds; real Dubai open records, stand-in pair model, simulated refresh changes",
+ "records": {
+  "total": 5187,
+  "by_source": {
+   "overture": 3383,
+   "osm": 1132,
+   "wikidata": 640,
+   "wikivoyage": 32
+  },
+  "canon_hotels": 3893
+ },
+ "machine": {
+  "cpu": "x86_64",
+  "cpu_threads": 4,
+  "python": "3.13.18"
+ },
+ "stand_in": {
+  "what": "LightGBM fitted to Canon's published Dubai hotels (landing.json `cl`) on canon/scale.py's 21 pair features; canon/scale.py's veto applied",
+  "candidate_pairs": 14407,
+  "hotels": 3893,
+  "pairs_joined_by_canon_also_joined": 1.0,
+  "pairs_joined_by_stand_in_also_joined_by_canon": 1.0
+ },
+ "scenarios": {
+  "same records, another order": {
+   "carried over": {
+    "records_in_both": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_changed_id": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "records_changed_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "union-find root (today)": {
+    "records_in_both": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_changed_id": {
+     "mean": 5184.8,
+     "min": 5183.0,
+     "max": 5187.0
+    },
+    "records_changed_share": {
+     "mean": 0.9995758627337576,
+     "min": 0.9992288413341045,
+     "max": 1.0
+    },
+    "old_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.7726175186231699,
+     "min": 0.7701001798099152,
+     "max": 0.7762650911893142
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 3006.6,
+     "min": 2998.0,
+     "max": 3021.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.7723092730541998,
+     "min": 0.7701001798099152,
+     "max": 0.7760082198818392
+    },
+    "unchanged_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 0.00030824556896994604,
+     "min": 0.0,
+     "max": 0.0005137426149499101
+    }
+   },
+   "smallest code": {
+    "records_in_both": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_changed_id": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "records_changed_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "events": {
+    "records": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_in_both_runs": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_new": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "records_gone": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "ids_kept": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    }
+   },
+   "codes_in_hotels_whose_codes_changed": {
+    "share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    }
+   }
+  },
+  "refresh 1 %": {
+   "carried over": {
+    "records_in_both": {
+     "mean": 4623.0,
+     "min": 4623.0,
+     "max": 4623.0
+    },
+    "records_changed_id": {
+     "mean": 12.2,
+     "min": 11.0,
+     "max": 15.0
+    },
+    "records_changed_share": {
+     "mean": 0.0026389790179537098,
+     "min": 0.0023794073112697383,
+     "max": 0.003244646333549643
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9906640733537093,
+     "min": 0.9894415115309808,
+     "max": 0.991108641289247
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3518.4,
+     "min": 3516.0,
+     "max": 3520.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "union-find root (today)": {
+    "records_in_both": {
+     "mean": 4623.0,
+     "min": 4623.0,
+     "max": 4623.0
+    },
+    "records_changed_id": {
+     "mean": 3717.2,
+     "min": 3320.0,
+     "max": 4151.0
+    },
+    "records_changed_share": {
+     "mean": 0.8040666234047157,
+     "min": 0.718148388492321,
+     "max": 0.8979017953709713
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.864684634620728,
+     "min": 0.8521811614337316,
+     "max": 0.8855237565990552
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 2403.0,
+     "min": 2117.0,
+     "max": 2682.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.6676854681856071,
+     "min": 0.5882189497082523,
+     "max": 0.7452070019449847
+    },
+    "unchanged_hotels": {
+     "mean": 3518.4,
+     "min": 3516.0,
+     "max": 3520.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 0.20030856932653102,
+     "min": 0.1125,
+     "max": 0.2857954545454545
+    }
+   },
+   "smallest code": {
+    "records_in_both": {
+     "mean": 4623.0,
+     "min": 4623.0,
+     "max": 4623.0
+    },
+    "records_changed_id": {
+     "mean": 32.4,
+     "min": 23.0,
+     "max": 41.0
+    },
+    "records_changed_share": {
+     "mean": 0.007008436080467228,
+     "min": 0.004975124378109453,
+     "max": 0.008868699978369024
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9869963878855238,
+     "min": 0.9852736871353154,
+     "max": 0.9891636565712698
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3518.4,
+     "min": 3516.0,
+     "max": 3520.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "events": {
+    "records": {
+     "mean": 4669.0,
+     "min": 4669.0,
+     "max": 4669.0
+    },
+    "records_in_both_runs": {
+     "mean": 4623.0,
+     "min": 4623.0,
+     "max": 4623.0
+    },
+    "records_new": {
+     "mean": 46.0,
+     "min": 46.0,
+     "max": 46.0
+    },
+    "records_gone": {
+     "mean": 46.0,
+     "min": 46.0,
+     "max": 46.0
+    },
+    "ids_kept": {
+     "mean": 3518.4,
+     "min": 3516.0,
+     "max": 3520.0
+    },
+    "ids_kept, records changed": {
+     "mean": 47.0,
+     "min": 42.0,
+     "max": 51.0
+    },
+    "ids_gone": {
+     "mean": 29.2,
+     "min": 28.0,
+     "max": 34.0
+    },
+    "ids_new": {
+     "mean": 27.4,
+     "min": 24.0,
+     "max": 30.0
+    },
+    "ids_split": {
+     "mean": 7.4,
+     "min": 4.0,
+     "max": 11.0
+    },
+    "ids_merged": {
+     "mean": 4.4,
+     "min": 4.0,
+     "max": 6.0
+    }
+   },
+   "codes_in_hotels_whose_codes_changed": {
+    "share": {
+     "mean": 0.019251568245727886,
+     "min": 0.015790612156608264,
+     "max": 0.021630975556997622
+    }
+   },
+   "changes": {
+    "arrived": {
+     "mean": 46.0,
+     "min": 46.0,
+     "max": 46.0
+    },
+    "left": {
+     "mean": 46.0,
+     "min": 46.0,
+     "max": 46.0
+    },
+    "names_rewritten": {
+     "mean": 22.0,
+     "min": 19.0,
+     "max": 25.0
+    },
+    "pins_moved": {
+     "mean": 24.0,
+     "min": 21.0,
+     "max": 27.0
+    },
+    "run1_codes": {
+     "mean": 4669.0,
+     "min": 4669.0,
+     "max": 4669.0
+    }
+   }
+  },
+  "refresh 5 %": {
+   "carried over": {
+    "records_in_both": {
+     "mean": 4436.0,
+     "min": 4436.0,
+     "max": 4436.0
+    },
+    "records_changed_id": {
+     "mean": 30.2,
+     "min": 28.0,
+     "max": 35.0
+    },
+    "records_changed_share": {
+     "mean": 0.006807935076645627,
+     "min": 0.0063119927862939585,
+     "max": 0.007889990982867448
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9572103362045012,
+     "min": 0.954987496526813,
+     "max": 0.9591553209224785
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3264.8,
+     "min": 3259.0,
+     "max": 3271.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "union-find root (today)": {
+    "records_in_both": {
+     "mean": 4436.0,
+     "min": 4436.0,
+     "max": 4436.0
+    },
+    "records_changed_id": {
+     "mean": 4160.2,
+     "min": 3889.0,
+     "max": 4319.0
+    },
+    "records_changed_share": {
+     "mean": 0.9378268710550046,
+     "min": 0.8766907123534716,
+     "max": 0.9736248872858431
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.8454570714087245,
+     "min": 0.8385662684078911,
+     "max": 0.8505140316754654
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 2843.0,
+     "min": 2708.0,
+     "max": 2942.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.7899416504584605,
+     "min": 0.7524312308974715,
+     "max": 0.8174492914698528
+    },
+    "unchanged_hotels": {
+     "mean": 3264.8,
+     "min": 3259.0,
+     "max": 3271.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 0.0578281237524651,
+     "min": 0.022928767960868235,
+     "max": 0.09917355371900827
+    }
+   },
+   "smallest code": {
+    "records_in_both": {
+     "mean": 4436.0,
+     "min": 4436.0,
+     "max": 4436.0
+    },
+    "records_changed_id": {
+     "mean": 124.2,
+     "min": 110.0,
+     "max": 137.0
+    },
+    "records_changed_share": {
+     "mean": 0.02799819657348963,
+     "min": 0.02479711451758341,
+     "max": 0.030883678990081154
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9389830508474578,
+     "min": 0.9377604890247291,
+     "max": 0.9399833287024173
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3264.8,
+     "min": 3259.0,
+     "max": 3271.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "events": {
+    "records": {
+     "mean": 4669.0,
+     "min": 4669.0,
+     "max": 4669.0
+    },
+    "records_in_both_runs": {
+     "mean": 4436.0,
+     "min": 4436.0,
+     "max": 4436.0
+    },
+    "records_new": {
+     "mean": 233.0,
+     "min": 233.0,
+     "max": 233.0
+    },
+    "records_gone": {
+     "mean": 233.0,
+     "min": 233.0,
+     "max": 233.0
+    },
+    "ids_kept": {
+     "mean": 3264.8,
+     "min": 3259.0,
+     "max": 3271.0
+    },
+    "ids_kept, records changed": {
+     "mean": 180.2,
+     "min": 170.0,
+     "max": 188.0
+    },
+    "ids_new": {
+     "mean": 151.8,
+     "min": 146.0,
+     "max": 156.0
+    },
+    "ids_gone": {
+     "mean": 145.6,
+     "min": 138.0,
+     "max": 154.0
+    },
+    "ids_split": {
+     "mean": 21.2,
+     "min": 19.0,
+     "max": 26.0
+    },
+    "ids_merged": {
+     "mean": 8.4,
+     "min": 7.0,
+     "max": 9.0
+    }
+   },
+   "codes_in_hotels_whose_codes_changed": {
+    "share": {
+     "mean": 0.07290351668169523,
+     "min": 0.06853020739404869,
+     "max": 0.07642019837691615
+    }
+   },
+   "changes": {
+    "arrived": {
+     "mean": 233.0,
+     "min": 233.0,
+     "max": 233.0
+    },
+    "left": {
+     "mean": 233.0,
+     "min": 233.0,
+     "max": 233.0
+    },
+    "names_rewritten": {
+     "mean": 111.4,
+     "min": 96.0,
+     "max": 127.0
+    },
+    "pins_moved": {
+     "mean": 121.6,
+     "min": 106.0,
+     "max": 137.0
+    },
+    "run1_codes": {
+     "mean": 4669.0,
+     "min": 4669.0,
+     "max": 4669.0
+    }
+   }
+  },
+  "refresh 10 %": {
+   "carried over": {
+    "records_in_both": {
+     "mean": 4203.0,
+     "min": 4203.0,
+     "max": 4203.0
+    },
+    "records_changed_id": {
+     "mean": 42.8,
+     "min": 29.0,
+     "max": 49.0
+    },
+    "records_changed_share": {
+     "mean": 0.01018320247442303,
+     "min": 0.006899833452295979,
+     "max": 0.01165833928146562
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.916143373159211,
+     "min": 0.9130313976104474,
+     "max": 0.9185884968046679
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 2962.6,
+     "min": 2947.0,
+     "max": 2988.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "union-find root (today)": {
+    "records_in_both": {
+     "mean": 4203.0,
+     "min": 4203.0,
+     "max": 4203.0
+    },
+    "records_changed_id": {
+     "mean": 4032.6,
+     "min": 3920.0,
+     "max": 4142.0
+    },
+    "records_changed_share": {
+     "mean": 0.9594575303354747,
+     "min": 0.9326671425172496,
+     "max": 0.9854865572210326
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.8450680744651292,
+     "min": 0.8407891080855793,
+     "max": 0.8502361767157544
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 2920.6,
+     "min": 2843.0,
+     "max": 2990.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.8115031953320366,
+     "min": 0.7899416504584607,
+     "max": 0.8307863295359822
+    },
+    "unchanged_hotels": {
+     "mean": 2962.6,
+     "min": 2947.0,
+     "max": 2988.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 0.03630047318017414,
+     "min": 0.010104412260020209,
+     "max": 0.06139755766621438
+    }
+   },
+   "smallest code": {
+    "records_in_both": {
+     "mean": 4203.0,
+     "min": 4203.0,
+     "max": 4203.0
+    },
+    "records_changed_id": {
+     "mean": 220.8,
+     "min": 190.0,
+     "max": 240.0
+    },
+    "records_changed_share": {
+     "mean": 0.05253390435403284,
+     "min": 0.04520580537711159,
+     "max": 0.05710206995003569
+    },
+    "old_hotels": {
+     "mean": 3599.0,
+     "min": 3599.0,
+     "max": 3599.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.8794665184773548,
+     "min": 0.8769102528480134,
+     "max": 0.8821894970825229
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 2962.6,
+     "min": 2947.0,
+     "max": 2988.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "events": {
+    "records": {
+     "mean": 4669.0,
+     "min": 4669.0,
+     "max": 4669.0
+    },
+    "records_in_both_runs": {
+     "mean": 4203.0,
+     "min": 4203.0,
+     "max": 4203.0
+    },
+    "records_new": {
+     "mean": 466.0,
+     "min": 466.0,
+     "max": 466.0
+    },
+    "records_gone": {
+     "mean": 466.0,
+     "min": 466.0,
+     "max": 466.0
+    },
+    "ids_kept": {
+     "mean": 2962.6,
+     "min": 2947.0,
+     "max": 2988.0
+    },
+    "ids_new": {
+     "mean": 295.4,
+     "min": 288.0,
+     "max": 307.0
+    },
+    "ids_kept, records changed": {
+     "mean": 334.6,
+     "min": 301.0,
+     "max": 358.0
+    },
+    "ids_gone": {
+     "mean": 290.0,
+     "min": 279.0,
+     "max": 300.0
+    },
+    "ids_split": {
+     "mean": 29.6,
+     "min": 15.0,
+     "max": 36.0
+    },
+    "ids_merged": {
+     "mean": 11.8,
+     "min": 9.0,
+     "max": 15.0
+    }
+   },
+   "codes_in_hotels_whose_codes_changed": {
+    "share": {
+     "mean": 0.13457054484891745,
+     "min": 0.12276945039257674,
+     "max": 0.1470378301213419
+    }
+   },
+   "changes": {
+    "arrived": {
+     "mean": 466.0,
+     "min": 466.0,
+     "max": 466.0
+    },
+    "left": {
+     "mean": 466.0,
+     "min": 466.0,
+     "max": 466.0
+    },
+    "names_rewritten": {
+     "mean": 226.6,
+     "min": 223.0,
+     "max": 231.0
+    },
+    "pins_moved": {
+     "mean": 239.4,
+     "min": 235.0,
+     "max": 243.0
+    },
+    "run1_codes": {
+     "mean": 4669.0,
+     "min": 4669.0,
+     "max": 4669.0
+    }
+   }
+  },
+  "model retrained": {
+   "carried over": {
+    "records_in_both": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_changed_id": {
+     "mean": 58.0,
+     "min": 46.0,
+     "max": 67.0
+    },
+    "records_changed_share": {
+     "mean": 0.011181800655484866,
+     "min": 0.008868324657798342,
+     "max": 0.01291690765374976
+    },
+    "old_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9936809658361161,
+     "min": 0.9915232468533265,
+     "max": 0.9953763164654508
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3814.6,
+     "min": 3797.0,
+     "max": 3835.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "union-find root (today)": {
+    "records_in_both": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_changed_id": {
+     "mean": 241.8,
+     "min": 208.0,
+     "max": 276.0
+    },
+    "records_changed_share": {
+     "mean": 0.04661654135338346,
+     "min": 0.040100250626566414,
+     "max": 0.05320994794679005
+    },
+    "old_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9818648856922682,
+     "min": 0.9791934240945286,
+     "max": 0.9853583354739276
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3814.6,
+     "min": 3797.0,
+     "max": 3835.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 0.9882578856932416,
+     "min": 0.9861799217731421,
+     "max": 0.9897985874967303
+    }
+   },
+   "smallest code": {
+    "records_in_both": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_changed_id": {
+     "mean": 65.0,
+     "min": 51.0,
+     "max": 76.0
+    },
+    "records_changed_share": {
+     "mean": 0.012531328320802004,
+     "min": 0.009832272990167727,
+     "max": 0.014652014652014652
+    },
+    "old_hotels": {
+     "mean": 3893.0,
+     "min": 3893.0,
+     "max": 3893.0
+    },
+    "old_hotels_whose_id_is_still_used": {
+     "mean": 0.9936809658361161,
+     "min": 0.9915232468533265,
+     "max": 0.9953763164654508
+    },
+    "old_ids_now_naming_another_hotel": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "old_ids_now_naming_another_hotel_share": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "unchanged_hotels": {
+     "mean": 3814.6,
+     "min": 3797.0,
+     "max": 3835.0
+    },
+    "unchanged_hotels_kept": {
+     "mean": 1.0,
+     "min": 1.0,
+     "max": 1.0
+    }
+   },
+   "events": {
+    "records": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_in_both_runs": {
+     "mean": 5187.0,
+     "min": 5187.0,
+     "max": 5187.0
+    },
+    "records_new": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "records_gone": {
+     "mean": 0.0,
+     "min": 0.0,
+     "max": 0.0
+    },
+    "ids_kept": {
+     "mean": 3814.6,
+     "min": 3797.0,
+     "max": 3835.0
+    },
+    "ids_kept, records changed": {
+     "mean": 53.8,
+     "min": 40.0,
+     "max": 63.0
+    },
+    "ids_merged": {
+     "mean": 24.6,
+     "min": 18.0,
+     "max": 33.0
+    },
+    "ids_split": {
+     "mean": 30.2,
+     "min": 25.0,
+     "max": 34.0
+    }
+   },
+   "codes_in_hotels_whose_codes_changed": {
+    "share": {
+     "mean": 0.02691343743975323,
+     "min": 0.021399652978600348,
+     "max": 0.03161750530171583
+    }
+   }
+  }
+ },
+ "world_size_timing": {
+  "what": "SYNTHETIC group labels at the size of the world run; times on this machine, one Python process",
+  "codes": 3876097,
+  "hotels": 3661008,
+  "first_build_ids_s": 30.326812730000256,
+  "carry_over_after_5pct_refresh_s": 35.59974462299988,
+  "rss_gb": 2.82574462890625,
+  "events": {
+   "ids_kept": 3302678,
+   "ids_gone": 173208,
+   "ids_kept, records changed": 152397,
+   "ids_new": 96873,
+   "ids_merged": 32725,
+   "ids_split": 34
+  },
+  "world_build_s_for_comparison": 133.83838814999945
+ },
+ "seconds_total": 94.40441751480103
+}
