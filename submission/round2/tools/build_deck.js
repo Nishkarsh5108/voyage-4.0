@@ -1,4 +1,4 @@
-/* Round 2 deck: ten slides, cover and close included (the Round 2 rules count every slide; see submission/round2/BRIEF.md §1).
+/* Round 2 deck: ten slides, cover and close included (the Round 2 rules count every slide).
  *
  * Same toolchain and look as the Round 1 v3 deck (scripts/deck/build_round1_deck_v3.js): pptxgenjs, paper-white, near-black ink, one signal
  * orange; Franklin Gothic for claims and canonical values, Consolas for raw supplier strings. Status by form, never by colour: solid =
@@ -127,7 +127,7 @@ const SC = "reports/models/scale.json", PL = "reports/models/pair_llm.json", PLM
 const TH = "reports/models/tbo_hotels.json", RG = "reports/models/room_group.json", RE = "reports/models/room_evidence.json", RCH = "reports/models/room_choice.json";
 const SV = "reports/models/serve.json", AI2 = "reports/models/ai_labels_second.json", AT = "reports/models/ablation_tbo.json", AH = "reports/models/ablation_hotels.json";
 const AR = "reports/models/ablation_rooms.json", EDA = "reports/eda/tbo_staging.json", EDAMD = "reports/eda/tbo_staging.md", CNT = "submission/round2/data/tbo_room_counts.json";
-const RES = "reports/round2_results.md", PRG = "PROGRESS.md";
+const RES = "reports/round2_results.md", PRG = "docs/tbo_api.md";
 const OPEN = "open data, phones and websites as truth, test map tiles";
 
 // hotels of the world
@@ -135,6 +135,9 @@ src("rec", SC, ["records", "total"], "real open data (Overture + OpenStreetMap)"
 src("rec_ov", SC, ["records", "overture"], "real open data");
 src("rec_osm", SC, ["records", "osm"], "real open data");
 src("countries", SC, ["records", "countries"], "real open data");
+const R1 = "submission/round1/numbers.json";
+src("r1_cities", R1, ["data", "cities"], "Round 1 scope: open data in 12 city boxes (scope, never accuracy)");
+src("r1_listings", R1, ["data", "listings_total"], "Round 1 scope (scope, never accuracy)");
 src("world_s", SC, ["speed", { records: 3876097, threads: 4 }, "total_s"], "Kaggle CPU machine, 4 threads, no GPU, first model alone");
 src("world_gb", SC, ["speed", { records: 3876097, threads: 4 }, "rss_gb"], "same run");
 src("world_pairs", SC, ["speed", { records: 3876097, threads: 4 }, "pairs"], "same run");
@@ -151,6 +154,8 @@ src("sim1_s", SC, ["speed", { data: "3,876,097 real + 1 simulated suppliers" }, 
 src("sim2_n", SC, ["speed", { data: "3,876,097 real + 2 simulated suppliers" }, "records"], "real records + 2 simulated copies");
 src("sim2_s", SC, ["speed", { data: "3,876,097 real + 2 simulated suppliers" }, "total_s"], "simulated suppliers");
 src("sim2_gb", SC, ["speed", { data: "3,876,097 real + 2 simulated suppliers" }, "rss_gb"], "simulated suppliers");
+der("sim1_nx", "sim1_n / rec", "records, simulated against real"); der("sim1_x", "sim1_s / world_s", "time, simulated against real");
+der("sim2_nx", "sim2_n / rec", "records, simulated against real"); der("sim2_x", "sim2_s / world_s", "time, simulated against real");
 src("inc_n", SC, ["incremental", { new_records: 100000 }, "new_records"], "new records against the 3.88 M index");
 src("inc_s", SC, ["incremental", { new_records: 100000 }, "seconds"], "against the 3.88 M index");
 src("test_pairs", PL, ["pairs"], OPEN);
@@ -178,6 +183,10 @@ src("rc_tokenset", SC, ["quality", "fuzzy token set, distance-damped", "at_95", 
 src("rc_jw", SC, ["quality", "Jaro-Winkler, distance-damped", "at_95", "recall"], OPEN + ", same pairs");
 src("rc_ratio", SC, ["quality", "fuzzy ratio, distance-damped", "at_95", "recall"], OPEN + ", same pairs");
 src("rc_first", SC, ["quality", "ours", "at_95", "recall"], OPEN);
+src("rc99_first", SC, ["quality", "ours", "at_99", "recall"], OPEN + ", 99% setting");
+src("rc99_ratio", SC, ["quality", "fuzzy ratio, distance-damped", "at_99", "recall"], OPEN + ", same pairs, 99% setting");
+src("rc99_jw", SC, ["quality", "Jaro-Winkler, distance-damped", "at_99", "recall"], OPEN + ", same pairs, 99% setting");
+src("rc99_best", PL, ["results", "student_small, with cheap", "recall_where_curve_has_99"], OPEN + ", where precision reaches 99%");
 must(Math.abs(REF.rc_first.value - REF.rc_today.value) < 1e-4, "the first model's recall is the same in scale.json and pair_llm.json (same test pairs)");
 must(json(SC).labels.test === REF.test_pairs.value, "scale.json and pair_llm.json use the same test pairs");
 mdv("band_share", PLMD, /reach the judge in the world run: ([\d.]+)%/, "world run's candidate pairs");
@@ -215,8 +224,8 @@ der("share500", "c500_e / dxb_entries", "TBO staging catalogue, Dubai");
 der("share101", "c101_e / dxb_entries", "TBO staging catalogue, Dubai");
 der("share_small", "small_e / dxb_entries", "TBO staging catalogue, Dubai");
 const QUOTE = /TBO's own guide: \*"([^"]+)"\*/.exec(rd(PRG));
-must(QUOTE && /de-dupe/.test(QUOTE[1]), "TBO's de-dupe line quoted in PROGRESS.md");
-mdv("refresh_days", PRG, /refreshed every (\d+) days/, "TBO's static-data guide, as noted in PROGRESS.md");
+must(QUOTE && /de-dupe/.test(QUOTE[1]), "TBO's de-dupe line quoted in docs/tbo_api.md");
+mdv("refresh_days", PRG, /refreshed every (\d+) days/, "TBO's static-data guide, as noted in docs/tbo_api.md");
 
 // TBO hotels
 src("tbo_codes", TH, ["by_threshold", "at_99", "tbo_codes"], "TBO staging, Dubai and Delhi, codes with a map pin");
@@ -241,6 +250,20 @@ src("ai_hotels_lo", AI2, ["one_per_maker", "all_hotels_joined", "interval_95", 0
 src("ai_rooms", AI2, ["one_per_maker", "all_rooms_joined", "share_right"], "3 AI judges, not people; weighted to how often each kind of join occurs");
 src("ai_rooms_lo", AI2, ["one_per_maker", "all_rooms_joined", "interval_95", 0], "3 AI judges, not people");
 src("ai_rooms_hi", AI2, ["one_per_maker", "all_rooms_joined", "interval_95", 1], "3 AI judges, not people");
+const DEC = ["one_per_maker", "decisions"];
+src("ai_apart_right", AI2, [...DEC, "hotels kept apart, close", "right"], "3 AI judges, not people: close pairs Canon kept apart");
+src("ai_apart_wrong", AI2, [...DEC, "hotels kept apart, close", "wrong"], "3 AI judges, not people: close pairs Canon kept apart");
+der("ai_apart_seen", "ai_apart_right + ai_apart_wrong", "3 AI judges, not people");
+src("ai_apart_pop", AI2, [...DEC, "hotels kept apart, close", "population"], "close pairs kept apart in TBO's list");
+src("ai_rw_right", AI2, [...DEC, "joined, different wording", "right"], "3 AI judges, not people: rooms joined under different wording");
+src("ai_rw_wrong", AI2, [...DEC, "joined, different wording", "wrong"], "3 AI judges, not people");
+der("ai_rw_seen", "ai_rw_right + ai_rw_wrong", "3 AI judges, not people");
+src("ai_rw_share", AI2, [...DEC, "joined, different wording", "share_right"], "3 AI judges, not people");
+src("ai_rapart_right", AI2, [...DEC, "kept apart, close", "right"], "3 AI judges, not people: close room pairs kept apart");
+src("ai_rapart_wrong", AI2, [...DEC, "kept apart, close", "wrong"], "3 AI judges, not people");
+der("ai_rapart_seen", "ai_rapart_right + ai_rapart_wrong", "3 AI judges, not people");
+src("ai_rapart_pop", AI2, [...DEC, "kept apart, close", "population"], "close room pairs kept apart");
+must(Math.abs(REF.ai_rw_right.value / REF.ai_rw_seen.value - REF.ai_rw_share.value) < 1e-3, "different-wording share is right / (right + wrong)");
 
 // rooms
 src("ap_ours", RG, ["pairwise", "ours, rules and hotel context only", "average_precision"], "shared rare photos and stated sizes, held-out hotels");
@@ -297,6 +320,7 @@ src("typ_offers", SV, ["typical_2000_hotel_answers", "offers"], "simulated suppl
 src("typ_hotels", SV, ["typical_2000_hotel_answers", "hotel_answers"], "simulated suppliers");
 src("typ_sup", SV, ["typical_2000_hotel_answers", "suppliers"], "simulated suppliers");
 src("typ_ms", SV, ["typical_2000_hotel_answers", "p50_ms"], "one laptop core; suppliers simulated");
+src("land_nw", SV, ["where_live_offers_land", "dubai", "known room, new wording"], "TBO staging, one live Dubai search: offers whose room name the dictionary had not seen, landing in a known room");
 
 // the invented room example (the demo app's own, grouped by the model in use)
 const EX = json("submission/round2/data/example_rooms.json");
@@ -437,11 +461,11 @@ SLIDE = 1;
   const claim = ["One card per hotel.", "One block per room.", "One line per rate plan, across every supplier."];
   claim.forEach((t, i) => T1(s, t, { x: 0.6, y: 2.55 + i * 0.5, w: 9.5, h: 0.45, fontFace: F.head, fontSize: 28, color: i === 2 ? C.ink : C.ink }));
   hline(s, 0.6, 12.73, 4.25);
-  const proof = [run(`${show("rec", "m1")} million real hotel records from ${show("countries", "int")} countries, matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads, no GPU.`, { fontFace: F.head })];
+  const proof = [run(`${show("rec", "m1")} million real lodging records from ${show("countries", "int")} countries, matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads, no GPU.`, { fontFace: F.head })];
   T1(s, proof, { x: 0.6, y: 4.42, w: 12.1, h: 0.32, fontSize: 17, color: C.ink });
-  T1(s, "Overture and OpenStreetMap open data standing in for supplier lists. First model alone, at its strictest setting.", { x: 0.6, y: 4.82, w: 12.1, h: 0.25, fontSize: 12, color: C.ink2 });
+  T1(s, "Overture and OpenStreetMap lodging records standing in for supplier lists. First model alone, at its strictest setting.", { x: 0.6, y: 4.82, w: 12.1, h: 0.25, fontSize: 12, color: C.ink2 });
   T1(s, TEAM, { x: 0.6, y: 5.45, w: 8, h: 0.3, fontSize: 14, fontFace: F.head, color: C.ink, objectName: "Team line" });
-  const cols = [["Code", LINK, href(LINK)], ["Website", SITE, href(SITE)], ["Demo app", "runs on a laptop: see the README", href(LINK)]];
+  const cols = [["Code", LINK, href(LINK)], ["Website", SITE, href(SITE)], ["Demo", "in the video · to run it: README", href(LINK)]];
   hline(s, 0.6, 12.73, 6.1, { color: C.hair });
   cols.forEach(([h, t, u], i) => {
     const x = 0.6 + i * 4.1;
@@ -454,7 +478,7 @@ SLIDE = 1;
     `The proof line is the open-data run: ${note("rec", "int")} real records (${note("rec_ov", "int")} Overture and ${note("rec_osm", "int")} OpenStreetMap) from ${note("countries", "int")} countries, ` +
     `matched in ${note("world_s", "d1")} s on ${note("threads", "int")} CPU threads with ${note("world_gb", "d1")} GB of memory, into ${note("hotels_out", "int")} hotels. ` +
     `Qualifier: this run is the first model alone at its strictest setting; the second look was not run on the world. ` +
-    `TBO's own data appears in this deck as counts only. The demo app runs on a laptop from the repository (README, "Run the demo"); the website tells the same story with open data.`
+    `TBO's own data appears in this deck as counts only. The demo is in the video; the app runs on a laptop from the repository (README, "The demo app"); the website tells the same story with open data.`
   );
 }
 
@@ -463,7 +487,7 @@ SLIDE = 1;
   SLIDE = 2; // set before the arguments are read, so their numbers register on this slide
   const s = content("Duplicates already sit inside TBO's own catalogue,\nwhere a wrong match costs a refund",
     `TBO's Hotel API guide: “${QUOTE[1]}”`,
-    "Counts: reports/eda/tbo_staging.json (counts only). Quote: PROGRESS.md. Statement: ps/", 2);
+    "Counts: reports/eda/tbo_staging.json. Quote: apidoc.tektravels.com. Statement: ps/", 2);
   const LX = 0.5, LR = 8.2, RX = 8.75;
   lab("500 101 100");
   capLabel(s, "Rooms in TBO's Dubai catalogue", LX, TOP, 5);
@@ -614,10 +638,11 @@ SLIDE = 1;
     ob = Math.max(ob, P(s, d, x, oy + 0.3, CW2, 10.5, { max: 3 }));
   });
   arrow(s, L + CW2 + G + 0.6, TY + TH2, L + CW2 + G + 0.6, oy - 0.03, "Tables feed the look-up");
-  const m = [run(`TBO's whole Dubai answer, ${show("srch_offers", "int")} offers: `, { fontFace: F.head }), run(`${show("srch_ms", "d1")} ms median on one laptop core`, { fontFace: F.head, color: C.signalText }),
-    run(", waiting for suppliers not included.", { color: C.ink2 })];
-  T1(s, m, { x: L, y: ob + 0.08, w: 9, h: 0.24, fontSize: 11.5 });
-  must(ob + 0.34 < BOT, `slide 3 inside the content area (${(ob + 0.34).toFixed(2)})`);
+  const m = [run("TBO's whole Dubai answer: ", { fontFace: F.head }),
+    run(`${show("srch_offers", "int")} offers → ${show("srch_cards", "int")} hotel cards, ${show("srch_blocks", "int")} room blocks, ${show("srch_plans", "int")} rate-plan lines in `),
+    run(`${show("srch_ms", "d1")} ms on one laptop core`, { fontFace: F.head, color: C.signalText }), run(", supplier wait excluded.", { color: C.ink2 })];
+  const mb = P(s, m, L, ob + 0.08, R - L, 11.5, { max: 1 });
+  must(mb < BOT, `slide 3 inside the content area (${mb.toFixed(2)})`);
   s.addNotes(
     `Think offline, look up online. Hotel lists and room names are static content: TBO's guide says to download and refresh them every ${note("refresh_days", "int")} days. So every model runs on them ahead of time and writes two tables; a search only looks codes and room names up. ` +
     `Offline, hotels: candidates from a map grid keep ${note("block_recall", "pct1")} of the true pairs at ${note("pairs_per_rec", "d1")} pairs per record; 21 features with locally weighted rare words go into LightGBM; ` +
@@ -680,6 +705,9 @@ SLIDE = 1;
   let y = yEnd + 0.62;
   y = P(s, [run("Truth: ", { fontFace: F.head }), run("a phone number or website that ties one Overture record to exactly one OpenStreetMap record. No model reads them. The truth has errors, so precision is a lower estimate. "),
     run("Thick lines: 95% range, bootstrapped over whole map tiles.", { color: C.ink2 })], LX, y, LR - LX, 10.5, { max: 4 });
+  y = P(s, [run(`At the stricter ${lab("99")}% setting, `, { fontFace: F.head }),
+    run(`used to join TBO's list: first model ${show("rc99_first", "pct1")}, fuzzy ratio ${show("rc99_ratio", "pct1")}, second look ${show("rc99_best", "pct1")}.`)],
+    LX, y + 0.04, LR - LX, 10.5, { max: 2 });
   must(y < BOT, `slide 4 plot inside the content area (${y.toFixed(2)})`);
 
   // how a pair is decided
@@ -720,7 +748,8 @@ SLIDE = 1;
     `The second look lifts it to ${note("rc_best", "pct1")}: ${note("gain_all", "pts1")} points (${note("gain_all_lo", "pt1")} to ${note("gain_all_hi", "pt1")}). Most of that gain is the simple checks (${note("gain_cheap", "pts1")}); the language model adds ${note("gain_lm", "pts2")} points on top (${note("gain_lm_lo", "pt2")} to ${note("gain_lm_hi", "pt2")}): small, but above zero. Say so when asked. ` +
     `What each part is worth (ablations, run after the decisions, nothing chosen from them): without the neighbourhood features, recall at 95% falls ${note("abl_rank", "abs1")} points; names alone lose ${note("abl_names", "abs1")}; logistic regression on the same features loses ${note("abl_logreg", "abs1")}. ` +
     `Why map tiles: a random split would have shown ${note("abl_random", "pct1")}, which we never quote. ` +
-    `At 99% precision no method is ahead: almost all remaining "errors" share the same words in both names, which is label noise; so we quote 95%. The vetoes are rules on top of the model; they never join a flat, different numbers, or a hotel and its Residences.`
+    `At 99% precision no method is ahead: almost all remaining "errors" share the same words in both names, which is label noise; so we quote 95%, and show the 99% bar beside it: there the first model finds ${note("rc99_first", "pct1")}, fuzzy ratio ${note("rc99_ratio", "pct1")}, Jaro-Winkler ${note("rc99_jw", "pct1")}, the second look ${note("rc99_best", "pct1")}. TBO's list and the world run are joined at that bar: a wrong join costs a refund, a missed one shows a hotel twice. ` +
+    `The truth covers records that publish a phone or a website, which leans towards better-documented hotels; sparse records may match less well. The vetoes are rules on top of the model; they never join a flat, different numbers, or a hotel and its Residences.`
   );
 }
 
@@ -808,7 +837,7 @@ SLIDE = 1;
 /* ================================================================== 6. evidence */
 {
   SLIDE = 6; // set before the arguments are read, so their numbers register on this slide
-  const s = content("Every room group carries its own evidence, so no merge waits for a reviewer",
+  const s = content("Every room group gets a verdict from fixed rules, so no merge waits for a reviewer",
     "Photos and stated sizes are never shown to the room model, so they can check it. A fixed rule acts on every verdict.",
     "Sources: reports/models/room_evidence.json, room_choice.json, ai_labels_second.json", 6);
   const TX0 = 3.45, TX1 = 6.55, TWD = TX1 - TX0, RUX = 7.45;
@@ -854,8 +883,8 @@ SLIDE = 1;
   const CW = (R - L - 2 * 0.35) / 3, cy = y + 0.36;
   const checks = [
     [`${show("ch_share", "pct1")} of room merges contradicted`, `${show("ch_k", "int")} of ${show("ch_n", "int")} checkable merges in test hotels (${show("ch_lo", "pct0n")} to ${show("ch_hi", "pct0")}), against a noise floor of ${show("ch_noise", "pct1")}: names that say the same words but state two sizes.`],
-    [`${show("ai_hotels_right", "int")} of ${show("ai_hotels_seen", "int")} hotel joins judged right`, `in TBO's list (${show("ai_hotels_lo", "pct1n")} to 100%), by three AI judges, one per maker, blind to Canon's decisions. AI judges, not people.`],
-    [`${show("ai_rooms", "pct1")} of room joins judged right`, `by the same AI judges (${show("ai_rooms_lo", "pct0n")} to ${show("ai_rooms_hi", "pct0")}), weighted to how often each kind of join occurs.`],
+    [`${show("ai_hotels_right", "int")} of ${show("ai_hotels_seen", "int")} hotel joins judged right`, `in TBO's list (${show("ai_hotels_lo", "pct1n")} to 100%), by three AI judges, one per maker, blind to Canon's decisions. Kept apart: ${show("ai_apart_wrong", "int")} of ${show("ai_apart_seen", "int")} sampled close pairs judged one hotel. AI judges, not people.`],
+    [`${show("ai_rooms", "pct1")} of room joins judged right`, `by the same AI judges (${show("ai_rooms_lo", "pct0n")} to ${show("ai_rooms_hi", "pct0")}), weighted to how often each kind of join occurs; ${show("ai_rw_share", "pct0")} where the names are worded differently (${show("ai_rw_right", "int")} of ${show("ai_rw_seen", "int")}).`],
   ];
   lab("100");
   let cb = 0;
@@ -873,14 +902,17 @@ SLIDE = 1;
     `Checks from outside: on test hotels, ${note("ch_k", "int")} of ${note("ch_n", "int")} checkable merges are contradicted by photos or sizes, ${note("ch_share", "pct1")}, which is no more than the ${note("ch_noise", "pct1")} noise floor of names that say exactly the same words. ` +
     `Without the rules, the contradicted share of joins would rise from ${note("abl_rooms_all", "pct1")} to ${note("abl_rooms_none", "pct1")} (3,068 hotels grouped by models that never saw them). ` +
     `In TBO's list, three AI judges, one per maker, blind to Canon's decisions, judged ${note("ai_hotels_right", "int")} of ${note("ai_hotels_seen", "int")} sampled hotel joins right, and ${note("ai_rooms", "pct1")} of room joins as they occur. These are AI judges, never people. ` +
-    `Rooms did not change by more than chance between the two judged sets. If asked where TBO data went: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for this blind check.`
+    `Rooms did not change by more than chance between the two judged sets. If asked where TBO data went: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for this blind check. ` +
+    `The other side, from the same judges: of ${note("ai_apart_seen", "int")} sampled close hotel pairs Canon kept apart, ${note("ai_apart_wrong", "int")} are judged one hotel (${note("ai_apart_pop", "int")} such pairs in the list); of ${note("ai_rapart_seen", "int")} close room pairs kept apart, ${note("ai_rapart_wrong", "int")} are judged one room (${note("ai_rapart_pop", "int")} such pairs). ` +
+    `Joins of differently worded room names are judged right ${note("ai_rw_share", "pct1")} of the time (${note("ai_rw_right", "int")} of ${note("ai_rw_seen", "int")}). Canon leans towards showing a hotel or a room twice, the cheaper mistake. ` +
+    `"Evidence" in the strict sense: only ${note("p_proved", "pct1")} of names are proved by shared photos or sizes; most groups are settled because every name states the same facts, and the rest carry the model's confidence.`
   );
 }
 
 /* ================================================================== 7. scale */
 {
   SLIDE = 7; // set before the arguments are read, so their numbers register on this slide
-  const s = content("It runs at TBO's scale on ordinary CPUs:\nmillions of hotels offline, milliseconds per search",
+  const s = content(`It runs at TBO's scale on ordinary CPUs:\nmillions of hotels offline, ${show("srch_ms", "d1")} ms for TBO's Dubai answer`,
     `Offline: one process, ${show("threads", "int")} CPU threads, no GPU. Online: one laptop core, ${show("cpu_busy", "int")}% busy before the run. Waiting for suppliers is not included.`,
     "Sources: reports/models/scale.json, serve.json. Simulated suppliers copy real hotels.", 7);
   // a scatter of shapes: axes, grid, points (solid = real, hatched = simulated), direct labels
@@ -896,7 +928,7 @@ SLIDE = 1;
   const pt = (x, y, sim, name) => { if (sim) glyph(s, x - 0.08, y - 0.08, "simulated", 0.16, name); else dot(s, x, y, 0.065, C.ink, name); };
   // left: offline
   const LX = 0.5, LW = 5.9;
-  capLabel(s, "Offline: hotel records matched", LX, TOP, LW);
+  capLabel(s, "Offline: lodging records matched", LX, TOP, LW);
   hline(s, LX, LX + LW, TOP + 0.24);
   const ax = chart(LX + 0.85, TOP + 0.75, LW - 1.0, 3.25, 12e6, 1000, [0, 4e6, 8e6, 12e6], [0, 250, 500, 750, 1000], v => v ? `${v / 1e6} M` : "0", v => v.toLocaleString("en-US"), "records", "seconds");
   const real = ["r100k", "r300k", "r1m", "r2m"].map(k => [REF[k + "_n"].value, REF[k + "_s"].value]).concat([[REF.rec.value, REF.world_s.value]]);
@@ -945,7 +977,10 @@ SLIDE = 1;
     `A new supplier is matched against the existing index: ${note("inc_n", "int")} new records in ${note("inc_s", "d2")} s. Qualifier for the world run: the first model alone, at its strictest setting; the second look was not run on the world. ` +
     `Right, search time on one laptop core: TBO's whole Dubai answer, ${note("srch_offers", "int")} offers, in ${note("srch_ms", "d1")} ms median and ${note("srch_p99", "d1")} ms for the slowest 1%, ${note("srch_sps", "d1")} searches a second per core. ` +
     `Simulated suppliers on real hotels and room names: 5 suppliers, ${note("s5_offers", "int")} offers, ${note("s5_ms", "d1")} ms; 70 suppliers, ${note("s70_offers", "int")} offers, ${note("s70_ms", "d1")} ms. ` +
-    `The search path is a plain table lookup, so it copies to as many machines as the request rate needs. Never call it caching: search results are not stored.`
+    `The search path is a plain table lookup, so it copies to as many machines as the request rate needs. Never call it caching: search results are not stored. ` +
+    `If asked why the simulated points bend upward: each simulated copy sits next to its original, so every place gets denser and pairs per record rise. ${note("sim1_nx", "d1")} times the records took ${note("sim1_x", "d1")} times as long, ${note("sim2_nx", "d1")} times took ${note("sim2_x", "d1")}; on real records the time grows in a straight line. ` +
+    `The seventy suppliers are simulated from TBO's own hotels and room names, so that run measures speed and the page, not matching. The real test of new wording: in one live TBO search of Dubai, ${note("land_nw", "pct1")} of offers carried a room name the dictionary had not seen and still landed in a known room. ` +
+    `"Records" are lodging: Overture's lodging category and OpenStreetMap's hotels, hostels, guest houses, motels, apartments, resorts and chalets.`
   );
 }
 
@@ -1059,13 +1094,13 @@ SLIDE = 1;
   capLabel(s, "The prototype: a working app on a laptop", AX, IY, R - AX);
   hline(s, AX, R, IY + 0.24);
   const tries = [
-    "Search Dubai with one supplier, then 70: all but TBO are simulated, and marked so.",
+    "Search Dubai with one supplier, then 70: all but TBO are simulated from TBO's own hotels and room names, and marked so.",
     "Open a hotel: “As suppliers sent it” against Canon's grouping.",
     "“Why are these one room?”: the evidence behind any block.",
     "“Try your own names” (left): paste any supplier's names.",
-    "“Scale and accuracy”: Start matches open hotel records live, on the laptop.",
+    "“Scale and accuracy”: Start matches open lodging records live, at the 95% setting of slide 4.",
   ];
-  lab("70");
+  lab("70 95 4");
   let ty = IY + 0.36;
   tries.forEach((t, i) => {
     T1(s, lab(String(i + 1)), { x: AX, y: ty, w: 0.2, h: 0.22, fontFace: F.head, fontSize: 11, color: C.signalText });
@@ -1079,7 +1114,7 @@ SLIDE = 1;
     `Adoption risk is low because Canon changes nothing at search time except two lookups. Static content arrives as it does today (TBO's guide refreshes it every ${note("refresh_days", "int")} days); Canon's offline build turns it into two tables, code to hotel and hotel plus room name to room and version, each with its evidence. ` +
     `The build is fast enough to rerun at every refresh: the world's ${note("rec", "int")} open records took ${note("world_s", "d1")} s, and a new supplier is matched against the index without redoing anything (${note("inc_n", "int")} records in ${note("inc_s", "d2")} s). ` +
     `Shadow run and per-city switch are designed, not built: run Canon's page beside today's on the same searches, compare, and switch a city on where the numbers hold. The join bar, the 95% list and every veto are configuration. ` +
-    `The prototype is real software: the app on the left runs on a laptop from the repository. In the video we search Dubai with one supplier and then seventy (all but TBO simulated), open a hotel, ask "Why are these one room?", paste our own names, and start the live open-data run. ` +
+    `The prototype is real software: the app on the left runs on a laptop from the repository. In the video we search Dubai with one supplier and then seventy (all but TBO simulated), open a hotel, ask "Why are these one room?", paste our own names, and start the live open-data run. The seventy are simulated from TBO's own hotels and room names, so that shot shows speed and the page, not matching. Start in "Scale and accuracy" uses the 95% setting of slide 4, as the app says; TBO's list is joined at 99%. ` +
     `What we do not claim: Canon does not take Vervotech or GIATA IDs today, and it does not keep stable IDs across runs; both would come with integration.`
   );
 }
@@ -1093,10 +1128,10 @@ SLIDE = 1;
   s.addText(title, { placeholder: "title" });
   const cols = [
     ["measured", "Measured on real data", [
-      `${show("rec", "m1")} million open hotel records matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads`,
+      `${show("rec", "m1")} million open lodging records matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads`,
       `${show("rc_best", "pct1")} of true pairs found at ${show("pr_best", "pct0")} precision, on held-out map tiles`,
       `TBO's Dubai and Delhi: ${show("tbo_codes", "int")} codes → ${show("tbo_hotels", "int")} hotels`,
-      `${show("names_all", "int")} TBO room names grouped, every group with its evidence`,
+      `${show("names_all", "int")} TBO room names grouped, each group with a verdict`,
       `${show("srch_ms", "d1")} ms to merge TBO's whole Dubai answer`]],
     ["simulated", "Simulated", [
       "Every supplier beyond TBO's one merged stream, with its prices and terms",
@@ -1124,21 +1159,38 @@ SLIDE = 1;
     });
     bottom = Math.max(bottom, y);
   });
-  must(bottom < 5.2, `slide 10 columns end above the close (${bottom.toFixed(2)})`);
-  hline(s, L, R, 5.45);
-  T1(s, "Thank you", { x: L, y: 5.65, w: 3.5, h: 0.55, fontFace: F.head, fontSize: 30 });
+  must(bottom < 4.74, `slide 10 columns end above the Round 1 line (${bottom.toFixed(2)})`);
+  // since Round 1: scope, never Round 1's accuracy figures (CLAIMS.md)
+  const SY = 4.8;
+  capLabel(s, lab("Since Round 1"), L, SY, 4);
+  hline(s, L, R, SY + 0.24, { color: C.hair });
+  const since = [
+    [`${show("r1_cities", "int")} cities, ${show("r1_listings", "int")} open listings`, `${show("countries", "int")} countries, ${show("rec", "m1")} M records`],
+    ["no TBO data", `TBO's API: ${show("tbo_codes", "int")} codes, ${show("names_all", "int")} room names`],
+    ["rooms on a simulated supplier", "TBO's real room lists"],
+    ["a review queue", "no manual review"],
+    ["a static page", "a working app with live TBO search"],
+  ];
+  const sr = [];
+  since.forEach(([a, b], i) => { sr.push(run(a + " → ", { color: C.ink2 }), run(b, { fontFace: F.head })); if (i < since.length - 1) sr.push(run("  ·  ", { color: C.ink3 })); });
+  const sb = P(s, sr, L, SY + 0.32, R - L, 11, { max: 2 });
+  must(sb < 5.64, `slide 10 Round 1 line above the close (${sb.toFixed(2)})`);
+  hline(s, L, R, 5.72);
+  T1(s, "Thank you", { x: L, y: 5.92, w: 3.5, h: 0.55, fontFace: F.head, fontSize: 30 });
   const links = [["Code, reports and the demo app", LINK], ["Website", SITE]];
   links.forEach(([h, u], i) => {
     const r = [run(h + "   ", { fontFace: F.head }), run(u, { color: C.signalText, hyperlink: { url: href(u), tooltip: `Open ${u}` } })];
-    T1(s, r, { x: 4.6, y: 5.66 + i * 0.36, w: 8.2, h: 0.3, fontSize: 13 });
+    T1(s, r, { x: 4.6, y: 5.93 + i * 0.36, w: 8.2, h: 0.3, fontSize: 13 });
   });
-  T1(s, TEAM, { x: 4.6, y: 6.45, w: 8.2, h: 0.28, fontSize: 12, color: C.ink2, objectName: "Team line" });
-  T1(s, [run("Help we took: ", { fontFace: F.head }), run("Claude Code (Anthropic), for code and documents.")], { x: 4.6, y: 6.78, w: 8.2, h: 0.26, fontSize: 11, color: C.ink2, objectName: "Help line" });
+  T1(s, TEAM, { x: 4.6, y: 6.72, w: 8.2, h: 0.28, fontSize: 12, color: C.ink2, objectName: "Team line" });
+  T1(s, [run("Coding assistant: ", { fontFace: F.head }), run("Claude Code (Anthropic), for code and documents.")], { x: 4.6, y: 7.04, w: 8.2, h: 0.26, fontSize: 11, color: C.ink2, objectName: "Help line" });
   s.addNotes(
     `What a judge can rely on, by its form on every slide: solid is measured on real data, hatched is simulated suppliers, outline is designed and not built. ` +
     `Measured: the world's open hotel data matched on CPUs; ${note("rc_best", "pct1")} of true pairs at 95% precision on held-out tiles; TBO's two cities, ${note("tbo_codes", "int")} codes to ${note("tbo_hotels", "int")} hotels; ${note("names_all", "int")} room names each with its evidence; ${note("srch_ms", "d1")} ms per search. ` +
     `Simulated: any supplier beyond TBO's single merged stream, because TBO's search does not name suppliers. ` +
     `Next: a real second supplier; room labels on the pairs the rules actually allow (only ${note("room_labels_ok", "int")} of the ${note("room_labels", "int")} labels in use are such pairs, and labels there help more than any language model did); the second look over the whole world run; then payment terms, supplier reliability, ranking, content and sightseeing, which the one-feature rule kept out of Round 2. ` +
+    `Since Round 1 (scope only, never Round 1's accuracy): Round 1 had ${note("r1_cities", "int")} city boxes and ${note("r1_listings", "int")} open listings, no TBO data, rooms tested on a simulated second supplier, a review queue and a static page. Round 2 has the world's open lodging data, TBO's staging API with its own catalogue and room lists, automatic decisions as the mentor asked, and a working app. ` +
+    `Where each of the mentor's asks is answered: the problem, slide 2; architecture and algorithms, slides 3 to 5; validation, slides 4 and 6; scale, slide 7; cost, slide 8; feasibility and the demo, slide 9 and the video; one feature, hotels only. ` +
     `Everything in this deck is in the repository: code, result files, the reports behind every number, and the demo app.`
   );
 }

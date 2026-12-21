@@ -228,12 +228,8 @@ def main() -> None:
             from_repo(rel, name, "")
     register(OUT / "11 Claims register.xlsx")
     pdf("12 Test report", (GEN / "12 Test report.md").read_text(encoding="utf-8"), OUT / "12 Test report.pdf", GEN / "12 Test report.md", f"Run on {TODAY}.")
-    # appendix: the research notes, as they were written, and the Round 1 deck
-    notes = ["# Research notes, 4 to 20 Nov 2026", "", "Written before and during Round 1. Later decisions changed several of them: Round 2 does hotels only, nothing waits for a person, "
-             "and no Round 1 number is a Round 2 result. Where they disagree with the documents above, the documents above are current.", ""]
-    for p in sorted((ROOT / "research").glob("*.md")):
-        notes += [f"\n\n---\n\n*`research/{p.name}`*\n", re.sub(r"^(#{1,5}) ", r"#\1 ", p.read_text(encoding="utf-8"), flags=re.M)]  # every heading one level down
-    pdf("A1 Research notes", "\n".join(notes), OUT / "appendix" / "A1 Research notes, 4 to 20 Nov.pdf", ROOT / "research" / "README.md", "Research of Round 1, kept as written.")
+    # appendix: the Round 1 deck, so the change to Round 2 can be seen
+    (OUT / "appendix").mkdir(parents=True, exist_ok=True)
     shutil.copy2(ROOT / "submission/round1/Canon_Round1_v3.pdf", OUT / "appendix" / "A2 Round 1 deck.pdf")
     print("  appendix/A2 Round 1 deck.pdf (copied)")
     # the index
@@ -244,7 +240,6 @@ def main() -> None:
     idx += [f"| {n} | {w} | {j} |" for n, _, w, j in DOCS]
     idx += ["| 11 Claims register (xlsx) | Every number on the slides and in the notes, with its source file and key and what it was measured against. | Validation |",
             "| 12 Test report | The test suite, run on the day these documents were built. | Working prototype |",
-            "| appendix / A1 Research notes | Our research from before Round 1, kept as written, with a note on what changed. | Context |",
             "| appendix / A2 Round 1 deck | What we submitted in Round 1, so the change to Round 2 can be seen. | Context |", "",
             "**What is real and what is simulated.** Hotel matching is measured on real open data (Overture, OpenStreetMap) and on TBO's staging catalogue for Dubai and Delhi. "
             "TBO's search returns one merged stream and never names a supplier, so every figure with more than one supplier uses simulated suppliers, and says so. "

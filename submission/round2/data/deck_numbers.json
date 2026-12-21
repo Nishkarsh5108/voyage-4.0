@@ -41,6 +41,26 @@
    ],
    "against": "real open data"
   },
+  "r1_cities": {
+   "name": "r1_cities",
+   "value": 12,
+   "file": "submission/round1/numbers.json",
+   "path": [
+    "data",
+    "cities"
+   ],
+   "against": "Round 1 scope: open data in 12 city boxes (scope, never accuracy)"
+  },
+  "r1_listings": {
+   "name": "r1_listings",
+   "value": 327856,
+   "file": "submission/round1/numbers.json",
+   "path": [
+    "data",
+    "listings_total"
+   ],
+   "against": "Round 1 scope (scope, never accuracy)"
+  },
   "world_s": {
    "name": "world_s",
    "value": 133.83838814999945,
@@ -299,6 +319,30 @@
     "rss_gb"
    ],
    "against": "simulated suppliers"
+  },
+  "sim1_nx": {
+   "name": "sim1_nx",
+   "value": 2,
+   "derived": "sim1_n / rec",
+   "against": "records, simulated against real"
+  },
+  "sim1_x": {
+   "name": "sim1_x",
+   "value": 3.412433879629037,
+   "derived": "sim1_s / world_s",
+   "against": "time, simulated against real"
+  },
+  "sim2_nx": {
+   "name": "sim2_nx",
+   "value": 3,
+   "derived": "sim2_n / rec",
+   "against": "records, simulated against real"
+  },
+  "sim2_x": {
+   "name": "sim2_x",
+   "value": 7.262104093189532,
+   "derived": "sim2_s / world_s",
+   "against": "time, simulated against real"
   },
   "inc_n": {
    "name": "inc_n",
@@ -621,6 +665,53 @@
     "recall"
    ],
    "against": "open data, phones and websites as truth, test map tiles"
+  },
+  "rc99_first": {
+   "name": "rc99_first",
+   "value": 0.4505905911716052,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_99",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, 99% setting"
+  },
+  "rc99_ratio": {
+   "name": "rc99_ratio",
+   "value": 0.4556693850306179,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy ratio, distance-damped",
+    "at_99",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, same pairs, 99% setting"
+  },
+  "rc99_jw": {
+   "name": "rc99_jw",
+   "value": 0.4545955829004266,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "Jaro-Winkler, distance-damped",
+    "at_99",
+    "recall"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, same pairs, 99% setting"
+  },
+  "rc99_best": {
+   "name": "rc99_best",
+   "value": 0.48457,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_where_curve_has_99"
+   ],
+   "against": "open data, phones and websites as truth, test map tiles, where precision reaches 99%"
   },
   "band_share": {
    "name": "band_share",
@@ -964,11 +1055,11 @@
   "refresh_days": {
    "name": "refresh_days",
    "value": 15,
-   "file": "PROGRESS.md",
+   "file": "docs/tbo_api.md",
    "md": "refreshed every (\\d+) days",
    "flags": "",
    "group": 1,
-   "against": "TBO's static-data guide, as noted in PROGRESS.md"
+   "against": "TBO's static-data guide, as noted in docs/tbo_api.md"
   },
   "tbo_codes": {
    "name": "tbo_codes",
@@ -1201,6 +1292,132 @@
     1
    ],
    "against": "3 AI judges, not people"
+  },
+  "ai_apart_right": {
+   "name": "ai_apart_right",
+   "value": 30,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels kept apart, close",
+    "right"
+   ],
+   "against": "3 AI judges, not people: close pairs Canon kept apart"
+  },
+  "ai_apart_wrong": {
+   "name": "ai_apart_wrong",
+   "value": 10,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels kept apart, close",
+    "wrong"
+   ],
+   "against": "3 AI judges, not people: close pairs Canon kept apart"
+  },
+  "ai_apart_seen": {
+   "name": "ai_apart_seen",
+   "value": 40,
+   "derived": "ai_apart_right + ai_apart_wrong",
+   "against": "3 AI judges, not people"
+  },
+  "ai_apart_pop": {
+   "name": "ai_apart_pop",
+   "value": 2296,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels kept apart, close",
+    "population"
+   ],
+   "against": "close pairs kept apart in TBO's list"
+  },
+  "ai_rw_right": {
+   "name": "ai_rw_right",
+   "value": 92,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "right"
+   ],
+   "against": "3 AI judges, not people: rooms joined under different wording"
+  },
+  "ai_rw_wrong": {
+   "name": "ai_rw_wrong",
+   "value": 17,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "wrong"
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_rw_seen": {
+   "name": "ai_rw_seen",
+   "value": 109,
+   "derived": "ai_rw_right + ai_rw_wrong",
+   "against": "3 AI judges, not people"
+  },
+  "ai_rw_share": {
+   "name": "ai_rw_share",
+   "value": 0.844,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "share_right"
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_rapart_right": {
+   "name": "ai_rapart_right",
+   "value": 49,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "kept apart, close",
+    "right"
+   ],
+   "against": "3 AI judges, not people: close room pairs kept apart"
+  },
+  "ai_rapart_wrong": {
+   "name": "ai_rapart_wrong",
+   "value": 30,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "kept apart, close",
+    "wrong"
+   ],
+   "against": "3 AI judges, not people"
+  },
+  "ai_rapart_seen": {
+   "name": "ai_rapart_seen",
+   "value": 79,
+   "derived": "ai_rapart_right + ai_rapart_wrong",
+   "against": "3 AI judges, not people"
+  },
+  "ai_rapart_pop": {
+   "name": "ai_rapart_pop",
+   "value": 384,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "kept apart, close",
+    "population"
+   ],
+   "against": "close room pairs kept apart"
   },
   "ap_ours": {
    "name": "ap_ours",
@@ -1808,6 +2025,17 @@
    ],
    "against": "one laptop core; suppliers simulated"
   },
+  "land_nw": {
+   "name": "land_nw",
+   "value": 0.7206999009574117,
+   "file": "reports/models/serve.json",
+   "path": [
+    "where_live_offers_land",
+    "dubai",
+    "known room, new wording"
+   ],
+   "against": "TBO staging, one live Dubai search: offers whose room name the dictionary had not seen, landing in a known room"
+  },
   "ex_names": {
    "name": "ex_names",
    "value": 21,
@@ -2235,9 +2463,9 @@
    "scale": 1,
    "decimals": 0,
    "value": 15,
-   "against": "TBO's static-data guide, as noted in PROGRESS.md",
-   "source": "PROGRESS.md → /refreshed every (\\d+) days/",
-   "file": "PROGRESS.md",
+   "against": "TBO's static-data guide, as noted in docs/tbo_api.md",
+   "source": "docs/tbo_api.md → /refreshed every (\\d+) days/",
+   "file": "docs/tbo_api.md",
    "path": null,
    "md": "refreshed every (\\d+) days",
    "flags": null,
@@ -2525,6 +2753,66 @@
    "path": [
     "real_search",
     "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_cards",
+   "text": "634",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 634,
+   "against": "same search",
+   "source": "reports/models/serve.json → real_search → cards",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "cards"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_blocks",
+   "text": "1,220",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 1220,
+   "against": "same search",
+   "source": "reports/models/serve.json → real_search → room_blocks",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "room_blocks"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 3,
+   "name": "srch_plans",
+   "text": "2,192",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2192,
+   "against": "same search",
+   "source": "reports/models/serve.json → real_search → rate_plans",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "rate_plans"
    ],
    "md": null,
    "flags": null,
@@ -2938,6 +3226,77 @@
     "recall_at_threshold",
     "range_95",
     1
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "layout",
+   "text": "99",
+   "kind": "label"
+  },
+  {
+   "slide": 4,
+   "name": "rc99_first",
+   "text": "45.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.4505905911716052,
+   "against": "open data, phones and websites as truth, test map tiles, 99% setting",
+   "source": "reports/models/scale.json → quality → ours → at_99 → recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_99",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc99_ratio",
+   "text": "45.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.4556693850306179,
+   "against": "open data, phones and websites as truth, test map tiles, same pairs, 99% setting",
+   "source": "reports/models/scale.json → quality → fuzzy ratio, distance-damped → at_99 → recall",
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy ratio, distance-damped",
+    "at_99",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc99_best",
+   "text": "48.5%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.48457,
+   "against": "open data, phones and websites as truth, test map tiles, where precision reaches 99%",
+   "source": "reports/models/pair_llm.json → results → student_small, with cheap → recall_where_curve_has_99",
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_where_curve_has_99"
    ],
    "md": null,
    "flags": null,
@@ -3847,6 +4206,45 @@
   },
   {
    "slide": 6,
+   "name": "ai_apart_wrong",
+   "text": "10",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10,
+   "against": "3 AI judges, not people: close pairs Canon kept apart",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → decisions → hotels kept apart, close → wrong",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels kept apart, close",
+    "wrong"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_apart_seen",
+   "text": "40",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 40,
+   "against": "3 AI judges, not people",
+   "source": "= ai_apart_right + ai_apart_wrong",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_apart_right + ai_apart_wrong"
+  },
+  {
+   "slide": 6,
    "name": "ai_rooms",
    "text": "95.4%",
    "kind": "pct1",
@@ -3912,9 +4310,90 @@
   },
   {
    "slide": 6,
+   "name": "ai_rw_share",
+   "text": "84%",
+   "kind": "pct0",
+   "scale": 100,
+   "decimals": 0,
+   "value": 0.844,
+   "against": "3 AI judges, not people",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → decisions → joined, different wording → share_right",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "share_right"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rw_right",
+   "text": "92",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 92,
+   "against": "3 AI judges, not people: rooms joined under different wording",
+   "source": "reports/models/ai_labels_second.json → one_per_maker → decisions → joined, different wording → right",
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "right"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rw_seen",
+   "text": "109",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 109,
+   "against": "3 AI judges, not people",
+   "source": "= ai_rw_right + ai_rw_wrong",
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_rw_right + ai_rw_wrong"
+  },
+  {
+   "slide": 6,
    "name": "layout",
    "text": "100",
    "kind": "label"
+  },
+  {
+   "slide": 7,
+   "name": "srch_ms",
+   "text": "9.9",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 9.864050000032876,
+   "against": "one laptop core (i5-13420H), median of 300 runs",
+   "source": "reports/models/serve.json → real_search → p50_ms",
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
   },
   {
    "slide": 7,
@@ -5124,9 +5603,9 @@
    "scale": 1,
    "decimals": 0,
    "value": 15,
-   "against": "TBO's static-data guide, as noted in PROGRESS.md",
-   "source": "PROGRESS.md → /refreshed every (\\d+) days/",
-   "file": "PROGRESS.md",
+   "against": "TBO's static-data guide, as noted in docs/tbo_api.md",
+   "source": "docs/tbo_api.md → /refreshed every (\\d+) days/",
+   "file": "docs/tbo_api.md",
    "path": null,
    "md": "refreshed every (\\d+) days",
    "flags": null,
@@ -5284,7 +5763,7 @@
   {
    "slide": 9,
    "name": "layout",
-   "text": "70",
+   "text": "70 95 4",
    "kind": "label"
   },
   {
@@ -5647,6 +6126,132 @@
    "flags": null,
    "group": 1,
    "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "layout",
+   "text": "Since Round 1",
+   "kind": "label"
+  },
+  {
+   "slide": 10,
+   "name": "r1_cities",
+   "text": "12",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 12,
+   "against": "Round 1 scope: open data in 12 city boxes (scope, never accuracy)",
+   "source": "submission/round1/numbers.json → data → cities",
+   "file": "submission/round1/numbers.json",
+   "path": [
+    "data",
+    "cities"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "r1_listings",
+   "text": "327,856",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 327856,
+   "against": "Round 1 scope (scope, never accuracy)",
+   "source": "submission/round1/numbers.json → data → listings_total",
+   "file": "submission/round1/numbers.json",
+   "path": [
+    "data",
+    "listings_total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "countries",
+   "text": "246",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 246,
+   "against": "real open data",
+   "source": "reports/models/scale.json → records → countries",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "countries"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "rec",
+   "text": "3.9",
+   "kind": "m1",
+   "scale": 0.000001,
+   "decimals": 1,
+   "value": 3876097,
+   "against": "real open data (Overture + OpenStreetMap)",
+   "source": "reports/models/scale.json → records → total",
+   "file": "reports/models/scale.json",
+   "path": [
+    "records",
+    "total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "tbo_codes",
+   "text": "10,938",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10938,
+   "against": "TBO staging, Dubai and Delhi, codes with a map pin",
+   "source": "reports/models/tbo_hotels.json → by_threshold → at_99 → tbo_codes",
+   "file": "reports/models/tbo_hotels.json",
+   "path": [
+    "by_threshold",
+    "at_99",
+    "tbo_codes"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "names_all",
+   "text": "226,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 226000,
+   "against": "TBO staging catalogue, Dubai and Delhi",
+   "source": "reports/models/room_evidence.json → distinct_names",
+   "file": "reports/models/room_evidence.json",
+   "path": [
+    "distinct_names"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
   }
  ],
  "notes": [
@@ -5946,7 +6551,7 @@
    "scale": 1,
    "decimals": 0,
    "value": 15,
-   "file": "PROGRESS.md",
+   "file": "docs/tbo_api.md",
    "path": null,
    "md": "refreshed every (\\d+) days",
    "flags": null,
@@ -6562,6 +7167,85 @@
    "derived": null
   },
   {
+   "slide": 4,
+   "name": "rc99_first",
+   "text": "45.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.4505905911716052,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "ours",
+    "at_99",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc99_ratio",
+   "text": "45.6%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.4556693850306179,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "fuzzy ratio, distance-damped",
+    "at_99",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc99_jw",
+   "text": "45.5%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.4545955829004266,
+   "file": "reports/models/scale.json",
+   "path": [
+    "quality",
+    "Jaro-Winkler, distance-damped",
+    "at_99",
+    "recall"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 4,
+   "name": "rc99_best",
+   "text": "48.5%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.48457,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_where_curve_has_99"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
    "slide": 5,
    "name": "room_test_pairs",
    "text": "13,068",
@@ -6926,6 +7610,186 @@
    "flags": null,
    "group": null,
    "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_apart_seen",
+   "text": "40",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 40,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_apart_right + ai_apart_wrong"
+  },
+  {
+   "slide": 6,
+   "name": "ai_apart_wrong",
+   "text": "10",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels kept apart, close",
+    "wrong"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_apart_pop",
+   "text": "2,296",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2296,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "hotels kept apart, close",
+    "population"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rapart_seen",
+   "text": "79",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 79,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_rapart_right + ai_rapart_wrong"
+  },
+  {
+   "slide": 6,
+   "name": "ai_rapart_wrong",
+   "text": "30",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 30,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "kept apart, close",
+    "wrong"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rapart_pop",
+   "text": "384",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 384,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "kept apart, close",
+    "population"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rw_share",
+   "text": "84.4%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.844,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "share_right"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rw_right",
+   "text": "92",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 92,
+   "file": "reports/models/ai_labels_second.json",
+   "path": [
+    "one_per_maker",
+    "decisions",
+    "joined, different wording",
+    "right"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 6,
+   "name": "ai_rw_seen",
+   "text": "109",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 109,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "ai_rw_right + ai_rw_wrong"
+  },
+  {
+   "slide": 6,
+   "name": "p_proved",
+   "text": "1.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.010707964601769912,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "n_proved / names_all"
   },
   {
    "slide": 7,
@@ -7377,6 +8241,85 @@
    "derived": null
   },
   {
+   "slide": 7,
+   "name": "sim1_nx",
+   "text": "2.0",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 2,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "sim1_n / rec"
+  },
+  {
+   "slide": 7,
+   "name": "sim1_x",
+   "text": "3.4",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 3.412433879629037,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "sim1_s / world_s"
+  },
+  {
+   "slide": 7,
+   "name": "sim2_nx",
+   "text": "3.0",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 3,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "sim2_n / rec"
+  },
+  {
+   "slide": 7,
+   "name": "sim2_x",
+   "text": "7.3",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 7.262104093189532,
+   "file": null,
+   "path": null,
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": "sim2_s / world_s"
+  },
+  {
+   "slide": 7,
+   "name": "land_nw",
+   "text": "72.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.7206999009574117,
+   "file": "reports/models/serve.json",
+   "path": [
+    "where_live_offers_land",
+    "dubai",
+    "known room, new wording"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
    "slide": 8,
    "name": "srch_sps",
    "text": "104.7",
@@ -7742,7 +8685,7 @@
    "scale": 1,
    "decimals": 0,
    "value": 15,
-   "file": "PROGRESS.md",
+   "file": "docs/tbo_api.md",
    "path": null,
    "md": "refreshed every (\\d+) days",
    "flags": null,
@@ -7951,6 +8894,42 @@
    "md": "only [\\d,]+ of the ([\\d,]+) room labels in use",
    "flags": null,
    "group": 1,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "r1_cities",
+   "text": "12",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 12,
+   "file": "submission/round1/numbers.json",
+   "path": [
+    "data",
+    "cities"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 10,
+   "name": "r1_listings",
+   "text": "327,856",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 327856,
+   "file": "submission/round1/numbers.json",
+   "path": [
+    "data",
+    "listings_total"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
    "derived": null
   }
  ]

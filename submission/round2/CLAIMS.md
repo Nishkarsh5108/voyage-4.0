@@ -75,45 +75,47 @@ Each rule names its source.
 
 - Canon matched 3.9 million real hotel records from 246 countries in about two minutes on 4 CPU threads, with no GPU (H1, H2). Add "first model alone".
 - At 95 % precision it finds 88.7 % of the true pairs on map tiles it never saw, against 79.7 % for the best text method (H8, H9). Add "truth: phones and websites, which the model never reads".
-- A second look lifts that to 94.1 %, and most of the gain comes from simple checks (H12; `PROGRESS.md`: "The simple checks alone reach 93.5 %: say so when asked").
+- A second look lifts that to 94.1 %, and most of the gain comes from simple checks (H12). The simple checks alone reach 93.5 %: say so when asked.
 - In TBO's Dubai and Delhi lists, 10,938 codes are 10,694 hotels (T1).
-- Every room group carries its evidence, and a fixed rule settles it: nothing waits for a person (R4; mentor, 20 Dec).
+- Every room group gets a verdict, and a fixed rule settles it: nothing waits for a person (R4; mentor, 20 Dec). Only 1.1 % of names are proved by photos or sizes; say so if asked what "evidence" means.
+- At the stricter 99 % setting, the one Canon joins TBO's list at, the first model finds 45.1 % of true pairs, level with fuzzy ratio (45.6 %), and 48.5 % with the second look (slide 4). Say it next to the 95 % figure, never instead of it.
 - A search merge takes 9.9 ms for TBO's whole Dubai answer on one laptop core, with no model and no network call (S1, S3).
-- TBO's own API guide asks every client to de-duplicate (quote, `PROGRESS.md`).
+- TBO's own API guide asks every client to de-duplicate (quote, `docs/tbo_api.md`).
 - Room names are read with abbreviations and misspellings (`STD`, `STNDRD`, `SUPERIER`), which the "Try your own names" tab shows live. Do not quote a misspelling accuracy (R7).
 
 **Say only with the qualifier:**
 
-- Anything with more than one supplier: "simulated beyond TBO's single merged stream" (`docs/architecture.md`, "What we do not claim"; `PROGRESS.md` "TBO staging API").
+- Anything with more than one supplier: "simulated beyond TBO's single merged stream" (`docs/architecture.md`, "What we do not claim"; `docs/tbo_api.md`).
 - 70 suppliers in 1.3 s: "simulated suppliers, real hotels and room names" (S2).
-- AI-judge figures: "AI judges, blind to Canon's decisions, not people". Never call them human labels (`PROGRESS.md`: "Never call these human labels").
-- Room join support 95.4 %: add "rooms did not change by more than chance" (`PROGRESS.md`, three-judge paragraph).
-- 7.4 % / 7.3 % contradicted: name the population (BRIEF §11, item 7).
+- AI-judge figures: "AI judges, blind to Canon's decisions, not people". Never call them human labels.
+- Room join support 95.4 %: add "rooms did not change by more than chance", and that joins of differently worded names are 84.4 % (92 of 109 judged right).
+- 7.4 % / 7.3 % contradicted: name the population.
+- Hotels kept apart: of 40 sampled close pairs Canon kept apart, the AI judges call 10 one hotel (population 2,296). Say it next to "80 of 80 joins right".
 - $0.12 per million pairs: "on a rented T4 at on-demand price, 20 Dec; offline only".
 - 11.6 million records: "two simulated suppliers copying the real records" (H5).
-- 224 more likely pairs in TBO's list: "listed, not joined; they stay two hotels" (`PROGRESS.md`: "Do not turn it into a review queue").
+- 224 more likely pairs in TBO's list: "listed, not joined; they stay two hotels" (mentor, 20 Dec: no manual review).
 
 **Don't say:**
 
-- Any Round 1 number: Foursquare 0.917, 96 % renamed rooms, 99.8 %, tours 74 → 87 %, 88 % vs 58 % on 12 cities, 73 % of 1.23 M pairs (BRIEF §11, item 9).
-- "Caching", or "fewer supplier calls" (mentor, 14 Dec, `PROGRESS.md`). Say "precomputed mappings of static content".
+- Any Round 1 accuracy number: Foursquare 0.917, 96 % renamed rooms, 99.8 %, tours 74 → 87 %, 88 % vs 58 % on 12 cities, 73 % of 1.23 M pairs. Round 1's scope counts (12 cities, 327,856 open listings, from `submission/round1/numbers.json`) may be shown as scope on slide 10's "Since Round 1" line, never as accuracy.
+- "Caching", or "fewer supplier calls" (mentor, 14 Dec). Say "precomputed mappings of static content".
 - "Human-validated", "hand-labelled hotels", or any hotel accuracy "against people" (`reports/models/README.md`, "Not measured yet").
-- That weighing words by rarity inside the hotel makes the room model good (R7, `PROGRESS.md` ablations).
+- That weighing words by rarity inside the hotel makes the room model good (R7, `reports/models/ablation_rooms.json`).
 - That the model beats equal names on TBO's list at the strict bar (T4).
 - That rooms got better after the 19 Dec fixes (J1).
-- A random-split figure (91.3 %) (`PROGRESS.md` ablations: "never quote such a number").
-- That the world run used the second look (`PROGRESS.md`: "Not included: the world run").
+- A random-split figure (91.3 %) (`reports/models/ablation_hotels.json`).
+- That the world run used the second look.
 - Any rupee or dollar figure for TBO's whole operation, conversion uplift or revenue. None is measured.
-- That payment terms, supplier reliability, ranking, images or sightseeing are built. All are designed only (`PROGRESS.md`, "Dropped for Round 2").
+- That payment terms, supplier reliability, ranking, images or sightseeing are built. All are designed only (slide 10, "Designed, next").
 - That Canon takes Vervotech or GIATA IDs (no code does) or keeps stable IDs across runs.
-- "TBO's data never left the laptop." Say instead: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for the blind check (BRIEF §11, item 14).
+- "TBO's data never left the laptop." Say instead: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for the blind check.
 - "99.9 %" or "100 % accurate" for anything except "80 of 80 judged hotel joins", and that one with its range.
 
 ## C. What may be shown on a public slide
 
 The deck is public: it is committed and linked from the repository.
 
-- **TBO's catalogue: counts only.** No TBO hotel names, addresses, phone numbers, photos or room-name lists from TBO's data. The rules are the commit rule in `PROGRESS.md` and the website's: "Of TBO's catalogue the page shows counts only."
+- **TBO's catalogue: counts only.** No TBO hotel names, addresses, phone numbers, photos or room-name lists from TBO's data. The rule is the website's: "Of TBO's catalogue the page shows counts only."
 - **App screenshots:** only the tabs without TBO records: "Try your own names" (invented hotel and names), "Scale and accuracy" (open data) and the table in "How cases are settled" (counts). The search and hotel pages show TBO names and photos, so they appear only in the video, never on a slide.
 - **Open data examples** (Overture, OpenStreetMap) may be shown with credit (ODbL, CDLA-Permissive-2.0).
 - **Room and price examples** are invented and say so, as on the website.
