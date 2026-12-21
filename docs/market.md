@@ -276,7 +276,7 @@ These are formulas, not results. Every variable is TBO's, and no value is guesse
 
 **Limits.**
 - The refresh changes are simulated, and the model is a stand-in.
-- Churn across two real Overture releases at world size was not measured. The Kaggle API is blocked from this machine (section 10).
+- Churn across two real Overture releases at world size was not measured: the Kaggle API is blocked from this machine (section 10). The kernel that measures it is ready in `kaggle/stable_ids/` (`scripts/train/stable_ids_releases.py`, tested on small invented builds).
 - `scripts/build/tbo_hotels.py` still writes the smallest code as a hotel's label. `scripts/build/shadow_check.py` carries IDs over from it.
 
 ## 8. Built here: the shadow check against a vendor's table
@@ -336,7 +336,7 @@ Replace the column names with the export's own. Without `--supplier-col`, every 
 - **Prices.** Vervotech's pages disagree with each other. GIATA's price is not public. TBO's terms are not disclosed.
 - **Accuracy claims.** The pages read do not describe the vendors' test sets, so no vendor figure is compared with Canon's as if on the same truth.
 - **In-house mapping at the large travel companies.** No public engineering write-up was found.
-- **World-scale ID churn between two real Overture releases.** The Kaggle CLI needs api.kaggle.com, which this machine's network blocks. The run was not made; see the hand-over for the ready command.
+- **World-scale ID churn between two real Overture releases.** The Kaggle CLI needs api.kaggle.com, which this machine's network blocks. The run was not made. The kernel is ready in `kaggle/stable_ids/`, and `MARKET_IMPACT_HANDOVER.md` gives the commands.
 - **A real vendor export.** None was available. Running the shadow check on TBO's export is the first thing to do on the team's machine.
 
 ## Sources
