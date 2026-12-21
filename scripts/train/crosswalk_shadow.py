@@ -97,7 +97,9 @@ for c in missed:                                  # the vendor leaves one code o
     k = sorted(keys[cl == c])[-1]
     vid[k] = f"V-own-{k}"
     missed_keys.append(k)
-unmapped = set(g.choice([k for k in keys if k not in set(missed_keys)], int(0.02 * len(keys)), replace=False))
+planted_hotels = {cl[A[i]] for i in planted_rule + planted_plain} | {cl[B[i]] for i in planted_rule + planted_plain}
+free = [k for k, c in zip(keys, cl) if k not in set(missed_keys) and c not in planted_hotels]   # planted joins keep their codes in the vendor file
+unmapped = set(g.choice(free, int(0.02 * len(keys)), replace=False))
 vendor = pd.DataFrame({"key": [k for k in keys if k not in unmapped], "vendor_id": [vid[k] for k in keys if k not in unmapped]})
 extra = pd.DataFrame({"key": [f"other:{i:05d}" for i in range(int(0.01 * len(keys)))], "vendor_id": [f"VX{i:05d}" for i in range(int(0.01 * len(keys)))]})
 vendor = pd.concat([vendor, extra], ignore_index=True)
