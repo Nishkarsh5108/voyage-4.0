@@ -108,6 +108,12 @@ second_usd = fig("world_second_look_usd", t4_usd_world, "USD", "estimate",
                  unsure_pairs=("pair_llm.md", "Cost, share of candidate pairs that reach the judge", unsure))
 fig("world_second_look_hours_one_t4", unsure / t4_pps / 3600, "hours", "estimate", f"{unsure:,} / {t4_pps:,} pairs/s / 3600",
     unsure_pairs=("pair_llm.md", "Cost", unsure), pairs_per_s=("pair_llm.md", "Cost table, student_small, pairs per second on one T4", t4_pps))
+cpu = load("pair_llm_speed.json")["small judge (mmBERT-small), laptop CPU"]
+cpu_h = fig("world_second_look_hours_laptop_cpu", unsure / cpu["pairs_per_second"] / 3600, "hours", "estimate",
+            f"{unsure:,} / {cpu['pairs_per_second']} pairs/s on the laptop's CPU, no GPU / 3600",
+            unsure_pairs=("pair_llm.md", "Cost", unsure), pairs_per_s=("pair_llm_speed.json", "small judge (mmBERT-small), laptop CPU.pairs_per_second", cpu["pairs_per_second"]))
+fig("world_second_look_laptop_cpu_share_of_a_cycle", cpu_h / (REFRESH_DAYS * 24), "share of 15 days", "estimate",
+    f"{cpu_h:.1f} h / ({REFRESH_DAYS} x 24 h)")
 cycles = 365 / REFRESH_DAYS
 fig("refresh_cycles_per_year", cycles, "cycles", "estimate", f"365 / {REFRESH_DAYS} days (TBO's refresh period, docs/tbo_api.md)")
 fig("full_rebuild_compute_usd_per_year", cycles * (build_usd + second_usd), "USD a year", "estimate",

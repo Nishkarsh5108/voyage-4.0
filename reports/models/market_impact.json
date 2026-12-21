@@ -356,6 +356,31 @@
     }
    }
   },
+  "world_second_look_hours_laptop_cpu": {
+   "value": 9.572538503850385,
+   "unit": "hours",
+   "kind": "estimate",
+   "arithmetic": "1,392,230 / 40.4 pairs/s on the laptop's CPU, no GPU / 3600",
+   "inputs": {
+    "unsure_pairs": {
+     "file": "pair_llm.md",
+     "key": "Cost",
+     "value": 1392230
+    },
+    "pairs_per_s": {
+     "file": "pair_llm_speed.json",
+     "key": "small judge (mmBERT-small), laptop CPU.pairs_per_second",
+     "value": 40.4
+    }
+   }
+  },
+  "world_second_look_laptop_cpu_share_of_a_cycle": {
+   "value": 0.026590384732917735,
+   "unit": "share of 15 days",
+   "kind": "estimate",
+   "arithmetic": "9.6 h / (15 x 24 h)",
+   "inputs": {}
+  },
   "refresh_cycles_per_year": {
    "value": 24.333333333333332,
    "unit": "cycles",

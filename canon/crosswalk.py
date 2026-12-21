@@ -29,8 +29,10 @@ import pandas as pd
 
 
 def read_vendor(path, supplier: str, code: str, vendor_id: str, sep: str = ",") -> pd.DataFrame:
-    """A vendor export as key, vendor_id. Pass the export's own column names, e.g. vendor_id="UnicaId" or "giataId"."""
-    d = pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False)
+    """A vendor export as key, vendor_id. Pass the export's own column names, e.g. vendor_id="UnicaId" or "giataId".
+
+    `path` may also be a DataFrame already read, with those columns as strings."""
+    d = path.astype(str) if isinstance(path, pd.DataFrame) else pd.read_csv(path, sep=sep, dtype=str, keep_default_na=False)
     out = pd.DataFrame({"key": d[supplier].str.strip().str.lower() + ":" + d[code].str.strip(), "vendor_id": d[vendor_id].str.strip()})
     out = out[(out["vendor_id"] != "") & ~out["key"].str.endswith(":")]
     if out["key"].duplicated().any():
