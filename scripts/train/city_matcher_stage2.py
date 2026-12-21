@@ -225,7 +225,7 @@ def main():
           "- Recall at a fixed 99% precision hinges on a handful of top-scored non-matches and moves by several points between runs; "
           "average precision and AUC are the steadier measures.",
           "- The website still runs stage 1. Stage 2 needs stage-1 scores for every candidate in a city before it can score any pair, "
-          "which fits the batch pipeline; wiring it into the live preset runs is listed in PROGRESS.md."]
+          "which fits the batch pipeline; wiring it into the live preset runs is not done."]
     (REP / "city_matcher_stage2.md").write_text("\n".join(L) + "\n", encoding="utf-8")
     log("wrote reports/models/city_matcher_stage2.md")
 

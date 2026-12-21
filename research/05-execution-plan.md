@@ -6,7 +6,7 @@ Written on 4 November 2026. Dates come from the Unstop listing via search; confi
 
 | When | What |
 |---|---|
-| 4-6 Nov | Choose the statement. Assign roles. Anyone eligible applies for academic data (STR SHARE, Trivago RecSys 2019, OpenSky). Sign up for Viator affiliate Basic Access and Hotelbeds evaluation keys. Email the organisers the questions in [`01-hackathon-intel.md`](01-hackathon-intel.md#6-questions-to-send-the-organisers) |
+| 4-6 Nov | Choose the statement. Assign roles. Anyone eligible applies for academic data (STR SHARE, Trivago RecSys 2019, OpenSky). Sign up for Viator affiliate Basic Access and Hotelbeds evaluation keys. Email the organisers our open questions |
 | **by 12 Nov** | **Register the team on Unstop (registration closes)** |
 | 6-14 Nov | Proof spike (section 2): real numbers for the slides |
 | 14-18 Nov | Write the two slides, record the video, dry-run with someone outside the team |

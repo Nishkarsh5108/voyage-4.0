@@ -80,4 +80,4 @@ Most of these are one place under two Wikidata items, often a Latin name in one 
 
 - The labels are weak (shared Wikidata QID, or rare phone / URL plus proximity), as in the stage-1 report. Both stages are scored against the same labels, so the difference between the columns is a fair comparison; the absolute values still need the human label sheet.
 - Recall at a fixed 99% precision hinges on a handful of top-scored non-matches and moves by several points between runs; average precision and AUC are the steadier measures.
-- The website still runs stage 1. Stage 2 needs stage-1 scores for every candidate in a city before it can score any pair, which fits the batch pipeline; wiring it into the live preset runs is listed in PROGRESS.md.
+- The website still runs stage 1. Stage 2 needs stage-1 scores for every candidate in a city before it can score any pair, which fits the batch pipeline; wiring it into the live preset runs is not done.

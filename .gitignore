@@ -35,6 +35,12 @@ kaggle/scale/output/
 # separate environment for the language-model judge (peft, newer torch); .venv stays without torch
 .venv-llm/
 
+# private working notes, kept on this machine only: the build log, the hackathon notes, the Round 2 brief and storyboard
+PROGRESS.md
+research/01-hackathon-intel.md
+submission/round2/BRIEF.md
+submission/round2/STORYBOARD.md
+
 # Round 2: the video shows TBO hotel names and photos, so it goes to Unstop only; the font-substitution copy is rebuilt on demand
 submission/round2/*.mp4
 submission/round2/qa_fonts/*.pptx

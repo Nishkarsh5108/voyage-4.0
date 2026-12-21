@@ -102,7 +102,7 @@ Open http://127.0.0.1:8766/. Opening `index.html` by double-clicking does not wo
 - **A second check by AI judges** on TBO's catalogue. They are not people, and the report says so.
 - **Simulated:** every supplier beyond TBO's one merged stream, because the test API does not name its suppliers.
 
-The architecture is in [docs/architecture.md](docs/architecture.md), the build log in `PROGRESS.md`.
+The architecture is in [docs/architecture.md](docs/architecture.md). What TBO's API guide says, and what Canon relies on from it, is in [docs/tbo_api.md](docs/tbo_api.md).
 
 ## When something does not work
 
@@ -171,6 +171,6 @@ The AI judges in [reports/round2_results.md](reports/round2_results.md) were use
 
 More on every source in `reports/data-sources.md`.
 
-## Help we took
+## Coding assistant
 
 The code, reports and submission documents were written with help from Claude Code (Anthropic).

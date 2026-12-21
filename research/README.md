@@ -6,7 +6,7 @@ Research for the team, 4 November 2026. Start here; each section links to the de
 
 1. **Format and dates.** Registration closes **12 Nov 2026**. Round 1 (due **20 Nov**) is a deck with only **two content slides**, plus, going by 3.0, a short video, in a zip.
    Round 2 is a 10-slide deck with code, documents and a video. The finale is listed for **8 Jan 2027**.
-   Judging covers potential impact, technical feasibility, innovation, adoption risk, prototype quality and alignment with objectives. → [`01-hackathon-intel.md`](01-hackathon-intel.md)
+   Judging covers potential impact, technical feasibility, innovation, adoption risk, prototype quality and alignment with objectives.
 2. **No data comes with either statement.** A competing team's repository says so explicitly. Credible evaluation on real public data will set an entry apart. → [`04-datasets.md`](04-datasets.md)
 3. **Multi-supplier is not deduplication.** It is a three-level product graph with typed relations (`SAME_AS`, `VARIANT_OF`, `INCLUDES`), followed by room/rate disentanglement, reliability-aware offer selection and debiased ranking.
    TBO renewed Vervotech for AI hotel mapping in May 2026, so the entry should consume existing mapping, not compete with it, and win on sightseeing, offers and ranking. → [`02-multi-supplier-optimization.md`](02-multi-supplier-optimization.md)
@@ -52,7 +52,6 @@ The main risk is a demo that looks like tables. The storyboard in [`02-multi-sup
 
 | File | Contents |
 |---|---|
-| [`01-hackathon-intel.md`](01-hackathon-intel.md) | Event facts, judging criteria, what TBO's other statements say about the judges, competitor and community scan, TBO context, questions for the organisers |
 | [`02-multi-supplier-optimization.md`](02-multi-supplier-optimization.md) | Requirements → ML tasks, positioning, architecture, components, evaluation, data plan, demo storyboard |
 | [`03-inventory-optimization.md`](03-inventory-optimization.md) | Requirements → decisions, architecture, the optimization model, evaluation, simulator calibration, competitor comparison |
 | [`04-datasets.md`](04-datasets.md) | Public and academic datasets with access, licences and use, plus starter packs |
