@@ -1133,6 +1133,7 @@ SLIDE = 1;
     T1(s, r, { x: 4.6, y: 5.66 + i * 0.36, w: 8.2, h: 0.3, fontSize: 13 });
   });
   T1(s, TEAM, { x: 4.6, y: 6.45, w: 8.2, h: 0.28, fontSize: 12, color: C.ink2, objectName: "Team line" });
+  T1(s, [run("Help we took: ", { fontFace: F.head }), run("Claude Code (Anthropic), for code and documents.")], { x: 4.6, y: 6.78, w: 8.2, h: 0.26, fontSize: 11, color: C.ink2, objectName: "Help line" });
   s.addNotes(
     `What a judge can rely on, by its form on every slide: solid is measured on real data, hatched is simulated suppliers, outline is designed and not built. ` +
     `Measured: the world's open hotel data matched on CPUs; ${note("rc_best", "pct1")} of true pairs at 95% precision on held-out tiles; TBO's two cities, ${note("tbo_codes", "int")} codes to ${note("tbo_hotels", "int")} hotels; ${note("names_all", "int")} room names each with its evidence; ${note("srch_ms", "d1")} ms per search. ` +

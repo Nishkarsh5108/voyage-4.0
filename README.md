@@ -170,3 +170,7 @@ The AI judges in [reports/round2_results.md](reports/round2_results.md) were use
 | Klook crawl, Viator sample | None stated, research only | Round 1 sightseeing benchmark only |
 
 More on every source in `reports/data-sources.md`.
+
+## Help we took
+
+The code, reports and submission documents were written with help from Claude Code (Anthropic).
