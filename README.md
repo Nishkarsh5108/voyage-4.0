@@ -5,6 +5,8 @@
 Every supplier describes the same hotel and the same room in its own words. Canon works out when they mean the same thing, shows each hotel
 and room once with all suppliers' offers underneath, and shows the evidence for every merge.
 
+New to the project? [docs/guide.md](docs/guide.md) explains all of it in one document: the problem, the data, every model and rule, how each was tested, the software, and how it was built.
+
 **Round 2 is hotels only**, in two parts:
 
 | Part | When it runs | What it does |
@@ -62,7 +64,7 @@ python -X utf8 scripts/build/world_second_look.py --data data/raw/global   # the
 | `scripts/` | Downloads, builds, training, reports |
 | `kaggle/` | The runs that need more memory or a GPU than the laptop has |
 | `reports/` | Results, generated from the runs |
-| `docs/`, `research/` | The architecture, and the research from before the build |
+| `docs/`, `research/` | The architecture, the market, the one-document guide (`docs/guide.md`), and the research from before the build |
 | `data/` | Local only, never committed: `raw/` (downloads), `interim/` (what scripts pass to each other), `processed/` (what the app and the reports read), `archive/` (old backups and logs that nothing reads) |
 | `web/` | The public story website. Described below |
 | `submission/round2/` | The Round 2 submission: the 10-slide deck (pptx and pdf), the video script, the supporting documents and their ZIP, and the scripts that build and check them |
