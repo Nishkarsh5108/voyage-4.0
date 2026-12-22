@@ -16,6 +16,7 @@ Team Hent-AI · VoyageHack 4.0, Multi-Supplier Optimization. The deck (`Canon_Ro
 | 10 Deck check | The script check of every number on the slides against its source file. | Validation |
 | 11 Claims register (xlsx) | Every number on the slides and in the notes, with its source file and key and what it was measured against. | Validation |
 | 12 Test report | The test suite, run on the day these documents were built. | Working prototype |
+| 13 Market and business case | Why TBO keeps its mapping vendor and runs Canon beside it: what Vervotech and GIATA publish, where Canon differs and where it is weaker, the shadow check, and the business case with the formulas TBO can price. | Business impact; feasibility |
 | appendix / A2 Round 1 deck | What we submitted in Round 1, so the change to Round 2 can be seen. | Context |
 
 **What is real and what is simulated.** Hotel matching is measured on real open data (Overture, OpenStreetMap) and on TBO's staging catalogue for Dubai and Delhi. TBO's search returns one merged stream and never names a supplier, so every figure with more than one supplier uses simulated suppliers, and says so. TBO's data appears in these documents as counts only.

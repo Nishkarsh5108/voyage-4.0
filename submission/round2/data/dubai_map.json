@@ -1,0 +1,15 @@
+{
+ "what": "Dubai's open lodging records on the website (web/static/data/landing.json) and Canon's hotel for each; drawn on slide 1",
+ "records": 5187,
+ "hotels": 3893,
+ "hotels_with_several_records": 847,
+ "records_in_those_hotels": 2141,
+ "records_inside_the_window": 4844,
+ "window": {
+  "west": 55.035,
+  "east": 55.445,
+  "south": 24.975,
+  "north": 25.335
+ },
+ "sources": "Overture Maps, OpenStreetMap contributors (ODbL), Wikidata (CC0), Wikivoyage (CC BY-SA)"
+}

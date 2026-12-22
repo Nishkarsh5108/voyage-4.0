@@ -1,5 +1,6 @@
-# Tools that build and check the Round 2 submission (submission/round2/tools/), on top of ../../../requirements.txt.
+# Tools that build and check the Round 2 submission (submission/round2/tools/), on top of ../../../requirements.txt. matplotlib draws the cover map (dubai_map.py).
 # Install into the project environment: uv pip install --python .venv\Scripts\python.exe -r submission\round2\tools\requirements.txt
 markdown-it-py==4.3.0
 XlsxWriter==3.3.1
 pypdf==7.4.2
+matplotlib==3.11.2

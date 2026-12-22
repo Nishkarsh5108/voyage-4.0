@@ -2,10 +2,12 @@
 
 Written 21 Dec 2026, for the team, while the laptop was off.
 
+**Update, 22 Dec 2026.** At the team's request the deck was redesigned and the market work put into it: slides 8 and 9 are new, slides 1 and 10 changed, and `CLAIMS.md` has rows M1 to M7. The work was then pushed to `main` as a fast-forward, as asked. Section 4.0 lists what changed. The rest of this page is as written on 21 Dec, except that $4.37 is corrected to $4.36 (the file says 4.3646).
+
 **Branch:** `market-impact`.
 - The brief asked for `market-impact` if a name could be chosen. This session could push only to the branch above, so all work is there.
-- Nothing was pushed to `main`, nothing was force-pushed, and no pull request was opened.
-- The deck (`submission/round2/Canon_Round2.*`, `tools/build_deck.js`) and `submission/round2/CLAIMS.md` were **not edited**. Proposed lines are in section 4, ready to paste.
+- On 21 Dec nothing was pushed to `main`. On 22 Dec the team asked for the updated deck on `main`, and the branch was pushed there as a fast-forward. Nothing was force-pushed, and no pull request was opened.
+- On 21 Dec the deck (`submission/round2/Canon_Round2.*`, `tools/build_deck.js`) and `submission/round2/CLAIMS.md` were **not edited**, and the proposed lines went into section 4. On 22 Dec they were applied (section 4.0).
 
 **Before you merge:**
 - All 130 tests pass: the 111 that were there, plus 19 new.
@@ -103,7 +105,7 @@ Share of codes in both builds whose hotel ID changed. Mean of 5 seeds, range in 
 | `world_second_look_usd`, `_hours_one_t4` | $0.17; 0.32 h | 1,392,230 ÷ 1,204 pairs/s; $0.526/h | E |
 | `world_second_look_hours_laptop_cpu`, `_share_of_a_cycle` | 9.6 h; 2.7 % of 15 days | 1,392,230 ÷ 40.4 ÷ 3,600; ÷ 360 h | E |
 | `refresh_cycles_per_year` | 24.33 | 365 ÷ 15 | E |
-| `full_rebuild_compute_usd_per_year` | $4.37 | 24.33 × ($0.0094 + $0.17); people, storage and transfer not in it | E |
+| `full_rebuild_compute_usd_per_year` | $4.36 | 24.33 × ($0.0094 + $0.17); people, storage and transfer not in it | E |
 | `incremental_100k_new_codes_seconds` | 4.57 s | from `scale.json` | M |
 | `search_merge_usd_per_million_searches` | $0.167 | 10⁶ ÷ 104.7 ÷ 3,600 × $0.252 ÷ 4 | E |
 | `vendor_list_price_hotel_and_room_mapping_usd_per_year` | $13,176 | 12 × ($499 + $599), before the traffic fee; **not TBO's price** | L |
@@ -135,9 +137,23 @@ Share of codes in both builds whose hotel ID changed. Mean of 5 seeds, range in 
   - writing carried IDs from `scripts/build/tbo_hotels.py` itself (today `shadow_check.py` carries them over after it);
   - Canon's room dictionary under each vendor property (`compare(rooms=...)` exists, but no per-hotel room table is passed in).
 
-## 4. Proposed deck and notes lines (the deck itself was not edited)
+## 4. Deck and ledger lines
 
-These are proposals only. The deck generator reads numbers from the files named in `CLAIMS.md`, so a new number needs a ledger row (4.5) before it goes on a slide.
+### 4.0 What was applied on 22 Dec 2026
+
+- **The look.** White ground; near-black ink with one orange for the number that matters; section heads in sentence case on a hairline; headlines as sentences, broken by hand. The generator now measures text 8 % wider than Arial, so the PDF's stand-in font (below) fits too.
+- **Slide 1.** The cover carries a map of Dubai's open lodging records, the website's own data (`tools/dubai_map.py` → `figures/dubai_records.png`, counts in `data/dubai_map.json`). Orange marks the 2,141 of 5,187 records that Canon joins into 847 hotels. No TBO data is on it.
+- **Slide 8, new: the business case.** Left, measured: TBO's Dubai answer folds from 3,029 offers to 2,192 rate-plan lines (27.6 % fewer), 1,220 room blocks and 634 cards; cards removed with 5, 20 and 70 simulated suppliers (hatched); TBO's list, 10,938 codes → 10,694 hotels. Right, estimates: a compute bill of $0.0094 + $0.17 per refresh × 24.33 refreshes = $4.36 a year; the second look on a laptop CPU, 9.6 h; the formula from `docs/market.md` 6.4 that TBO can price with its own numbers; the language model's $0.12 against its teacher's $6.51.
+- **Slide 9, new: why TBO keeps its vendor.** The vendors' public claims beside Canon's measurements (accuracy, reach, rooms, IDs), with the conclusion that Canon checks the vendor rather than replacing it; the stable-ID chart (93.8 % → 0.68 %, hatched); the shadow check drawn as it runs, its six fixed rules and its synthetic results (40 of 40, 20 of 20, 40 of 40, hatched); then the designed city-by-city switch. Section 4.4's answer is in its speaker notes.
+- **The old slide 9 (switch-on in five steps, the app screenshot) is gone.** Its steps live on slide 3 (offline build, two tables) and slide 9 (shadow check, city by city). The app is shown in the video, and the cover and README say how to run it.
+- **Slide 10.** Section 4.3's lines, plus the shadow check in the Simulated column.
+- **Ledger.** `CLAIMS.md` has rows M1 to M5 as proposed in 4.5 (M4 at $4.36), M6 (lines an agent reads) and M7 (the vendors' own claims), and the "Don't say" changes below.
+- **Video script.** Slide 8's line adds the fold and the $4.36; slide 9's line is the vendor answer. About 4 min 25 s now.
+- **Checks.** `tools/check_deck.py` passes: 209 numbers on slides and 176 in the notes match their sources, the PDF's 10 pages show only registered numbers, and the video's 29 numbers are all in the deck.
+- **The PDF was rendered without PowerPoint.** This container has no Franklin Gothic, so `Canon_Round2.pdf` and `qa/` were rendered by LibreOffice with Libre Franklin standing in, and `qa_fonts/` with Liberation Sans for Arial. The pptx names Franklin Gothic as before. On the Windows laptop, `scripts/deck/render.ps1` gives PowerPoint's own render; run it before uploading if the fonts matter.
+- **Supporting documents.** `tools/build_supporting.py` now takes any Chromium through `CANON_BROWSER` and falls back to the running Python for the tests, so the pack was rebuilt here: the video script, deck check, claims register and test report are current (130 tests pass), and `docs/market.md` is in it as "13 Market and business case". Its PDFs were printed by Chromium with Libre Franklin; rebuilding on the laptop with Edge gives Franklin Gothic again.
+
+The subsections below are the 21 Dec proposals, kept as written. The deck generator reads numbers from the files named in `CLAIMS.md`, so a new number needs a ledger row before it goes on a slide.
 
 ### 4.1 Slide 9 ("TBO can switch it on city by city, beside today's system")
 
@@ -167,7 +183,7 @@ Add to **Designed, next**, first item:
 
 If asked about money:
 
-> A full world rebuild every 15-day refresh costs about $4.37 of compute a year at AWS on-demand prices: an estimate, without people. We do not claim a saving, because TBO keeps its vendor. We have no revenue or conversion figure; none is measured.
+> A full world rebuild every 15-day refresh costs about $4.36 of compute a year at AWS on-demand prices: an estimate, without people. We do not claim a saving, because TBO keeps its vendor. We have no revenue or conversion figure; none is measured.
 
 ### 4.5 New `CLAIMS.md` rows to add (proposed)
 
@@ -176,7 +192,7 @@ If asked about money:
 | M1 | IDs kept across rebuilds | 0.68 % of codes change ID after a 5 % refresh (0.63 to 0.79), 93.8 % with today's labels; 0 old IDs name another hotel | `stable_ids.json` → `scenarios["refresh 5 %"]` | Real Dubai open records, simulated refresh, stand-in model | **"Simulated refresh"**; not yet two real releases |
 | M2 | Same records, another order | 0 % change with carried IDs, 99.96 % with today's labels | `stable_ids.json` → `scenarios["same records, another order"]` | Real Dubai open records | — |
 | M3 | Shadow check on a vendor table | 40 of 40 planted rule-breaking joins split; 20 of 20 rule-free ones left as the vendor has them; 40 of 40 missed joins listed | `crosswalk.json` → `vendor_a_planted_errors.recovered` | **Synthetic vendor table** | "Synthetic vendor table; no real vendor file read" |
-| M4 | Compute a year | $4.37 for a full rebuild every 15 days | `market_impact.json` → `figures.full_rebuild_compute_usd_per_year` | AWS on-demand prices, read 21 Dec 2026 | "Estimate; people, storage and transfer not included" |
+| M4 | Compute a year | $4.36 for a full rebuild every 15 days | `market_impact.json` → `figures.full_rebuild_compute_usd_per_year` | AWS on-demand prices, read 21 Dec 2026 | "Estimate; people, storage and transfer not included" |
 | M5 | Second look without a GPU | 9.6 h on a laptop CPU for the world's uncertain pairs, 2.7 % of a refresh | `market_impact.json` → `figures.world_second_look_hours_laptop_cpu` | Measured pairs per second × pair count | "Estimate from measured speed" |
 
 **In "Don't say", replace** "That Canon takes Vervotech or GIATA IDs (no code does) or keeps stable IDs across runs." **with:**
@@ -221,7 +237,7 @@ kaggle kernels output anujchaubey/canon-stable-ids -p kaggle/stable_ids/output
 - **What it runs.** The kernel downloads OpenStreetMap once and the two newest Overture releases from Overture's S3 bucket, then runs the world build on each, with no simulated suppliers and no embedding baseline.
 - **If the S3 listing fails, or a release is gone:** name the releases with `python kaggle/stable_ids/build.py --releases OLD NEW`, for example `--releases 2026-11-19.0 2026-12-17.0`. Those two names are examples, not checked.
 - **Expected run time:** two world builds plus downloads, probably under 2 hours on Kaggle's CPU. This is a guess: the earlier world run took 134 s to match, and training and downloads take longer.
-- **Output.** `metrics_stable_ids_releases.json` (counts only) matches `.gitignore`'s `kaggle/*/output/metrics*.json`, so it can be committed. Copy it to `reports/models/stable_ids_releases.json` and add a row M6 to the ledger.
+- **Output.** `metrics_stable_ids_releases.json` (counts only) matches `.gitignore`'s `kaggle/*/output/metrics*.json`, so it can be committed. Copy it to `reports/models/stable_ids_releases.json` and add a row M8 to the ledger.
 
 **TBO data.**
 - None is on this machine, so the shadow check could not run on TBO's list.
@@ -242,7 +258,7 @@ python scripts/build/shadow_check.py
 3. **The crosswalk's rule for joins Canon cannot judge: keep the vendor's join.** The mentor ruled out a review queue, and Canon's recall is the weaker side, so only a named hard rule overrides the vendor. The cost is measured and shown: 20 of 20 rule-free wrong joins stay.
 4. **No revenue, conversion, saving or people figure.** None is measured. Section 6.4 of `docs/market.md` gives formulas with TBO's own variables instead.
 5. **The vendor's list price is shown for scale, labelled as a list price**, and the page says plainly that it is not a saving.
-6. **CLAIMS.md and the deck were left alone.** The ledger drives the deck generator, and the brief said not to edit the deck. The proposed rows and lines are in section 4.
+6. **CLAIMS.md and the deck were left alone on 21 Dec.** The ledger drives the deck generator, and the brief said not to edit the deck. On 22 Dec the team asked for the deck to be updated, and section 4 was applied (4.0).
 7. **"Data and models in-house" is worded as the ledger requires.** The page does not say TBO's data never left the laptop; it says two files of 400 pairs went to outside AI models for the blind check.
 8. **The branch name** is the one this session could push to (see the top).
 
@@ -256,4 +272,5 @@ python scripts/build/shadow_check.py
 | 853bb13 | Shadow check against a vendor's export on the team's machine, counts only |
 | 6822d70 | Market page |
 | b90d085 | Kaggle kernel, ready to push: hotel ID churn between two real Overture releases |
-| (this one) | This hand-over, and the market page's pointers to the kernel |
+| 094fee4 | This hand-over, and the market page's pointers to the kernel |
+| (22 Dec) | The deck redesigned, with the market work on slides 8 and 9; ledger rows M1 to M7; $4.36 |

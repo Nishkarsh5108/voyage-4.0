@@ -1,16 +1,18 @@
 """Builds submission/round2/supporting/ and the ZIP for Unstop's "supporting documents" field, from files in the repository.
 
-Each PDF is rendered from its Markdown source by headless Microsoft Edge, in the deck's type and colours, so the PDFs never drift from the
+Each PDF is rendered from its Markdown source by headless Microsoft Edge (or the Chromium in CANON_BROWSER), in the deck's type and colours, so the PDFs never drift from the
 documents they come from. Links to files of the repository point to the public repository on GitHub. Three pages are written here:
 the index, the ablations (from the three ablation result files, no number typed) and the test report (pytest, run now). The claims
 register (xlsx) is written from data/deck_numbers.json, the register the deck itself is built from.
 
 Usage: .venv\\Scripts\\python.exe -X utf8 submission\\round2\\tools\\build_supporting.py [--skip-tests]
+       elsewhere: CANON_BROWSER=<path to a Chromium> python submission/round2/tools/build_supporting.py (tests run with that Python)
 Output: submission/round2/supporting/*.pdf, *.xlsx, appendix/*.pdf; submission/round2/Canon_Round2_supporting.zip
 """
 import datetime as dt
 import html
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -27,7 +29,12 @@ R2 = ROOT / "submission/round2"
 OUT = R2 / "supporting"
 GEN = R2 / "docs"  # Markdown written by this script (index, ablations, tests)
 REPO = "https://github.com/Nishkarsh5108/voyage-4.0/blob/main/"
-EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
+# the browser that prints the PDFs: Edge on the team's Windows laptop; elsewhere set CANON_BROWSER to a Chromium (headless, no sandbox)
+EDGE = Path(os.environ.get("CANON_BROWSER", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"))
+EDGE_EXTRA = [] if os.name == "nt" else ["--no-sandbox"]
+VENV_PY = ROOT / ".venv/Scripts/python.exe"
+PY = VENV_PY if VENV_PY.exists() else Path(sys.executable)  # the project's environment on Windows, this interpreter elsewhere
+ENV_TXT = "the project's Python environment (`.venv`)" if PY == VENV_PY else f"Python {sys.version.split()[0]} on {sys.platform}"
 TODAY = dt.date.today().isoformat()
 M = ROOT / "reports/models"
 md = MarkdownIt("commonmark", {"html": False, "linkify": False}).enable("table").enable("strikethrough")
@@ -73,7 +80,7 @@ def pdf(title: str, markdown: str, dst: Path, src: Path | None, note: str) -> No
         h = Path(tmp) / "page.html"
         h.write_text(page, encoding="utf-8")
         dst.parent.mkdir(parents=True, exist_ok=True)
-        r = subprocess.run([str(EDGE), "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={Path(tmp) / 'edge'}",
+        r = subprocess.run([str(EDGE), "--headless=new", "--disable-gpu", *EDGE_EXTRA, "--no-pdf-header-footer", f"--user-data-dir={Path(tmp) / 'edge'}",
                             f"--print-to-pdf={dst}", h.as_uri()], capture_output=True, text=True, timeout=180)
         assert dst.exists() and dst.stat().st_size > 2000, f"{dst.name}: Edge wrote no PDF ({r.stderr[-300:]})"
     print(f"  {dst.relative_to(R2)}  {dst.stat().st_size:,} bytes")
@@ -155,12 +162,12 @@ def tests(skip: bool) -> str:
         assert old.exists(), "no earlier test report to reuse"
         return old.read_text(encoding="utf-8")
     t = dt.datetime.now()
-    r = subprocess.run([str(ROOT / ".venv/Scripts/python.exe"), "-X", "utf8", "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=ROOT, capture_output=True, text=True, timeout=1200)
+    r = subprocess.run([str(PY), "-X", "utf8", "-m", "pytest", "-q", "-p", "no:cacheprovider"], cwd=ROOT, capture_output=True, text=True, timeout=1200)
     out = (r.stdout + r.stderr).strip()
     last = out.splitlines()[-1] if out else ""
     assert r.returncode == 0, f"tests failed: {last}"
     return (f"# Test report\n\nRun on {t:%d %b %Y, %H:%M} by `submission/round2/tools/build_supporting.py`: `pytest -q` in the repository root, "
-            f"with the project's Python environment (`.venv`).\n\n**Result: {last}**\n\nThe tests cover the hotel matcher, the address and chain rules, "
+            f"with {ENV_TXT}.\n\n**Result: {last}**\n\nThe tests cover the hotel matcher, the address and chain rules, "
             "the room parser and grouping, the evidence rules, rate plans and the search-time merge (`tests/`).\n\n## Output\n\n```\n" + out[-6000:] + "\n```\n")
 
 
@@ -209,6 +216,7 @@ DOCS = [  # file, source, what it answers, judging point
     ("08 Data sources and licences", "reports/data-sources.md", "Every data source, its licence and how it is used.", "Feasibility; adoption risk"),
     ("09 Video script", "submission/round2/VIDEO_SCRIPT.md", "The video's shot list and narration, and what may and may not be said.", "Presentation"),
     ("10 Deck check", "submission/round2/qa/check_report.md", "The script check of every number on the slides against its source file.", "Validation"),
+    ("13 Market and business case", "docs/market.md", "Why TBO keeps its mapping vendor and runs Canon beside it: what Vervotech and GIATA publish, where Canon differs and where it is weaker, the shadow check, and the business case with the formulas TBO can price.", "Business impact; feasibility"),
 ]
 
 
@@ -237,9 +245,11 @@ def main() -> None:
            "Team Hent-AI · VoyageHack 4.0, Multi-Supplier Optimization. The deck (`Canon_Round2.pdf`) is the summary; these documents are the evidence behind it. "
            "Every one is also in the public repository: https://github.com/Nishkarsh5108/voyage-4.0", "",
            "| Document | What it answers | Judging point |", "|---|---|---|"]
-    idx += [f"| {n} | {w} | {j} |" for n, _, w, j in DOCS]
-    idx += ["| 11 Claims register (xlsx) | Every number on the slides and in the notes, with its source file and key and what it was measured against. | Validation |",
-            "| 12 Test report | The test suite, run on the day these documents were built. | Working prototype |",
+    rows = [(n, w, j) for n, _, w, j in DOCS] + [
+        ("11 Claims register (xlsx)", "Every number on the slides and in the notes, with its source file and key and what it was measured against.", "Validation"),
+        ("12 Test report", "The test suite, run on the day these documents were built.", "Working prototype")]
+    idx += [f"| {n} | {w} | {j} |" for n, w, j in sorted(rows)]
+    idx += [
             "| appendix / A2 Round 1 deck | What we submitted in Round 1, so the change to Round 2 can be seen. | Context |", "",
             "**What is real and what is simulated.** Hotel matching is measured on real open data (Overture, OpenStreetMap) and on TBO's staging catalogue for Dubai and Delhi. "
             "TBO's search returns one merged stream and never names a supplier, so every figure with more than one supplier uses simulated suppliers, and says so. "

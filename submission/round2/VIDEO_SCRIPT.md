@@ -1,6 +1,6 @@
 # Round 2 video: script and shot list
 
-About 4 min 15 s, around 600 spoken words. The video follows the deck (`Canon_Round2.pptx`) and puts the demo app in its middle, as the finale will: problem → method → demo → proof → switch-on.
+About 4 min 25 s, around 650 spoken words. The video follows the deck (`Canon_Round2.pptx`) and puts the demo app in its middle, as the finale will: problem → method → demo → proof → business case → beside the vendor.
 Every number spoken below is a number of the deck: `tools/check_deck.py` checks each one against the register the deck is built from (`data/deck_numbers.json`). The speaker notes of each slide carry the same numbers with their qualifiers.
 
 **This video shows TBO's hotel names and photos** (the search and hotel pages). Upload it to Unstop only. It is not committed to the public repository: `submission/round2/*.mp4` is in `.gitignore`.
@@ -28,9 +28,9 @@ Every number spoken below is a number of the deck: `tools/check_deck.py` checks 
 | 2:35 – 2:55 | **Tab "Scale and accuracy".** Press **Start** and wait for the result. | "And the hotel matching itself runs live on this laptop: Start matches open lodging records from Overture and OpenStreetMap, at the setting of slide 4, and shows how many joins the second look added and how many it removed." |
 | 2:55 – 3:15 | **Slide 4.** The dot plot, bottom three rows. | "How good is it? On map tiles no model ever saw, with phones and websites as the truth, Canon finds 94.1% of the true pairs at 95% precision. The best text method finds 79.7%. Most of the gain comes from simple checks; our small language model adds the last half point, offline. TBO's list is joined at a stricter setting, 99% precision, where the first model finds 45.1%, level with fuzzy ratio: a wrong join costs a refund, so Canon pays for safety in missed pairs." |
 | 3:15 – 3:30 | **Slide 6.** The bar of verdicts, then the three checks. | "Every room group gets a verdict from fixed rules. On test hotels, 7.4% of room merges are contradicted, no more than the 8.6% noise floor. Three AI judges, blind to Canon, and not people, judged 80 of 80 sampled hotel joins in TBO's list right. Of the close pairs Canon kept apart, they call 10 of 40 one hotel: Canon would rather show a hotel twice than join two." |
-| 3:30 – 3:50 | **Slide 7**, then **slide 8**. | "It scales: 3,876,097 real lodging records in 134 seconds on 4 CPU threads, no GPU. And it costs almost nothing: the only language model costs $0.12 per million uncertain pairs, on machines we control. In TBO's two cities, 10,938 codes become 10,694 hotels." |
-| 3:50 – 4:05 | **Slide 9.** The five steps. | "TBO can switch it on city by city: run the offline build at each refresh, shadow today's page, then turn a city on where the numbers hold. Search changes by two lookups and nothing else." |
-| 4:05 – 4:15 | **Slide 10.** | "What is measured, what is simulated and what comes next are on this slide. The code, every report and the app are in the repository. Thank you." |
+| 3:30 – 3:55 | **Slide 7**, then **slide 8**: the bars on the left, then the bill on the right. | "It scales: 3,876,097 real lodging records in 134 seconds on 4 CPU threads, no GPU. For TBO, on its Dubai answer an agent reads 28% fewer lines, and in TBO's two cities 10,938 codes become 10,694 hotels. A full rebuild at every refresh costs about $4.36 of compute a year, and the only language model costs $0.12 per million uncertain pairs." |
+| 3:55 – 4:15 | **Slide 9.** The table, then down the shadow check. | "Why not just a mapping vendor? TBO keeps one: it renewed Vervotech in May 2026, and at the strict setting Canon finds about half the true pairs. So Canon runs beside it: at every refresh it checks each vendor join by fixed rules, and TBO turns it on city by city where the numbers hold." |
+| 4:15 – 4:25 | **Slide 10.** | "What is measured, what is simulated and what comes next are on this slide. The code, every report and the app are in the repository. Thank you." |
 
 ## What you can and cannot say
 
@@ -51,6 +51,9 @@ The full list, with the file behind every rule, is section B of [CLAIMS.md](CLAI
 - AI-judge figures: "AI judges, blind to Canon, not people".
 - 7.4% contradicted: "on test hotels", and the noise floor beside it.
 - $0.12 per million pairs: "on a rented T4 at on-demand price, offline only".
+- $4.36 a year: "an estimate, compute only; people, storage and transfer not included". Never call it a saving.
+- The shadow check: "tested on a synthetic vendor table with planted errors". Hotel IDs: "on a simulated refresh".
+- The vendors' figures (99.998 %, 99.99962 %): "their own claim; the test set is not described".
 
 **Do not say:**
 
@@ -60,3 +63,4 @@ The full list, with the file behind every rule, is section B of [CLAIMS.md](CLAI
 - That payment terms, supplier reliability, ranking, images or sightseeing are built.
 - That TBO's data never left the laptop. If asked: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for the blind check.
 - Any rupee or dollar figure for TBO's whole business.
+- Any saving against TBO's vendor fee, or that Canon is more accurate than Vervotech or GIATA.

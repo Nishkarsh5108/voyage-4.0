@@ -1,21 +1,28 @@
 /* Round 2 deck: ten slides, cover and close included (the Round 2 rules count every slide).
  *
- * Same toolchain and look as the Round 1 v3 deck (scripts/deck/build_round1_deck_v3.js): pptxgenjs, paper-white, near-black ink, one signal
- * orange; Franklin Gothic for claims and canonical values, Consolas for raw supplier strings. Status by form, never by colour: solid =
- * measured on real data, hatched (three drawn strokes) = simulated suppliers, outline = designed, not built.
+ * Toolchain of the Round 1 v3 deck (scripts/deck/build_round1_deck_v3.js): pptxgenjs. Look, redrawn on 22 Dec 2026: white ground,
+ * near-black ink, one signal orange for the number that matters; Franklin Gothic for claims and canonical values, Consolas for raw
+ * supplier strings; sentence-case section heads on a hairline; every picture is data or a diagram of the system, nothing decorative.
+ * Status by form, never by colour: solid = measured on real data, hatched (three drawn strokes) = simulated (suppliers beyond TBO, a
+ * refresh, a vendor table), outline = designed, not built. Slides 8 and 9 carry the market work (docs/market.md): the business case,
+ * and why TBO keeps its mapping vendor while Canon checks it.
  *
  * Every number comes from a result file, through one register (src / mdv / der, then show): the file, the key, what it was measured against.
  * The generator stops if a key is missing or has changed shape, and if any text it places holds a number that was not registered for that
  * slide. It writes the register to data/deck_numbers.json; tools/check_deck.py re-reads every source and checks the rendered PDF against it.
  * Claims follow submission/round2/CLAIMS.md.
  *
- * Layout is sized for the widest fonts a viewer might substitute (Arial for Franklin Gothic, Courier New for Consolas), as in Round 1:
+ * Layout is sized for the widest fonts a viewer might substitute (Arial for Franklin Gothic, Courier New for Consolas), as in Round 1,
+ * with 8 % to spare so that Libre Franklin, the open revival used to render the PDF where the Office fonts are missing, fits too:
  * the generator stops if a text block needs more lines than its box holds at those widths. CANON_FONTS=substitute writes a copy set in
  * Arial and Courier New, to look at what a viewer without the Office fonts would see.
  *
  * Usage:  node submission/round2/tools/build_deck.js
  * Output: submission/round2/Canon_Round2.pptx, submission/round2/data/deck_numbers.json
  * Render: powershell -ExecutionPolicy Bypass -File scripts/deck/render.ps1 -Deck <abs path to pptx> -Out <abs path>/qa -Pdf
+ *     or, without PowerPoint: soffice --headless --convert-to pdf, with Franklin Gothic mapped to Libre Franklin (README, "Rebuild")
+ * Inputs written by other tools: data/example_rooms.json (tools/example_rooms.py), data/tbo_room_counts.json (tools/tbo_counts.py),
+ *   figures/dubai_records.png and data/dubai_map.json (tools/dubai_map.py, from the website's open data).
  */
 const path = require("path");
 const fs = require("fs");
@@ -90,6 +97,9 @@ const FMT = {
   chg1: { scale: 1, dec: 1, f: v => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) }, abs1: { scale: 1, dec: 1, f: v => Math.abs(v).toFixed(1) }, pt2: { scale: 100, dec: 2, f: v => Math.abs(100 * v).toFixed(2) },
   m1: { scale: 1e-6, dec: 1, f: v => (v / 1e6).toFixed(1) }, m2: { scale: 1e-6, dec: 2, f: v => (v / 1e6).toFixed(2) },
   usd2: { scale: 1, dec: 2, f: v => "$" + v.toFixed(2) }, usd3: { scale: 1, dec: 3, f: v => "$" + v.toFixed(3) },
+  usd4: { scale: 1, dec: 4, f: v => "$" + v.toFixed(4) }, usd0: { scale: 1, dec: 0, f: v => "$" + Math.round(v).toLocaleString("en-US") },
+  pct2: { scale: 100, dec: 2, f: v => (100 * v).toFixed(2) + "%" }, pct2n: { scale: 100, dec: 2, f: v => (100 * v).toFixed(2) },
+  d5: { scale: 1, dec: 5, f: v => v.toFixed(5) },
 };
 // put a registered number on the current slide: returns its text and records where it comes from
 function show(name, kind) {
@@ -328,8 +338,64 @@ must(EX.invented === true && EX.rooms.length > 3, "the room example is the app's
 src("ex_names", "submission/round2/data/example_rooms.json", ["names"], "the app's invented example");
 der("ex_rooms", String(EX.rooms.length), "the app's invented example: rooms in example_rooms.json");
 
+// the cover's map: the website's open Dubai records and Canon's hotel for each (tools/dubai_map.py); nothing from TBO
+const DM = "submission/round2/data/dubai_map.json", IDS = "reports/models/stable_ids.json";
+src("map_records", DM, ["records"], "Dubai's open lodging records on the website: Overture, OpenStreetMap, Wikidata, Wikivoyage");
+src("map_multi", DM, ["hotels_with_several_records"], "Canon's hotels with more than one of those records, as published on the website");
+src("map_multi_rec", DM, ["records_in_those_hotels"], "records in those hotels: orange on the map");
+must(json(DM).records === json(IDS).records.total && json(DM).hotels === json(IDS).records.canon_hotels, "the map and the ID test use the same Dubai records and hotels");
+must(fs.existsSync(path.join(R2, "figures", "dubai_records.png")), "the map exists (tools/dubai_map.py)");
+
+// market work (docs/market.md): IDs that survive a rebuild, the shadow check, the business-impact file, the vendors' public claims
+const XW = "reports/models/crosswalk.json", MI = "reports/models/market_impact.json", MK = "docs/market.md";
+const R5 = ["scenarios", "refresh 5 %"], ORD = ["scenarios", "same records, another order"];
+const SIMR = "real Dubai open records, a simulated 5 % refresh, 5 runs (scripts/train/stable_ids_churn.py)";
+src("id_carried", IDS, [...R5, "carried over", "records_changed_share", "mean"], SIMR);
+src("id_carried_lo", IDS, [...R5, "carried over", "records_changed_share", "min"], SIMR);
+src("id_carried_hi", IDS, [...R5, "carried over", "records_changed_share", "max"], SIMR);
+src("id_root", IDS, [...R5, "union-find root (today)", "records_changed_share", "mean"], SIMR + ": the label Canon wrote before");
+src("id_small", IDS, [...R5, "smallest code", "records_changed_share", "mean"], SIMR + ": the smallest supplier code as the label");
+src("id_carried_reuse", IDS, [...R5, "carried over", "old_ids_now_naming_another_hotel", "mean"], SIMR);
+src("id_root_reuse", IDS, [...R5, "union-find root (today)", "old_ids_now_naming_another_hotel", "mean"], SIMR);
+src("id_order_root", IDS, [...ORD, "union-find root (today)", "records_changed_share", "mean"], "real Dubai open records, read in another order");
+src("id_order_carried", IDS, [...ORD, "carried over", "records_changed_share", "mean"], "real Dubai open records, read in another order");
+src("id_world_s", IDS, ["world_size_timing", "carry_over_after_5pct_refresh_s"], "synthetic labels at world size, one Python process");
+const VA = ["vendor_a_planted_errors"], SYN = "a synthetic vendor table with planted errors, on Canon's Dubai open-data hotels; no real vendor file read";
+src("cw_rule_planted", XW, [...VA, "planted", "wrong_joins_a_canon_rule_forbids"], SYN);
+src("cw_rule_split", XW, [...VA, "recovered", "wrong_joins_a_canon_rule_forbids_split_on_the_page"], SYN);
+src("cw_free_planted", XW, [...VA, "planted", "wrong_joins_without_a_rule"], SYN);
+src("cw_free_left", XW, [...VA, "recovered", "wrong_joins_without_a_rule_left_as_the_vendor_has_them"], SYN);
+src("cw_miss_planted", XW, [...VA, "planted", "missed_joins"], SYN);
+src("cw_miss_listed", XW, [...VA, "recovered", "missed_joins_listed_as_canon_joins_not_applied"], SYN);
+src("cw_unmapped", XW, [...VA, "recovered", "unmapped_codes"], SYN);
+src("cw_unmapped_placed", XW, [...VA, "recovered", "of_those_placed_with_those_codes"], SYN);
+src("cw_b_not_applied", XW, ["vendor_b_same_name_within_200m", "served", "canon_joins_not_applied"], "a synthetic vendor that joins equal names within 200 m");
+const FIG = k => ["figures", k, "value"];
+src("lines_cut", MI, FIG("search_offers_to_rate_plan_lines"), "TBO staging, whole Dubai, one saved search");
+must(Math.abs(REF.lines_cut.value - (1 - REF.srch_plans.value / REF.srch_offers.value)) < 1e-9, "market_impact.json agrees with serve.json on the fold");
+for (const n of [5, 20, 70]) src(`cards_cut_${n}`, MI, FIG(`simulated_${n}_suppliers_cards_removed`), "suppliers beyond TBO simulated on TBO's own hotels and room names");
+src("dup_cards", MI, FIG("search_duplicate_cards_removed"), "TBO's one merged stream");
+src("usd_rebuild", MI, FIG("world_rebuild_first_model_usd"), "133.8 s on 4 CPU threads, priced as an AWS r6i.xlarge on demand, read 21 Dec 2026");
+src("usd_second", MI, FIG("world_second_look_usd"), "one T4, priced as an AWS g4dn.xlarge on demand, read 20 Dec 2026");
+src("cpu_hours", MI, FIG("world_second_look_hours_laptop_cpu"), "measured pairs per second on a laptop CPU × the world run's uncertain pairs");
+src("cpu_share", MI, FIG("world_second_look_laptop_cpu_share_of_a_cycle"), "of one 15-day refresh");
+src("cycles", MI, FIG("refresh_cycles_per_year"), "365 days ÷ TBO's 15-day refresh");
+src("usd_year", MI, FIG("full_rebuild_compute_usd_per_year"), "estimate: people, storage and transfer not included");
+src("usd_msearch", MI, FIG("search_merge_usd_per_million_searches"), "estimate from the measured searches per second per core");
+src("usd_list", MI, FIG("vendor_list_price_hotel_and_room_mapping_usd_per_year"), "a vendor's list price, not TBO's; not a saving");
+must(Math.abs(REF.cycles.value * (REF.usd_rebuild.value + REF.usd_second.value) - REF.usd_year.value) < 1e-9, "the yearly compute is cycles × (rebuild + second look)");
+must(Math.abs(REF.cycles.value - 365 / REF.refresh_days.value) < 1e-9, "cycles a year follow TBO's refresh");
+mdv("v_acc", MK, /"Mapping accuracy: ([\d.]+)% at scale"/, "Vervotech's product hub [V1], read 21 Dec 2026; the test set is not described");
+mdv("g_acc", MK, /\| Accuracy \| "([\d.]+)%" for MultiCodes/, "GIATA MultiCodes [G3], read 21 Dec 2026; the test set is not described");
+mdv("v_sup", MK, /; (\d+)\+ suppliers; models/, "Vervotech's product hub [V1]");
+mdv("g_codes", MK, /more than (\d+) million supplier codes connected/, "GIATA's own page [G1]");
+mdv("v_hotel_usd", MK, /lists hotel mapping at \$(\d+) a month/, "Vervotech's pricing hub [V15]: list price");
+mdv("v_room_usd", MK, /and room mapping at \$(\d+) a month \[V15\]/, "Vervotech's pricing hub [V15]: list price");
+must(12 * (REF.v_hotel_usd.value + REF.v_room_usd.value) === REF.usd_list.value, "the list price a year is 12 × (hotel plan + room plan)");
+
 /* ------------------------------------------------------------------ look */
-const C = { paper: "FBFAF7", ink: "15140F", ink2: "4F4B43", ink3: "8A857C", hair: "D9D4C9", hair2: "B5AFA2", signal: "FF4F00", signalText: "C03A00" };
+// white ground, near-black ink in three steps, one signal orange (FF4F00 for marks, C03A00 for text: 5.6 : 1 on white)
+const C = { paper: "FFFFFF", ink: "141414", ink2: "4F4F4F", ink3: "8C8C8C", hair: "E3E3E3", hair2: "BDBDBD", wash: "F0F0F0", signal: "FF4F00", signalText: "C03A00" };
 const F = SUB ? { head: "Arial", body: "Arial", mono: "Courier New" } : { head: "Franklin Gothic Medium", body: "Franklin Gothic Book", mono: "Consolas" };
 const MIN_PT = 10.5;
 const ARIAL_W = (() => {
@@ -341,7 +407,8 @@ const ARIAL_W = (() => {
   return w;
 })();
 const MONO_W = pt => pt * 0.6 / 72;
-const tw = (text, pt) => [...String(text)].reduce((a, ch) => a + (ARIAL_W[ch] || 600), 0) / 1000 * pt / 72 * 1.05;
+// Arial widths, 8 % to spare: Libre Franklin SemiBold, the PDF's stand-in for Franklin Gothic Medium, runs 6.4 % wider than Arial
+const tw = (text, pt) => [...String(text)].reduce((a, ch) => a + (ARIAL_W[ch] || 600), 0) / 1000 * pt / 72 * 1.08;
 const mw = (text, pt) => String(text).length * MONO_W(pt);
 function nlines(text, w, pt, mono = false) {
   let total = 0;
@@ -366,7 +433,7 @@ pres.title = "Canon: one card per hotel, one block per room, one line per rate p
 pres.author = "Team Hent-AI";
 pres.subject = "VoyageHack 4.0, Multi-Supplier Optimization, Round 2 prototype";
 const S = pres.shapes;
-const L = 0.5, R = 12.83, TOP = 1.62, BOT = 6.84;
+const L = 0.5, R = 12.83, TOP = 1.62, BOT = 6.84, HEAD_PT = 26;
 
 pres.defineSlideMaster({
   title: "CANON2_COVER", background: { color: C.paper },
@@ -374,7 +441,7 @@ pres.defineSlideMaster({
 });
 pres.defineSlideMaster({
   title: "CANON2_CONTENT", background: { color: C.paper },
-  objects: [{ placeholder: { options: { name: "title", type: "title", x: L, y: 0.3, w: R - L, h: 0.8, fontFace: F.head, fontSize: 24, color: C.ink, align: "left", valign: "bottom", margin: 0 }, text: "" } }],
+  objects: [{ placeholder: { options: { name: "title", type: "title", x: L, y: 0.26, w: R - L, h: 0.86, fontFace: F.head, fontSize: HEAD_PT, color: C.ink, align: "left", valign: "bottom", margin: 0 }, text: "" } }],
 });
 
 /* ------------------------------------------------------------------ drawing helpers */
@@ -400,8 +467,9 @@ function P(s, text, x, y, w, pt, o = {}) {
   return y + h;
 }
 const run = (text, o = {}) => ({ text, options: o });
-const capLabel = (s, text, x, y, w, o = {}) => T1(s, text.toUpperCase(), { x, y, w, h: 0.2, fontFace: F.head, fontSize: 10.5, color: C.ink2, charSpacing: 0.6, valign: "middle", ...o });
-const hline = (s, x1, x2, y, o = {}, name) => s.addShape(S.LINE, { x: x1, y, w: x2 - x1, h: 0, line: { color: C.ink, width: 0.75, ...o }, objectName: name });
+// a section head: sentence case, the heading face at 12 pt, on a hairline drawn by the caller (no capitals, no letter-spacing)
+const capLabel = (s, text, x, y, w, o = {}) => T1(s, text, { x, y: y - 0.02, w, h: 0.22, fontFace: F.head, fontSize: 12, color: C.ink, valign: "middle", ...o });
+const hline = (s, x1, x2, y, o = {}, name) => s.addShape(S.LINE, { x: x1, y, w: x2 - x1, h: 0, line: { color: C.hair2, width: 0.75, ...o }, objectName: name });
 function seg(s, x1, y1, x2, y2, ln, name) {
   s.addShape(S.LINE, { x: Math.min(x1, x2), y: Math.min(y1, y2), w: Math.abs(x2 - x1), h: Math.abs(y2 - y1), flipH: x2 < x1, flipV: y2 < y1, line: ln, objectName: name });
 }
@@ -422,7 +490,7 @@ function glyph(s, x, y, status, sz = 0.15, name) {
     seg(s, x, y + k, x + k, y, { color: C.ink, width: 0.75 }, "Hatch"); seg(s, x, y + sz, x + sz, y, { color: C.ink, width: 0.75 }, "Hatch"); seg(s, x + k, y + sz, x + sz, y + k, { color: C.ink, width: 0.75 }, "Hatch"); }
 }
 const dot = (s, cx, cy, r = 0.055, color = C.ink, name) => s.addShape(S.OVAL, { x: cx - r, y: cy - r, w: 2 * r, h: 2 * r, fill: { color }, line: { color, width: 0.5 }, objectName: name });
-const STATUS = [{ status: "measured", text: "measured on real data" }, { status: "simulated", text: "simulated suppliers" }, { status: "designed", text: "designed, not built" }];
+const STATUS = [{ status: "measured", text: "measured on real data" }, { status: "simulated", text: "simulated" }, { status: "designed", text: "designed, not built" }];
 const legendW = parts => parts.reduce((a, p) => a + 0.22 + tw(p.text, 10.5) + 0.04 + 0.18, -0.18);
 function legend(s, x, y, parts = STATUS) {
   let cx = x;
@@ -439,10 +507,10 @@ function content(title, dek, foot, n) {
   const s = pres.addSlide({ masterName: "CANON2_CONTENT" });
   // a headline of two lines is broken by hand where the sense breaks ("\n"), so no line ends on one orphaned word
   const lines = title.split("\n");
-  must(lines.length === 1 ? nlines(title, R - L, 24) <= 2 : lines.length === 2 && lines.every(t => nlines(t, R - L, 24) === 1), `slide ${n}: the headline fits in two lines, a hand-broken line on its own`);
+  must(lines.length <= 2 && lines.every(t => nlines(t, R - L, HEAD_PT) === 1), `slide ${n}: the headline is one line, or two broken by hand, each fitting on its own`);
   guard(title, "headline");
   s.addText(lines.length === 1 ? title : lines.map((t, i) => run(t, { breakLine: i < lines.length - 1 })), { placeholder: "title" });
-  if (dek) T1(s, dek, { x: L, y: 1.17, w: R - L, h: 0.26, fontSize: 12.5, color: C.ink2, objectName: "Dek" });
+  if (dek) T1(s, dek, { x: L, y: 1.18, w: R - L, h: 0.26, fontSize: 12.5, color: C.ink2, objectName: "Dek" });
   hline(s, L, R, 6.94, { color: C.hair }, "Footer rule");
   T1(s, lab(`${n} / 10`), { x: L, y: 7.02, w: 0.55, h: 0.22, fontFace: F.head, fontSize: 10.5, color: C.ink2, valign: "middle" });
   const lw = legendW(STATUS), lx = R - lw;
@@ -456,21 +524,34 @@ const href = u => (/^https?:\/\//.test(u) ? u : `https://${u}`);
 SLIDE = 1;
 {
   const s = pres.addSlide({ masterName: "CANON2_COVER" });
-  T1(s, lab("VoyageHack 4.0  ·  Multi-Supplier Optimization  ·  Round 2 prototype"), { x: 0.6, y: 0.55, w: 8, h: 0.25, fontSize: 12, color: C.ink2 });
+  // right: Dubai's open lodging records, the website's own data (tools/dubai_map.py); the picture runs off the top, right and bottom edges
+  const MX = 6.88, MW = 13.333 - MX;
+  s.addImage({ path: path.join(R2, "figures", "dubai_records.png"), x: MX, y: 0, w: MW, h: 7.5,
+    altText: "Map of Dubai's coast, The World islands and the Palm, with every open lodging record as a dot; the records that Canon joins with another record into one hotel are orange." });
+  // its caption sits in the open sea at the map's top left
+  const CX = MX + 0.3, CWD = 3.0;
+  let cy = P(s, "Dubai's open lodging records", CX, 0.5, CWD, 12, { max: 1, fontFace: F.head });
+  cy = P(s, [run("Orange: ", { fontFace: F.head, color: C.signalText }), run(`the ${show("map_multi_rec", "int")} of ${show("map_records", "int")} records that Canon joins into ${show("map_multi", "int")} hotels.`)],
+    CX, cy + 0.03, CWD, 10.5, { max: 2 });
+  cy = P(s, "Overture Maps, © OpenStreetMap contributors (ODbL), Wikidata, Wikivoyage (CC BY-SA).", CX, cy + 0.05, CWD, 10.5, { max: 3, color: C.ink2 });
+  must(cy < 1.85, `the map's caption stays in the open sea, above The World islands (${cy.toFixed(2)})`);
+
+  // left: the name, the promise, the proof, who and where
+  const X = 0.6, W = MX - X - 0.45;
+  T1(s, lab("VoyageHack 4.0  ·  Multi-Supplier Optimization  ·  Round 2 prototype"), { x: X, y: 0.5, w: W, h: 0.25, fontSize: 11.5, color: C.ink2 });
   s.addText("Canon", { placeholder: "title" });
-  const claim = ["One card per hotel.", "One block per room.", "One line per rate plan, across every supplier."];
-  claim.forEach((t, i) => T1(s, t, { x: 0.6, y: 2.55 + i * 0.5, w: 9.5, h: 0.45, fontFace: F.head, fontSize: 28, color: i === 2 ? C.ink : C.ink }));
-  hline(s, 0.6, 12.73, 4.25);
-  const proof = [run(`${show("rec", "m1")} million real lodging records from ${show("countries", "int")} countries, matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads, no GPU.`, { fontFace: F.head })];
-  T1(s, proof, { x: 0.6, y: 4.42, w: 12.1, h: 0.32, fontSize: 17, color: C.ink });
-  T1(s, "Overture and OpenStreetMap lodging records standing in for supplier lists. First model alone, at its strictest setting.", { x: 0.6, y: 4.82, w: 12.1, h: 0.25, fontSize: 12, color: C.ink2 });
-  T1(s, TEAM, { x: 0.6, y: 5.45, w: 8, h: 0.3, fontSize: 14, fontFace: F.head, color: C.ink, objectName: "Team line" });
-  const cols = [["Code", LINK, href(LINK)], ["Website", SITE, href(SITE)], ["Demo", "in the video · to run it: README", href(LINK)]];
-  hline(s, 0.6, 12.73, 6.1, { color: C.hair });
-  cols.forEach(([h, t, u], i) => {
-    const x = 0.6 + i * 4.1;
-    capLabel(s, h, x, 6.22, 3.9);
-    T1(s, [run(t, { hyperlink: { url: u, tooltip: `Open: ${h}` }, color: i < 2 ? C.signalText : C.ink })], { x, y: 6.5, w: 3.95, h: 0.3, fontSize: 13 });
+  const claim = ["One card per hotel.", "One block per room.", "One line per rate plan,", "across every supplier."];
+  claim.forEach((t, i) => T1(s, t, { x: X, y: 2.5 + i * 0.47, w: W, h: 0.42, fontFace: F.head, fontSize: 24, color: C.ink }));
+  let y = P(s, `${show("rec", "m1")} million real lodging records from ${show("countries", "int")} countries, matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads, no GPU.`,
+    X, 4.55, W, 15, { max: 2, fontFace: F.head });
+  y = P(s, "Overture and OpenStreetMap records standing in for supplier lists. First model alone, at its strictest setting.", X, y + 0.06, W, 11, { max: 2, color: C.ink2 });
+  T1(s, TEAM, { x: X, y: 5.78, w: W, h: 0.3, fontSize: 13, fontFace: F.head, color: C.ink, objectName: "Team line" });
+  must(y < 5.72, `the proof ends above the team line (${y.toFixed(2)})`);
+  const rows = [["Code", LINK, href(LINK), true], ["Website", SITE, href(SITE), true], ["Demo", "in the video  ·  to run it: README", href(LINK), false]];
+  rows.forEach(([h, t, u, isLink], i) => {
+    const ry = 6.2 + i * 0.28;
+    T1(s, h, { x: X, y: ry, w: 0.85, h: 0.24, fontFace: F.head, fontSize: 11.5, color: C.ink2 });
+    T1(s, [run(t, isLink ? { hyperlink: { url: u, tooltip: `Open: ${h}` }, color: C.signalText } : { color: C.ink })], { x: X + 0.9, y: ry, w: W - 0.9, h: 0.24, fontSize: 11.5 });
   });
   s.addNotes(
     `Canon is our Round 2 prototype for the hotel part of the Multi-Supplier Optimization statement. It turns every supplier's hotel codes and room names into one card per hotel, ` +
@@ -478,6 +559,8 @@ SLIDE = 1;
     `The proof line is the open-data run: ${note("rec", "int")} real records (${note("rec_ov", "int")} Overture and ${note("rec_osm", "int")} OpenStreetMap) from ${note("countries", "int")} countries, ` +
     `matched in ${note("world_s", "d1")} s on ${note("threads", "int")} CPU threads with ${note("world_gb", "d1")} GB of memory, into ${note("hotels_out", "int")} hotels. ` +
     `Qualifier: this run is the first model alone at its strictest setting; the second look was not run on the world. ` +
+    `The map is open data only, the same records the website shows: ${note("map_records", "int")} lodging records of Dubai from Overture, OpenStreetMap, Wikidata and Wikivoyage. ` +
+    `Canon joins ${note("map_multi_rec", "int")} of them into ${note("map_multi", "int")} hotels that have more than one record, drawn in orange; the rest stand alone. Nothing on it comes from TBO. ` +
     `TBO's own data appears in this deck as counts only. The demo is in the video; the app runs on a laptop from the repository (README, "The demo app"); the website tells the same story with open data.`
   );
 }
@@ -624,7 +707,7 @@ SLIDE = 1;
   // online
   const on = [
     ["simulated", "Suppliers answer", "TBO's search returns one merged stream; other suppliers are simulated in the demo."],
-    ["measured", "Look up", "Each code and room name in the two tables; a new name is read by the rules at once."],
+    ["measured", "Look up", "Each code and room name in the two tables; rules read a new name at once."],
     ["measured", "Group", "One card per hotel, one block per room, one line per meals and cancellation."],
     ["measured", "Sort", "By price, cheapest line first, inside each room block."],
   ];
@@ -658,7 +741,7 @@ SLIDE = 1;
 /* ================================================================== 4. hotel accuracy */
 {
   SLIDE = 4; // set before the arguments are read, so their numbers register on this slide
-  const s = content(`Canon finds ${show("rc_best", "pct0")} of true hotel matches at ${show("pr_best", "pct0")} precision on map tiles it never saw`,
+  const s = content(`Canon finds ${show("rc_best", "pct0")} of true hotel matches at ${show("pr_best", "pct0")} precision,\non map tiles it never saw`,
     `Open data stands in for two suppliers: ${show("test_pairs", "int")} labelled pairs of Overture and OpenStreetMap records, in ${show("test_tiles", "int")} map tiles no model saw.`,
     "Sources: reports/models/scale.json, pair_llm.json; rules fixed first: pair_llm_protocol.md", 4);
   const LX = 0.5, LR = 8.35;
@@ -837,10 +920,10 @@ SLIDE = 1;
 /* ================================================================== 6. evidence */
 {
   SLIDE = 6; // set before the arguments are read, so their numbers register on this slide
-  const s = content("Every room group gets a verdict from fixed rules, so no merge waits for a reviewer",
+  const s = content("Every room group gets a verdict from fixed rules,\nso no merge waits for a reviewer",
     "Photos and stated sizes are never shown to the room model, so they can check it. A fixed rule acts on every verdict.",
     "Sources: reports/models/room_evidence.json, room_choice.json, ai_labels_second.json", 6);
-  const TX0 = 3.45, TX1 = 6.55, TWD = TX1 - TX0, RUX = 7.45;
+  const TX0 = 3.6, TX1 = 6.6, TWD = TX1 - TX0, RUX = 7.45;
   capLabel(s, `TBO's room names, Dubai and Delhi: ${show("names_all", "int")} names in ${show("room_hotels", "int")} hotels`, L, TOP, 7.5);
   capLabel(s, "What the fixed rule does", RUX, TOP, 4);
   hline(s, L, R, TOP + 0.24);
@@ -861,7 +944,7 @@ SLIDE = 1;
     const n = REF["n_" + k].value;
     T1(s, t, { x: L, y, w: TX0 - L - 0.15, h: 0.22, fontFace: F.head, fontSize: 11 });
     T1(s, g ? `${show("n_" + k, "int")} names · ${show(g, "int")} groups` : `${show("n_" + k, "int")} names`, { x: L, y: y + 0.22, w: TX0 - L - 0.15, h: 0.2, fontSize: 10.5, color: C.ink2 });
-    rect(s, TX0, y + 0.08, TWD, 0.26, "EFEBE3", null, "Track: all names");
+    rect(s, TX0, y + 0.08, TWD, 0.26, C.wash, null, "Track: all names");
     const x = TX0 + cum / total * TWD, w = Math.max(0.03, n / total * TWD);
     rect(s, x, y + 0.08, w, 0.26, C.ink, null, `Share: ${t}`);
     const pctText = `${(100 * n / total).toFixed(1)}%`;
@@ -984,138 +1067,242 @@ SLIDE = 1;
   );
 }
 
-/* ================================================================== 8. cost */
+/* ================================================================== 8. business case */
+// a bar whose status is "simulated": an outline filled with the drawn hatch, as the status glyph is
+function hatchBar(s, x, y, w, h, name) {
+  if (w < 0.02) { rect(s, x, y, 0.02, h, C.ink, null, name); return; }
+  s.addShape(S.RECTANGLE, { x, y, w, h, fill: { color: C.paper }, line: { color: C.ink, width: 0.75 }, objectName: name });
+  hatch(s, x, y, w, h, 0.075, 0.6);
+}
 {
   SLIDE = 8; // set before the arguments are read, so their numbers register on this slide
-  const s = content(`Matching needs no paid API: its only language model\ncosts ${show("usd_small", "usd2")} per million uncertain pairs`,
-    `Every model runs on machines we control, with no token price. GPU price: AWS g4dn.xlarge on demand, one T4, $${show("usd_hour", "d3")} an hour, read ${lab("20 Dec 2026")}.`,
-    "Sources: reports/models/pair_llm.md (Cost), tbo_hotels.json, ablation_tbo.json.", 8);
-  const LX = 0.5, LR = 7.55;
-  capLabel(s, "What each step costs", LX, TOP, 5);
-  hline(s, LX, LR, TOP + 0.24);
-  const ladder = [
-    ["At search time", [run("Table lookups, no model, no network call: "), run(`${show("srch_sps", "d1")} searches a second on one laptop core.`, { fontFace: F.head })]],
-    ["Hotels, offline", [run("CPU only: "), run(`${show("rec", "m2")} M records in ${show("world_s", "int")} s on ${show("threads", "int")} threads.`, { fontFace: F.head })]],
-    ["Second look, offline", [run(`The uncertain ${show("band_share", "d1")}% of pairs only: `), run(`${show("usd_small", "usd2")} per million pairs on a rented T4; ${show("usd_small_world", "usd2")} for all ${show("band_pairs", "int")} of the world run.`, { fontFace: F.head })]],
-  ];
-  let y = TOP + 0.4;
-  for (const [h, r] of ladder) {
-    T1(s, h, { x: LX, y, w: 1.9, h: 0.24, fontFace: F.head, fontSize: 11.5, color: C.ink2 });
-    y = P(s, r, LX + 2.0, y, LR - LX - 2.0, 11.5, { max: 2 }) + 0.14;
-  }
-  y += 0.12;
-  capLabel(s, "US dollars per million pairs read, on one T4", LX, y, 6);
-  hline(s, LX, LR, y + 0.24);
-  const cats = ["mmBERT-small: ours, in use", "bge-reranker-v2-m3: trained, compared", "Qwen3-Reranker-4B: the teacher, never run by Canon"];
-  const vals = [REF.usd_small.value, REF.usd_bge.value, REF.usd_4b.value];
-  [show("usd_small", "d2"), show("usd_bge", "d2"), show("usd_4b", "d2")];
-  const CH = { x: LX, y: y + 0.32, w: LR - LX, h: 1.75 };
-  s.addChart(pres.charts.BAR, [{ name: "US dollars per million pairs", labels: cats, values: vals }], {
-    ...CH, barDir: "bar", chartColors: [C.ink], showValue: true, dataLabelFormatCode: "$0.00", dataLabelPosition: "outEnd",
-    dataLabelFontFace: F.head, dataLabelFontSize: 12, dataLabelColor: C.ink, catAxisLabelFontFace: F.body, catAxisLabelFontSize: 11, catAxisLabelColor: C.ink,
-    catAxisOrientation: "maxMin", catAxisLineShow: false, valAxisHidden: true, valAxisMinVal: 0, valAxisMaxVal: 8, valGridLine: { style: "none" },
-    showLegend: false, showTitle: false, barGapWidthPct: 55, plotArea: { fill: { color: C.paper } }, chartArea: { fill: { color: C.paper } },
-    altText: "Bar chart: US dollars per million pairs on one T4. mmBERT-small 0.12, bge-reranker-v2-m3 0.40, Qwen3-Reranker-4B 6.51.",
-  });
-  guard(cats.join(" "), "chart categories");
-  y = CH.y + CH.h + 0.08;
-  P(s, "All three run on machines we control; none is a paid API. Prices from measured pairs per second on one T4.", LX, y, LR - LX, 10.5, { max: 2, color: C.ink2 });
+  const s = content(`On TBO's Dubai answer an agent reads ${show("lines_cut", "pct0")} fewer lines,\nand a full rebuild costs ${show("usd_year", "usd2")} of compute a year`,
+    "Lines: one saved TBO search, measured. Cost: measured run times at AWS on-demand prices, an estimate. People are not costed.",
+    "Sources: reports/models/serve.json, market_impact.json, pair_llm.md (Cost), tbo_hotels.json", 8);
+  const LX = 0.5, LR = 6.45, RX = 7.0;
 
-  // impact on TBO's own list
-  const RX = 8.05;
-  capLabel(s, "What it removes from TBO's list today", RX, TOP, R - RX);
-  hline(s, RX, R, TOP + 0.24);
-  T1(s, [run(`${show("tbo_codes", "int")} codes `), run("→ ", { color: C.ink2 }), run(`${show("tbo_hotels", "int")} hotels`, { color: C.signalText })], { x: RX, y: TOP + 0.38, w: R - RX, h: 0.42, fontFace: F.head, fontSize: 22 });
-  let ry = P(s, `${show("tbo_extra", "int")} extra codes joined: Delhi ${show("extra_delhi", "int")}, Dubai ${show("extra_dubai", "int")}. TBO staging catalogue, codes with a map pin; the model was trained on open data only.`,
-    RX, TOP + 0.88, R - RX, 11, { max: 3, color: C.ink2 });
-  ry += 0.18;
-  T1(s, "Extra codes found, at the strict setting", { x: RX, y: ry, w: R - RX, h: 0.22, fontSize: 10.5, color: C.ink2 });
-  const BX0 = RX + 2.35, BW = R - BX0 - 0.55, bmax = 260;
-  const bars = [["Equal names within 200 m", "st_equal", C.hair2], ["Canon's model alone", "st_model", C.ink], ["+ name and address rules", "st_addr", C.ink], ["+ chain rule (in use)", "st_chain", C.signal]];
-  lab("200");
-  ry += 0.3;
-  for (const [t, k, c] of bars) {
-    T1(s, t, { x: RX, y: ry, w: BX0 - RX - 0.1, h: 0.24, fontSize: 11, color: c === C.hair2 ? C.ink2 : C.ink, valign: "middle", fontFace: c === C.signal ? F.head : F.body });
-    const w = REF[k].value / bmax * BW;
-    rect(s, BX0, ry + 0.04, w, 0.17, c, null, t);
-    T1(s, show(k, "int"), { x: BX0 + w + 0.06, y: ry, w: 0.5, h: 0.24, fontSize: 11, fontFace: F.head, valign: "middle", color: c === C.signal ? C.signalText : C.ink });
-    ry += 0.32;
+  // left: what changes on the page (measured), then with more suppliers (simulated), then TBO's static list (measured)
+  capLabel(s, "What an agent reads: TBO's whole Dubai answer", LX, TOP, LR - LX);
+  hline(s, LX, LR, TOP + 0.24);
+  glyph(s, LR - 0.15, TOP + 0.03, "measured", 0.15, "Status: measured");
+  const FX0 = LX + 2.25, FW = LR - FX0 - 1.35, fmax = REF.srch_offers.value;
+  const fold = [["Offers in TBO's answer", "srch_offers", C.hair2], ["Rate-plan lines shown", "srch_plans", C.signal], ["Room blocks", "srch_blocks", C.ink], ["Hotel cards", "srch_cards", C.ink]];
+  let fy = TOP + 0.42;
+  fold.forEach(([t, k, c], i) => {
+    T1(s, t, { x: LX, y: fy, w: FX0 - LX - 0.1, h: 0.26, fontSize: 11.5, fontFace: i === 1 ? F.head : F.body, color: i === 0 ? C.ink2 : C.ink, valign: "middle" });
+    const w = REF[k].value / fmax * FW;
+    rect(s, FX0, fy + 0.04, w, 0.19, c, null, t);
+    const val = i === 1 ? [run(show(k, "int"), { fontFace: F.head }), run(`   ${show("lines_cut", "pct1")} fewer`, { fontFace: F.head, color: C.signalText })] : [run(show(k, "int"), { fontFace: F.head })];
+    T1(s, val, { x: FX0 + w + 0.08, y: fy, w: tw(plain(val), 11.5) + 0.05, h: 0.26, fontSize: 11.5, valign: "middle" });
+    fy += 0.33;
+  });
+  fy = P(s, [run("One line per hotel, room, meals and cancellation, cheapest first. "), run(`TBO's stream already comes as one list, so only ${show("dup_cards", "int")} cards repeat there.`, { color: C.ink2 })],
+    LX, fy + 0.02, LR - LX, 10.5, { max: 2 });
+  fy += 0.22;
+  T1(s, "Hotel cards removed when more suppliers answer, simulated", { x: LX, y: fy, w: LR - LX - 0.3, h: 0.22, fontSize: 11, fontFace: F.head });
+  glyph(s, LR - 0.15, fy + 0.035, "simulated", 0.15, "Status: simulated");
+  fy += 0.32;
+  for (const n of [5, 20, 70]) {
+    T1(s, `${lab(String(n))} suppliers`, { x: LX, y: fy, w: FX0 - LX - 0.1, h: 0.24, fontSize: 11, valign: "middle" });
+    const w = REF[`cards_cut_${n}`].value * FW;
+    hatchBar(s, FX0, fy + 0.04, w, 0.17, `${n} suppliers`);
+    T1(s, show(`cards_cut_${n}`, "pct1"), { x: FX0 + w + 0.08, y: fy, w: 0.7, h: 0.24, fontSize: 11, fontFace: F.head, valign: "middle" });
+    fy += 0.28;
   }
-  ry = P(s, "The model alone finds about as many as equal names do; the rules on top keep flats, towers and pages apart, and the chain rule joins one hotel listed again under OYO or FabHotel.",
-    RX, ry + 0.06, R - RX, 10.5, { max: 4, color: C.ink2 });
-  ry = P(s, [run(`${show("listed_pairs", "int")} more likely pairs `, { fontFace: F.head }), run("from the second look are listed, never joined: they stay two hotels.")], RX, ry + 0.12, R - RX, 10.5, { max: 2 });
-  must(ry < BOT && y < BOT, `slide 8 inside the content area (${ry.toFixed(2)})`);
+  fy = P(s, "Simulated suppliers copy TBO's own hotels and room names, at other prices.", LX, fy, LR - LX, 10.5, { max: 1, color: C.ink2 });
+  fy += 0.24;
+  capLabel(s, "What it joins in TBO's static list, Dubai and Delhi", LX, fy, LR - LX);
+  hline(s, LX, LR, fy + 0.24);
+  glyph(s, LR - 0.15, fy + 0.03, "measured", 0.15, "Status: measured");
+  T1(s, [run(`${show("tbo_codes", "int")} codes `), run("→ ", { color: C.ink2 }), run(`${show("tbo_hotels", "int")} hotels`, { color: C.signalText })],
+    { x: LX, y: fy + 0.36, w: LR - LX, h: 0.38, fontFace: F.head, fontSize: 19 });
+  fy = P(s, `${show("tbo_extra", "int")} extra codes joined at the ${show("join_prec", "pct0")} setting: Delhi ${show("extra_delhi", "int")}, Dubai ${show("extra_dubai", "int")}. Codes with a map pin; the model was trained on open data only.`,
+    LX, fy + 0.8, LR - LX, 10.5, { max: 2, color: C.ink2 });
+  must(fy < BOT, `slide 8 left column inside the content area (${fy.toFixed(2)})`);
+
+  // right: what it costs, as a bill for one year (estimates), then the language models' prices
+  capLabel(s, "What it costs a year: compute only, an estimate", RX, TOP, R - RX);
+  hline(s, RX, R, TOP + 0.24);
+  const VW = 0.95, VX = R - VW;
+  // read top to bottom like a till: (rebuild + second look) per refresh, times the refreshes in a year
+  const bill = [
+    [[run("World rebuild, first model: "), run(`${show("rec", "m2")} M records, ${show("world_s", "int")} s, ${show("threads", "int")} threads`, { color: C.ink2 })], show("usd_rebuild", "usd4"), ""],
+    [[run("Second look: "), run(`${show("band_pairs", "m2")} M uncertain pairs, one rented T4`, { color: C.ink2 })], show("usd_second", "usd2"), "+"],
+    [[run("Refreshes a year: "), run(`static content every ${show("refresh_days", "int")} days`, { color: C.ink2 })], show("cycles", "d2"), "×"],
+  ];
+  let by = TOP + 0.38;
+  bill.forEach(([label, v, op]) => {
+    const yb = P(s, label, RX, by, VX - RX - 0.4, 11, { max: 1 });
+    T1(s, v, { x: VX, y: by, w: VW, h: 0.24, fontSize: 11.5, fontFace: F.head, align: "right" });
+    if (op) T1(s, op, { x: VX - 0.3, y: by, w: 0.2, h: 0.24, fontSize: 11.5, color: C.ink2, align: "center" });
+    by = Math.max(yb, by + 0.24) + 0.08;
+  });
+  hline(s, RX, R, by + 0.02, { color: C.ink });
+  T1(s, "Compute a year", { x: RX, y: by + 0.1, w: 3, h: 0.34, fontFace: F.head, fontSize: 15, valign: "middle" });
+  T1(s, show("usd_year", "usd2"), { x: VX - 0.6, y: by + 0.08, w: VW + 0.6, h: 0.38, fontFace: F.head, fontSize: 20, color: C.signalText, align: "right", valign: "middle" });
+  by += 0.54;
+  by = P(s, [run("No GPU needed: ", { fontFace: F.head }), run(`on a laptop CPU the second look takes ${show("cpu_hours", "d1")} h, ${show("cpu_share", "pct1")} of a refresh. `),
+    run(`Each search's merge: ${show("usd_msearch", "usd3")} per million searches. Not in the bill: people, storage, transfer.`, { color: C.ink2 })], RX, by, R - RX, 10.5, { max: 3 });
+
+  // the money side is TBO's to price: a formula over its own numbers (docs/market.md, 6.4), no value guessed
+  by += 0.26;
+  capLabel(s, "What TBO can price with its own numbers", RX, by, R - RX);
+  hline(s, RX, R, by + 0.24);
+  T1(s, [run("Cost of wrong bookings avoided a year ≈ "), run(`${show("cycles", "d2")} × R × w × b × c`, { color: C.signalText })],
+    { x: RX, y: by + 0.34, w: R - RX, h: 0.28, fontFace: F.head, fontSize: 13 });
+  by = P(s, [run("R ", { fontFace: F.head, color: C.ink }), run("codes a Canon rule splits off each refresh (the shadow check counts them);  "),
+    run("w ", { fontFace: F.head, color: C.ink }), run("share truly different hotels;  "),
+    run("b ", { fontFace: F.head, color: C.ink }), run("bookings per code;  "),
+    run("c ", { fontFace: F.head, color: C.ink }), run("cost of one wrong booking.")], RX, by + 0.68, R - RX, 10.5, { max: 2, color: C.ink2 });
+
+  // the language model, against its teacher
+  by += 0.26;
+  capLabel(s, "Its language model: US dollars per million pairs, one T4", RX, by, R - RX);
+  hline(s, RX, R, by + 0.24);
+  const MB0 = RX + 2.75, MBW = R - MB0 - 0.65, mmax = REF.usd_4b.value;
+  const lms = [["mmBERT-small: ours, in use", "usd_small", C.signal], ["Qwen3-Reranker-4B: its teacher", "usd_4b", C.ink]];
+  by += 0.36;
+  for (const [t, k, c] of lms) {
+    T1(s, t, { x: RX, y: by, w: MB0 - RX - 0.1, h: 0.24, fontSize: 11, fontFace: c === C.signal ? F.head : F.body, valign: "middle" });
+    const w = Math.max(0.03, REF[k].value / mmax * MBW);
+    rect(s, MB0, by + 0.04, w, 0.17, c, null, t);
+    T1(s, show(k, "usd2"), { x: MB0 + w + 0.07, y: by, w: 0.6, h: 0.24, fontSize: 11, fontFace: F.head, color: c === C.signal ? C.signalText : C.ink, valign: "middle" });
+    by += 0.28;
+  }
+  by = P(s, "Canon never runs the teacher. No paid API, no token price.", RX, by + 0.02, R - RX, 10.5, { max: 1, color: C.ink2 });
+  must(by < BOT, `slide 8 right column inside the content area (${by.toFixed(2)})`);
+  guard(lms.map(l => l[0]).join(" "), "model names");
   s.addNotes(
-    `The mentor said that a mapping which burns tokens counts against a team, and that our per-million cost is a selling point. Search time costs nothing extra: it is a table lookup with no model and no network call, ${note("srch_sps", "d1")} searches a second per laptop core. ` +
-    `Offline hotel matching is CPU only: ${note("rec", "int")} records in ${note("world_s", "d1")} s on ${note("threads", "int")} threads. ` +
-    `The only language model is the second look's mmBERT-small, on the uncertain ${note("band_share", "d1")}% of pairs (${note("band_pairs", "int")} in the world run). Its speed on one Kaggle T4, priced as a rented AWS g4dn.xlarge on demand at $${note("usd_hour", "d3")} an hour (20 Dec 2026): ` +
-    `${note("usd_small", "usd2")} per million pairs, ${note("usd_small_world", "usd2")} for the world run's uncertain pairs. Our fine-tuned Qwen3-Reranker-4B, its teacher, would cost ${note("usd_4b", "usd2")} per million; Canon never runs it. No paid API and no token price anywhere. ` +
-    `Impact on TBO's own catalogue (Dubai and Delhi, codes with a map pin): ${note("tbo_codes", "int")} codes become ${note("tbo_hotels", "int")} hotels at the 99% setting; ${note("tbo_extra", "int")} codes are extra, ${note("extra_delhi", "int")} in Delhi and ${note("extra_dubai", "int")} in Dubai. ` +
-    `Be honest about the steps: the model alone finds ${note("st_model", "int")}, equal names within 200 m find ${note("st_equal", "int")}; the name and address rules hold back flats, towers and pages (${note("st_addr", "int")} left), and the chain rule adds the rest, for ${note("tbo_extra", "int")}. Do not sell the model as beating equal names here. ` +
-    `The second look joins nothing in TBO's list by itself; it lists ${note("listed_pairs", "int")} more likely pairs, which stay two hotels. Do not quote any rupee figure for TBO's operation: none is measured.`
+    `The evaluator found the business case thin, so this slide puts the two halves side by side: what changes for the agent, measured, and what it costs to run, estimated. No revenue, conversion or booking figure is measured, and none is claimed. ` +
+    `On the page: TBO's whole Dubai answer, ${note("srch_offers", "int")} offers in one saved search, becomes ${note("srch_plans", "int")} rate-plan lines, ${note("lines_cut", "pct1")} fewer, in ${note("srch_blocks", "int")} room blocks on ${note("srch_cards", "int")} hotel cards. One line stands for one hotel, room, meals and cancellation, the cheapest offer first. ` +
+    `TBO's stream already comes as one list, so only ${note("dup_cards", "int")} cards repeat there; the hotel-level saving shows with more suppliers, which are simulated on TBO's own hotels and room names: ${note("cards_cut_5", "pct1")} of cards removed with 5 suppliers, ${note("cards_cut_20", "pct1")} with 20, ${note("cards_cut_70", "pct1")} with 70. ` +
+    `In TBO's static list, Dubai and Delhi, ${note("tbo_codes", "int")} codes become ${note("tbo_hotels", "int")} hotels at the 99% setting: ${note("tbo_extra", "int")} extra codes. Be honest about the steps: equal names within 200 m alone find ${note("st_equal", "int")}, the model alone ${note("st_model", "int")}, the name and address rules hold back flats, towers and pages (${note("st_addr", "int")} left), and the chain rule brings the rest. Do not sell the model as beating equal names here. The second look lists ${note("listed_pairs", "int")} more likely pairs, which stay two hotels. ` +
+    `Cost, an estimate: ${note("cycles", "d2")} refreshes a year; a world rebuild with the first model costs ${note("usd_rebuild", "usd4")} on 4 CPU threads; the second look on the world's uncertain ${note("band_share", "d1")}% of pairs costs ${note("usd_second", "usd2")} on one T4; together ${note("usd_year", "usd2")} a year. ` +
+    `Its language model, mmBERT-small, costs ${note("usd_small", "usd2")} per million pairs at $${note("usd_hour", "d3")} an hour for the T4; the teacher, Qwen3-Reranker-4B, would cost ${note("usd_4b", "usd2")} and Canon never runs it. Without any GPU, the second look takes ${note("cpu_hours", "d1")} h on a laptop CPU, ${note("cpu_share", "pct1")} of a refresh. ` +
+    `The point is not that compute is cheap but that compute is not the cost that decides: the engineers who run Canon decide it, and they are not costed here. ` +
+    `What TBO can work out with its own numbers (docs/market.md, section 6.4): the cost of the wrong-hotel bookings the shadow check prevents a year, about ${note("cycles", "d2")} × R × w × b × c, with R the codes split off a vendor property by a Canon rule each cycle, w the share of those that are different hotels, b bookings per code per cycle and c the cost of one wrong booking. We fill in no value: those are TBO's numbers.`
   );
 }
 
-/* ================================================================== 9. adoption */
+/* ================================================================== 9. market: beside the vendor */
 {
   SLIDE = 9; // set before the arguments are read, so their numbers register on this slide
-  const s = content("TBO can switch it on city by city, beside today's system,\nwith nothing new at search time",
-    "Canon adds two lookup tables. Today's search calls, suppliers and booking flow stay as they are.",
-    `Sources: docs/architecture.md; app/, screenshot taken ${lab("21 Dec 2026")}; README.`, 9);
-  capLabel(s, "Switching on", L, TOP, 4);
-  hline(s, L, R, TOP + 0.24);
-  const G = 0.26, n = 5, CW = (R - L - (n - 1) * G) / n, y0 = TOP + 0.42;
-  const steps = [
-    ["measured", "Static content arrives", `Hotel lists and room names, as TBO's guide refreshes them every ${show("refresh_days", "int")} days.`],
-    ["measured", "Offline build", `Hotels, rooms, evidence. The world's ${show("rec", "m2")} M records took ${show("world_s", "int")} s; a new supplier's ${show("inc_n", "int")} records, ${show("inc_s", "d1")} s.`],
-    ["measured", "Two tables", "Code → hotel; (hotel, room name) → room and version, each with its evidence."],
-    ["designed", "Shadow run", "Canon's page beside today's, on the same searches, shown to no agent."],
-    ["designed", "Switch on per city", "Where its numbers hold; off again by configuration."],
+  const s = content("TBO keeps its mapping vendor; Canon runs beside it each refresh,\nchecking every vendor join by fixed rules",
+    `TBO renewed with Vervotech in ${lab("May 2026")} [T1]. Vendor figures are the vendors' own public claims; Canon's are measured.`,
+    `Sources: docs/market.md (pages read ${lab("21 Dec 2026")}); reports/models: crosswalk, stable_ids`, 9);
+  const LX = 0.5, LR = 6.55, RX = 7.05;
+
+  // left: the comparison, claims against measurements
+  capLabel(s, "What the vendors state, and what Canon measured", LX, TOP, LR - LX);
+  hline(s, LX, LR, TOP + 0.24);
+  const K0 = LX, KW = 0.95, V0 = K0 + KW + 0.1, VW = 2.6, C0 = V0 + VW + 0.15, CWD = LR - C0;
+  T1(s, "Vendors, on their own pages", { x: V0, y: TOP + 0.33, w: VW, h: 0.2, fontSize: 10.5, color: C.ink2 });
+  T1(s, "Canon, measured", { x: C0, y: TOP + 0.33, w: CWD, h: 0.2, fontSize: 10.5, color: C.ink2 });
+  lab("99 5 10 11");
+  const rows = [
+    ["Accuracy", `Vervotech “${show("v_acc", "d3")}% at scale” [V1]; GIATA “${show("g_acc", "d5")}%” [G3]; neither says on what test.`,
+      [run(`${show("rc_best", "pct1")}`, { fontFace: F.head }), run(` of true pairs at ${show("pr_best", "pct0")} precision, `), run(`${show("rc99_best", "pct1")}`, { fontFace: F.head, color: C.signalText }), run(" at 99%, on unseen map tiles.")]],
+    ["Reach", `${show("v_sup", "int")}+ suppliers [V1]; more than ${show("g_codes", "int")} million supplier codes [G1].`,
+      [run("One real supplier, TBO; ", { fontFace: F.head }), run("the others simulated.")]],
+    ["Rooms", "Room mapping; a MatchScore for each mapped rate [V8].",
+      [run("A verdict per room group; ", { fontFace: F.head }), run(`a line per rate plan in ${show("srch_ms", "d1")} ms.`)]],
+    ["Hotel IDs", "Feeds of updated and deleted mappings [V10, V11]; a moved hotel's new ID [G5].",
+      [run(`${show("id_carried", "pct2")}`, { fontFace: F.head }), run(" of codes change ID after a simulated 5% refresh.")]],
   ];
-  let b = 0;
-  steps.forEach(([st, h, d], i) => {
-    const x = L + i * (CW + G);
-    glyph(s, x, y0 + 0.04, st, 0.15);
-    T1(s, [run(`${lab(String(i + 1))}  `, { color: C.ink2 }), run(h)], { x: x + 0.22, y: y0, w: CW - 0.22, h: 0.24, fontFace: F.head, fontSize: 13 });
-    if (i < n - 1) arrow(s, x + CW + 0.02, y0 + 0.12, x + CW + G - 0.06, y0 + 0.12);
-    b = Math.max(b, P(s, d, x, y0 + 0.34, CW, 11, { max: 4 }));
+  let ty = TOP + 0.6;
+  rows.forEach(([k, v, c], i) => {
+    hline(s, LX, LR, ty - 0.07, { color: C.hair });
+    const a = P(s, k, K0, ty, KW, 11, { max: 1, fontFace: F.head });
+    const b = P(s, v, V0, ty, VW, 10.5, { max: 3, color: C.ink2 });
+    const d = P(s, c, C0, ty, CWD, 10.5, { max: 3 });
+    ty = Math.max(a, b, d) + 0.14;
   });
-  let y = P(s, [run("Settings are configuration: ", { fontFace: F.head }), run(`join only at the bar that gives ${show("join_prec", "pct0")} precision on held-out open data; list likely pairs from ${lab("95")}%; every veto and address rule always on.`)],
-    L, b + 0.14, R - L, 11, { max: 2 });
-  // the app
-  const IY = y + 0.32;
-  const img = path.join(R2, "figures", "app_try_crop.png");
-  must(fs.existsSync(img), "the app screenshot exists (figures/app_try_crop.png)");
-  const iw = 5.0, ih = iw * 585 / 1120;
-  must(IY + ih <= BOT + 0.02, `the screenshot fits (${(IY + ih).toFixed(2)})`);
-  s.addImage({ path: img, x: L, y: IY, w: iw, h: ih, altText: "The demo app's “Try your own names” tab: the invented names of the Executive Suite grouped by meals and cancellation, with the word that gave each fact." });
-  s.addShape(S.RECTANGLE, { x: L, y: IY, w: iw, h: ih, fill: { type: "none" }, line: { color: C.ink3, width: 0.75 }, objectName: "Screenshot frame" });
-  const AX = L + iw + 0.45;
-  capLabel(s, "The prototype: a working app on a laptop", AX, IY, R - AX);
-  hline(s, AX, R, IY + 0.24);
-  const tries = [
-    "Search Dubai with one supplier, then 70: all but TBO are simulated from TBO's own hotels and room names, and marked so.",
-    "Open a hotel: “As suppliers sent it” against Canon's grouping.",
-    "“Why are these one room?”: the evidence behind any block.",
-    "“Try your own names” (left): paste any supplier's names.",
-    "“Scale and accuracy”: Start matches open lodging records live, at the 95% setting of slide 4.",
+  hline(s, LX, LR, ty - 0.07, { color: C.hair });
+  ty = P(s, "Weaker on recall and reach, Canon checks the vendor rather than replacing it.", LX, ty + 0.04, LR - LX, 11.5, { max: 1, fontFace: F.head });
+
+  // left, below: hotel IDs that survive a rebuild (a simulated refresh of real records)
+  ty += 0.22;
+  capLabel(s, "Codes whose hotel ID changes after a simulated 5% refresh", LX, ty, LR - LX - 0.3);
+  glyph(s, LR - 0.15, ty + 0.03, "simulated", 0.15, "Status: simulated");
+  hline(s, LX, LR, ty + 0.24);
+  const IB0 = LX + 2.3, IBW = LR - IB0 - 0.75;
+  const ids = [["Label Canon wrote before", "id_root", "pct1", C.ink], ["Smallest supplier code", "id_small", "pct1", C.ink], ["Carried over, built now", "id_carried", "pct2", C.signal]];
+  ty += 0.36;
+  for (const [t, k, f, c] of ids) {
+    T1(s, t, { x: LX, y: ty, w: IB0 - LX - 0.1, h: 0.24, fontSize: 11, fontFace: c === C.signal ? F.head : F.body, valign: "middle" });
+    const w = Math.max(0.025, REF[k].value * IBW);
+    rect(s, IB0, ty + 0.04, w, 0.17, c, null, t);
+    T1(s, show(k, f), { x: IB0 + w + 0.07, y: ty, w: 0.7, h: 0.24, fontSize: 11, fontFace: F.head, color: c === C.signal ? C.signalText : C.ink, valign: "middle" });
+    ty += 0.29;
+  }
+  ty = P(s, [run("No old ID comes back naming another hotel: ", { fontFace: F.head }), run(`${show("id_carried_reuse", "int")}, against ${show("id_root_reuse", "int")} with the old label.`)],
+    LX, ty + 0.06, LR - LX, 11, { max: 1 });
+  must(ty < BOT, `slide 9 left column inside the content area (${ty.toFixed(2)})`);
+
+  // right: the shadow check, drawn as it runs
+  capLabel(s, "The shadow check: every refresh, on TBO's own machine", RX, TOP, R - RX);
+  hline(s, RX, R, TOP + 0.24);
+  const IW = 2.75, IH = 0.56, iy = TOP + 0.42;
+  const inputs = [["Vendor's export", "supplier code → vendor property", RX], ["Canon's build", "supplier code → Canon hotel", R - IW]];
+  for (const [h, d, x] of inputs) {
+    s.addShape(S.RECTANGLE, { x, y: iy, w: IW, h: IH, fill: { color: C.paper }, line: { color: C.ink, width: 0.75 }, objectName: `Input: ${h}` });
+    T1(s, h, { x: x + 0.12, y: iy + 0.06, w: IW - 0.24, h: 0.22, fontFace: F.head, fontSize: 11.5 });
+    T1(s, d, { x: x + 0.12, y: iy + 0.29, w: IW - 0.24, h: 0.2, fontSize: 10.5, color: C.ink2 });
+  }
+  const by0 = iy + IH + 0.24, BH = 0.34;
+  arrow(s, RX + IW / 2, iy + IH, RX + IW / 2, by0 - 0.02, "Vendor's export to the comparison");
+  arrow(s, R - IW / 2, iy + IH, R - IW / 2, by0 - 0.02, "Canon's build to the comparison");
+  s.addShape(S.RECTANGLE, { x: RX, y: by0, w: R - RX, h: BH, fill: { color: C.ink }, line: { color: C.ink, width: 0.75 }, objectName: "Comparison" });
+  T1(s, "Compared code by code; a fixed rule settles every disagreement", { x: RX + 0.12, y: by0 + 0.06, w: R - RX - 0.24, h: 0.22, fontFace: F.head, fontSize: 11.5, color: C.paper, valign: "middle" });
+  const OX = RX, OW = 2.95, AX = RX + OW + 0.1;
+  let oy = by0 + BH + 0.14;
+  T1(s, "When the two disagree", { x: OX, y: oy, w: OW, h: 0.2, fontSize: 10.5, color: C.ink2 });
+  T1(s, "TBO's page shows", { x: AX, y: oy, w: R - AX, h: 0.2, fontSize: 10.5, color: C.ink2 });
+  oy += 0.27;
+  const outcomes = [
+    ["They agree", "the vendor's card", false],
+    ["Vendor joins, a Canon rule says apart", "the codes split onto their own cards", true],
+    ["Vendor joins, Canon apart, no rule", "the vendor's join", false],
+    ["Canon joins two vendor properties", "no change; the pair goes to the vendor", false],
+    ["A code the vendor has not mapped yet", "the card of its Canon hotel", false],
+    ["A code Canon has no record of", "the vendor's card", false],
   ];
-  lab("70 95 4");
-  let ty = IY + 0.36;
-  tries.forEach((t, i) => {
-    T1(s, lab(String(i + 1)), { x: AX, y: ty, w: 0.2, h: 0.22, fontFace: F.head, fontSize: 11, color: C.signalText });
-    ty = P(s, t, AX + 0.25, ty, R - AX - 0.25, 11, { max: 2 }) + 0.05;
+  for (const [w0, a0, hot] of outcomes) {
+    hline(s, RX, R, oy - 0.04, { color: C.hair });
+    T1(s, w0, { x: OX, y: oy, w: OW, h: 0.24, fontSize: 10.5, valign: "middle" });
+    T1(s, a0, { x: AX, y: oy, w: R - AX, h: 0.24, fontSize: 10.5, fontFace: hot ? F.head : F.body, color: hot ? C.signalText : C.ink, valign: "middle" });
+    oy += 0.26;
+  }
+  hline(s, RX, R, oy - 0.04, { color: C.hair });
+  // what it found on a synthetic vendor table with planted errors
+  oy += 0.12;
+  glyph(s, RX, oy + 0.035, "simulated", 0.15, "Status: simulated");
+  T1(s, "Tested on a synthetic vendor table with planted errors", { x: RX + 0.24, y: oy, w: R - RX - 0.24, h: 0.22, fontFace: F.head, fontSize: 11 });
+  oy += 0.32;
+  const SW = (R - RX - 2 * 0.2) / 3;
+  const stats = [["cw_rule_split", "cw_rule_planted", "rule-breaking joins: split"], ["cw_free_left", "cw_free_planted", "wrong joins, no rule: kept"], ["cw_miss_listed", "cw_miss_planted", "missed joins: listed"]];
+  let sb = 0;
+  stats.forEach(([a, b, t], i) => {
+    const x = RX + i * (SW + 0.2);
+    T1(s, [run(show(a, "int"), { fontFace: F.head }), run(` of ${show(b, "int")}`, { fontFace: F.head, color: C.ink2 })], { x, y: oy, w: SW, h: 0.36, fontSize: 19 });
+    sb = Math.max(sb, P(s, t, x, oy + 0.38, SW, 10.5, { max: 1, color: C.ink2 }));
   });
-  const cmd = ".venv\\Scripts\\python.exe -X utf8 app\\server.py";
-  T1(s, cmd, { x: AX, y: ty + 0.06, w: mw(cmd, 10.5) + 0.05, h: 0.22, fontFace: F.mono, fontSize: 10.5, color: C.ink2 });
-  T1(s, lab("then open http://127.0.0.1:8770"), { x: AX, y: ty + 0.3, w: 4, h: 0.22, fontSize: 10.5, color: C.ink2 });
-  must(ty + 0.55 < BOT, `slide 9 inside the content area (${(ty + 0.55).toFixed(2)})`);
+  // then the switch: designed, not built
+  sb += 0.2;
+  hline(s, RX, R, sb - 0.08, { color: C.hair });
+  glyph(s, RX, sb + 0.035, "designed", 0.15, "Status: designed");
+  sb = P(s, [run("Then city by city: ", { fontFace: F.head }), run("TBO turns Canon's page on where the check's numbers hold, and off again by configuration.")],
+    RX + 0.24, sb, R - RX - 0.24, 11, { max: 2 });
+  must(sb < BOT, `slide 9 right column inside the content area (${sb.toFixed(2)})`);
   s.addNotes(
-    `Adoption risk is low because Canon changes nothing at search time except two lookups. Static content arrives as it does today (TBO's guide refreshes it every ${note("refresh_days", "int")} days); Canon's offline build turns it into two tables, code to hotel and hotel plus room name to room and version, each with its evidence. ` +
-    `The build is fast enough to rerun at every refresh: the world's ${note("rec", "int")} open records took ${note("world_s", "d1")} s, and a new supplier is matched against the index without redoing anything (${note("inc_n", "int")} records in ${note("inc_s", "d2")} s). ` +
-    `Shadow run and per-city switch are designed, not built: run Canon's page beside today's on the same searches, compare, and switch a city on where the numbers hold. The join bar, the 95% list and every veto are configuration. ` +
-    `The prototype is real software: the app on the left runs on a laptop from the repository. In the video we search Dubai with one supplier and then seventy (all but TBO simulated), open a hotel, ask "Why are these one room?", paste our own names, and start the live open-data run. The seventy are simulated from TBO's own hotels and room names, so that shot shows speed and the page, not matching. Start in "Scale and accuracy" uses the 95% setting of slide 4, as the app says; TBO's list is joined at 99%. ` +
-    `What we do not claim: Canon does not take Vervotech or GIATA IDs today, and it does not keep stable IDs across runs; both would come with integration.`
+    `The evaluator asked "why not Vervotech?". The short answer: TBO keeps Vervotech. TBO renewed with Vervotech in May 2026, the terms are not public, and at the strict setting Canon finds about half the true pairs (${note("rc99_best", "pct1")} at 99% precision on held-out open data), while the vendors claim near-total accuracy and hundreds of suppliers. A replacement pitch would ask TBO to accept lower recall to save a fee nobody outside knows. ` +
+    `So Canon runs beside the vendor, on TBO's own machines. Each refresh it reads the vendor's export and compares it with its own hotels, code by code, and a fixed rule settles every disagreement: nobody works through a queue. A join a Canon rule forbids (a flat, another number, serviced apartments, a record with no name) is split, because a wrong merge sells the wrong hotel. A join Canon cannot judge stays as the vendor has it, because Canon's recall is the weaker side. Canon's own extra joins are not served; they go back to the vendor as a file. A code the vendor has not mapped yet goes where its Canon hotel's other codes went. ` +
+    `Tested on a synthetic vendor table with planted errors, built on Canon's Dubai open-data hotels: ${note("cw_rule_split", "int")} of ${note("cw_rule_planted", "int")} rule-breaking joins split, ${note("cw_free_left", "int")} of ${note("cw_free_planted", "int")} rule-free wrong joins left as the vendor has them (that is the price of trusting the vendor where no rule speaks), ${note("cw_miss_listed", "int")} of ${note("cw_miss_planted", "int")} missed joins listed, and ${note("cw_unmapped_placed", "int")} of ${note("cw_unmapped", "int")} unmapped codes placed with their hotel's other codes. ` +
+    `Against a second synthetic vendor that joins only equal names within 200 m, Canon finds many joins that vendor lacks, and none is served: ${note("cw_b_not_applied", "int")} Canon joins are listed for the vendor instead, because Canon never merges two vendor properties on its own. ` +
+    `Hotel IDs now survive a rebuild: after a simulated 5% refresh of Dubai's open records, ${note("id_carried", "pct2")} of codes change hotel ID (${note("id_carried_lo", "pct2")} to ${note("id_carried_hi", "pct2")} over five runs), against ${note("id_root", "pct1")} with the label Canon wrote before, and no old ID names another hotel (${note("id_carried_reuse", "int")}, against ${note("id_root_reuse", "int")}). Reading the same records in another order changes ${note("id_order_carried", "pct1")} of IDs, against ${note("id_order_root", "pct1")} before. At world size the carry-over takes ${note("id_world_s", "d1")} s. ` +
+    `Vendor figures are the vendors' own: Vervotech's hub says ${note("v_acc", "d3")}% at scale, GIATA ${note("g_acc", "d5")}%; the pages read do not say what they were measured on, so they cannot be compared with Canon's numbers. Vervotech's pricing page lists $${note("v_hotel_usd", "int")} and $${note("v_room_usd", "int")} a month for hotel and room mapping, ${note("usd_list", "usd0")} a year: a list price, not TBO's, and not a saving, because TBO keeps its vendor. ` +
+    `Switching on is designed, not built: after the shadow check has run beside today's page for a while, TBO turns Canon's page on city by city where the numbers hold, and off again by configuration. Search changes by two lookups and nothing else; suppliers, booking and the vendor stay as they are. The working app, in the video, shows that page on TBO's own Dubai answer. ` +
+    `What we still do not claim: neither the shadow check nor the IDs has run on TBO's real vendor file or on two real refreshes. Every outside fact is in docs/market.md with its link; the pages were read through search excerpts.`
   );
 }
 
@@ -1125,36 +1312,39 @@ SLIDE = 1;
   const s = pres.addSlide({ masterName: "CANON2_CONTENT" });
   lab("4.0"); // in the repository's name
   const title = "What is proven, what is simulated, what comes next";
+  must(nlines(title, R - L, HEAD_PT) === 1, "slide 10: the headline fits on one line");
   s.addText(title, { placeholder: "title" });
   const cols = [
     ["measured", "Measured on real data", [
       `${show("rec", "m1")} million open lodging records matched in ${show("world_s", "int")} s on ${show("threads", "int")} CPU threads`,
-      `${show("rc_best", "pct1")} of true pairs found at ${show("pr_best", "pct0")} precision, on held-out map tiles`,
-      `TBO's Dubai and Delhi: ${show("tbo_codes", "int")} codes → ${show("tbo_hotels", "int")} hotels`,
+      `${show("rc_best", "pct1")} of true pairs found at ${show("pr_best", "pct0")} precision, on unseen map tiles`,
+      `TBO's two cities: ${show("tbo_codes", "int")} codes → ${show("tbo_hotels", "int")} hotels`,
       `${show("names_all", "int")} TBO room names grouped, each group with a verdict`,
       `${show("srch_ms", "d1")} ms to merge TBO's whole Dubai answer`]],
     ["simulated", "Simulated", [
       "Every supplier beyond TBO's one merged stream, with its prices and terms",
       `${show("s70_sup", "int")} suppliers' Dubai offers merged in ${show("s70_ms", "int")} ms on one core`,
-      `${show("sim2_n", "m1")} million records: the world plus ${lab("2")} simulated suppliers, ${show("sim2_s", "int")} s`]],
+      `${show("sim2_n", "m1")} million records: the world plus ${lab("2")} simulated suppliers, ${show("sim2_s", "int")} s`,
+      `Hotel IDs across rebuilds: ${show("id_carried", "pct2")} change after a ${lab("5")}% refresh, against ${show("id_root", "pct1")}`,
+      `Shadow check, synthetic vendor table: ${show("cw_rule_split", "int")} of ${show("cw_rule_planted", "int")} rule-breaking joins split`]],
     ["designed", "Designed, next", [
+      "TBO's own vendor file through the shadow check, every refresh",
       "A real second supplier's feed",
       `Room labels on the pairs the rules allow: ${show("room_labels_ok", "int")} of today's ${show("room_labels", "int")}`,
       "The second look over the whole world run",
-      "Payment terms and supplier reliability in each offer line",
-      "Listing-page ranking, content and images, sightseeing"]],
+      "Payment terms, supplier reliability, ranking, content, sightseeing"]],
   ];
-  const G = 0.4, CW = (R - L - 2 * G) / 3, y0 = 1.45;
+  const G = 0.4, CW = (R - L - 2 * G) / 3, y0 = 1.42;
   let bottom = 0;
   cols.forEach(([st, h, items], i) => {
     const x = L + i * (CW + G);
-    glyph(s, x, y0 + 0.05, st, 0.18);
+    glyph(s, x, y0 + 0.06, st, 0.18);
     T1(s, h, { x: x + 0.3, y: y0, w: CW - 0.3, h: 0.3, fontFace: F.head, fontSize: 15 });
-    hline(s, x, x + CW, y0 + 0.4);
-    let y = y0 + 0.52;
+    hline(s, x, x + CW, y0 + 0.4, { color: C.ink });
+    let y = y0 + 0.5;
     items.forEach((t, k) => {
-      y = P(s, t, x, y, CW, 12, { max: 3 }) + 0.1;
-      if (k < items.length - 1) hline(s, x, x + CW, y - 0.05, { color: C.hair });
+      y = P(s, t, x, y, CW, 11.5, { max: 2 }) + 0.08;
+      if (k < items.length - 1) hline(s, x, x + CW, y - 0.03, { color: C.hair });
       y += 0.06;
     });
     bottom = Math.max(bottom, y);
@@ -1175,22 +1365,22 @@ SLIDE = 1;
   since.forEach(([a, b], i) => { sr.push(run(a + " → ", { color: C.ink2 }), run(b, { fontFace: F.head })); if (i < since.length - 1) sr.push(run("  ·  ", { color: C.ink3 })); });
   const sb = P(s, sr, L, SY + 0.32, R - L, 11, { max: 2 });
   must(sb < 5.64, `slide 10 Round 1 line above the close (${sb.toFixed(2)})`);
-  hline(s, L, R, 5.72);
+  hline(s, L, R, 5.72, { color: C.ink });
   T1(s, "Thank you", { x: L, y: 5.92, w: 3.5, h: 0.55, fontFace: F.head, fontSize: 30 });
   const links = [["Code, reports and the demo app", LINK], ["Website", SITE]];
   links.forEach(([h, u], i) => {
     const r = [run(h + "   ", { fontFace: F.head }), run(u, { color: C.signalText, hyperlink: { url: href(u), tooltip: `Open ${u}` } })];
     T1(s, r, { x: 4.6, y: 5.93 + i * 0.36, w: 8.2, h: 0.3, fontSize: 13 });
   });
-  T1(s, TEAM, { x: 4.6, y: 6.72, w: 8.2, h: 0.28, fontSize: 12, color: C.ink2, objectName: "Team line" });
-  T1(s, [run("Coding assistant: ", { fontFace: F.head }), run("Claude Code (Anthropic), for code and documents.")], { x: 4.6, y: 7.04, w: 8.2, h: 0.26, fontSize: 11, color: C.ink2, objectName: "Help line" });
+  T1(s, TEAM, { x: 4.6, y: 6.68, w: 8.2, h: 0.28, fontSize: 12, color: C.ink2, objectName: "Team line" });
+  T1(s, [run("Coding assistant: ", { fontFace: F.head }), run("Claude Code (Anthropic), for code and documents.")], { x: 4.6, y: 6.98, w: 8.2, h: 0.26, fontSize: 11, color: C.ink2, objectName: "Help line" });
   s.addNotes(
-    `What a judge can rely on, by its form on every slide: solid is measured on real data, hatched is simulated suppliers, outline is designed and not built. ` +
+    `What a judge can rely on, by its form on every slide: solid is measured on real data, hatched is simulated (suppliers beyond TBO, a refresh, a vendor table), outline is designed and not built. ` +
     `Measured: the world's open hotel data matched on CPUs; ${note("rc_best", "pct1")} of true pairs at 95% precision on held-out tiles; TBO's two cities, ${note("tbo_codes", "int")} codes to ${note("tbo_hotels", "int")} hotels; ${note("names_all", "int")} room names each with its evidence; ${note("srch_ms", "d1")} ms per search. ` +
-    `Simulated: any supplier beyond TBO's single merged stream, because TBO's search does not name suppliers. ` +
-    `Next: a real second supplier; room labels on the pairs the rules actually allow (only ${note("room_labels_ok", "int")} of the ${note("room_labels", "int")} labels in use are such pairs, and labels there help more than any language model did); the second look over the whole world run; then payment terms, supplier reliability, ranking, content and sightseeing, which the one-feature rule kept out of Round 2. ` +
+    `Simulated: any supplier beyond TBO's single merged stream, because TBO's search does not name suppliers; hotel IDs across a simulated refresh, ${note("id_carried", "pct2")} changed against ${note("id_root", "pct1")} before; and the shadow check on a synthetic vendor table, ${note("cw_rule_split", "int")} of ${note("cw_rule_planted", "int")} rule-breaking joins split. ` +
+    `Next: TBO's own vendor file through the shadow check at every refresh; a real second supplier; room labels on the pairs the rules actually allow (only ${note("room_labels_ok", "int")} of the ${note("room_labels", "int")} labels in use are such pairs, and labels there help more than any language model did); the second look over the whole world run; then payment terms, supplier reliability, ranking, content and sightseeing, which the one-feature rule kept out of Round 2. ` +
     `Since Round 1 (scope only, never Round 1's accuracy): Round 1 had ${note("r1_cities", "int")} city boxes and ${note("r1_listings", "int")} open listings, no TBO data, rooms tested on a simulated second supplier, a review queue and a static page. Round 2 has the world's open lodging data, TBO's staging API with its own catalogue and room lists, automatic decisions as the mentor asked, and a working app. ` +
-    `Where each of the mentor's asks is answered: the problem, slide 2; architecture and algorithms, slides 3 to 5; validation, slides 4 and 6; scale, slide 7; cost, slide 8; feasibility and the demo, slide 9 and the video; one feature, hotels only. ` +
+    `Where each of the mentor's asks is answered: the problem, slide 2; architecture and algorithms, slides 3 to 5; validation, slides 4 and 6; scale, slide 7; cost and business impact, slide 8; why TBO keeps its vendor and how Canon is switched on beside it, slide 9; the working demo, the video and the app; one feature, hotels only. ` +
     `Everything in this deck is in the repository: code, result files, the reports behind every number, and the demo app.`
   );
 }

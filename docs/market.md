@@ -187,7 +187,7 @@ All figures come from `reports/models/market_impact.json`, which `scripts/train/
 | Second look on the world's uncertain pairs | $0.17, 0.32 h | 1,392,230 pairs ÷ 1,204 pairs/s on one T4, at $0.526 an hour (`pair_llm.md`, Cost) | estimate |
 | The same second look on a laptop CPU, no GPU | 9.6 h, 2.7 % of a refresh | 1,392,230 ÷ 40.4 pairs/s ÷ 3,600; 9.6 h ÷ (15 × 24 h) | estimate |
 | Refresh cycles a year | 24.33 | 365 ÷ 15 days (`docs/tbo_api.md`) | estimate |
-| Compute for a full rebuild every cycle, a year | $4.37 | 24.33 × ($0.0094 + $0.17) | estimate |
+| Compute for a full rebuild every cycle, a year | $4.36 | 24.33 × ($0.0094 + $0.17) | estimate |
 | Search merge per million searches | $0.167 | 1,000,000 ÷ 104.7 searches a second per core ÷ 3,600 × $0.252 ÷ 4 vCPU | estimate |
 | A new supplier's 100,000 codes against the index | 4.57 s | `scale.json` → `incremental` | measured |
 
@@ -218,7 +218,7 @@ All figures come from `reports/models/market_impact.json`, which `scripts/train/
 
 These are formulas, not results. Every variable is TBO's, and no value is guessed here.
 
-- **Wrong-hotel bookings the shadow check prevents, per year** ≈ 24.33 × R × w × b × c, where:
+- **Cost of the wrong-hotel bookings the shadow check prevents, per year** ≈ 24.33 × R × w × b × c, where:
   - R = codes split off a vendor property by a Canon rule in one cycle (the shadow check's `codes_split_off_by_a_canon_rule`);
   - w = share of those that really are different hotels, from an offline sample;
   - b = bookings per code per cycle;

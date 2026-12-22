@@ -67,6 +67,18 @@ Files are in `reports/models/` unless a path is given. "Points" means percentage
 | J2 | Different-wording joins | 84.4 % (76 to 90 %) second set | `ai_labels_second.json` → `one_per_maker.decisions` | Same | Same |
 | J3 | One person | 117 room pairs; agrees with AI 80.0 %, kappa 0.53 | `human_labels_first.json`; report §6 | One team member, partly helped by an AI chat | "Not a hotel specialist"; never call it human labelling of hotels |
 
+### Market work: hotel IDs, the shadow check, the business case (slides 8 to 10)
+
+| # | Claim | Value | File → key | Measured against | Qualifier it needs |
+|---|---|---|---|---|---|
+| M1 | IDs kept across rebuilds | 0.68 % of codes change hotel ID after a 5 % refresh (0.63 to 0.79 over 5 runs), against 93.8 % with the label Canon wrote before and 2.8 % with the smallest supplier code; 0 old IDs name another hotel, against 2,843 | `stable_ids.json` → `scenarios["refresh 5 %"]["carried over"].records_changed_share`, `.old_ids_now_naming_another_hotel`; the same for `"union-find root (today)"` and `"smallest code"` | Real Dubai open records (5,187 records, 3,893 hotels), simulated refresh, stand-in model | **Hatched: "simulated refresh"**; not yet two real releases |
+| M2 | Same records, another order | 0 % of IDs change with carried IDs, 99.96 % with the old label | `stable_ids.json` → `scenarios["same records, another order"]` | Real Dubai open records | — |
+| M3 | Shadow check on a vendor table | 40 of 40 planted rule-breaking joins split; 20 of 20 rule-free wrong joins left as the vendor has them; 40 of 40 missed joins listed for the vendor; 45 of 103 unmapped codes placed with their hotel's other codes | `crosswalk.json` → `vendor_a_planted_errors.planted`, `.recovered` | **Synthetic vendor table** with planted errors, on Canon's Dubai open-data hotels | **Hatched: "synthetic vendor table; no real vendor file read"** |
+| M4 | Compute a year | $4.36: 24.33 refreshes a year × ($0.0094 world rebuild with the first model + $0.17 second look) | `market_impact.json` → `figures.full_rebuild_compute_usd_per_year`, `.refresh_cycles_per_year`, `.world_rebuild_first_model_usd`, `.world_second_look_usd` | Measured run times at AWS on-demand prices, read 20 and 21 Dec 2026 | "Estimate; people, storage and transfer not included" |
+| M5 | Second look without a GPU | 9.6 h on a laptop CPU for the world's uncertain pairs, 2.7 % of a refresh | `market_impact.json` → `figures.world_second_look_hours_laptop_cpu`, `.world_second_look_laptop_cpu_share_of_a_cycle` | Measured pairs per second × pair count | "Estimate from measured speed" |
+| M6 | Lines an agent reads | TBO's whole Dubai answer: 3,029 offers → 2,192 rate-plan lines, 27.6 % fewer; hotel cards removed with simulated suppliers: 55.4 % (5), 87.9 % (20), 96.5 % (70); $0.167 of compute per million searches | `market_impact.json` → `figures.search_offers_to_rate_plan_lines`, `.simulated_{5,20,70}_suppliers_cards_removed`, `.search_merge_usd_per_million_searches` | One saved TBO search; suppliers beyond TBO simulated | "Lines on the page, not revenue"; the supplier figures hatched |
+| M7 | The vendors' own claims | Vervotech: "99.998% at scale", 400+ suppliers, list price $499 + $599 a month; GIATA: "99.99962%" for MultiCodes, more than 200 million supplier codes. TBO renewed with Vervotech in May 2026 | `docs/market.md` → [V1], [V15], [G1], [G3], [T1] | The vendors' own pages and a trade report, read 21 Dec 2026 through search excerpts | "The vendor's own claim; the test set is not described". Never set beside Canon's numbers as like for like |
+
 ## B. Can say, say only with a qualifier, don't say
 
 Each rule names its source.
@@ -94,6 +106,10 @@ Each rule names its source.
 - $0.12 per million pairs: "on a rented T4 at on-demand price, 20 Dec; offline only".
 - 11.6 million records: "two simulated suppliers copying the real records" (H5).
 - 224 more likely pairs in TBO's list: "listed, not joined; they stay two hotels" (mentor, 20 Dec: no manual review).
+- TBO keeps its mapping vendor, and Canon checks every vendor join by fixed rules at each refresh: "tested on a synthetic vendor table; no real vendor file read" (M3).
+- Hotel IDs survive a rebuild (0.68 % change after a 5 % refresh): "simulated refresh" (M1).
+- $4.36 of compute a year: "estimate; people, storage and transfer not included" (M4). Never call it a saving.
+- Vendor accuracy figures (99.998 %, 99.99962 %): "the vendor's own claim; the test set is not described" (M7).
 
 **Don't say:**
 
@@ -107,7 +123,10 @@ Each rule names its source.
 - That the world run used the second look.
 - Any rupee or dollar figure for TBO's whole operation, conversion uplift or revenue. None is measured.
 - That payment terms, supplier reliability, ranking, images or sightseeing are built. All are designed only (slide 10, "Designed, next").
-- That Canon takes Vervotech or GIATA IDs (no code does) or keeps stable IDs across runs.
+- That Canon has read a real Vervotech or GIATA file (the crosswalk is tested on synthetic tables only), or that IDs are stable across real refreshes (measured on a simulated refresh).
+- Any saving against TBO's vendor fee. TBO's terms are not public, and the positioning keeps the vendor.
+- That Canon is more accurate than Vervotech or GIATA, or less: their test sets are not described (M7). Say what each side states.
+- A value for R, w, b or c in slide 8's formula. Those are TBO's numbers; none is guessed.
 - "TBO's data never left the laptop." Say instead: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for the blind check.
 - "99.9 %" or "100 % accurate" for anything except "80 of 80 judged hotel joins", and that one with its range.
 
@@ -118,5 +137,6 @@ The deck is public: it is committed and linked from the repository.
 - **TBO's catalogue: counts only.** No TBO hotel names, addresses, phone numbers, photos or room-name lists from TBO's data. The rule is the website's: "Of TBO's catalogue the page shows counts only."
 - **App screenshots:** only the tabs without TBO records: "Try your own names" (invented hotel and names), "Scale and accuracy" (open data) and the table in "How cases are settled" (counts). The search and hotel pages show TBO names and photos, so they appear only in the video, never on a slide.
 - **Open data examples** (Overture, OpenStreetMap) may be shown with credit (ODbL, CDLA-Permissive-2.0).
+- **Maps:** open data only, with its credit, as on the cover (`figures/dubai_records.png`, from the website's own data by `tools/dubai_map.py`). Never a map of TBO's pins.
 - **Room and price examples** are invented and say so, as on the website.
 - **No credentials, file paths of credential files, or account names.**
