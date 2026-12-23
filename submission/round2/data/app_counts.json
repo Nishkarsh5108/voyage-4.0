@@ -1,0 +1,30 @@
+{
+ "source": "app/server.py on TBO's saved Dubai answer; suppliers beyond TBO are simulated; live_run on open data. Counts only",
+ "tbo_alone": {
+  "suppliers": 1,
+  "offers": 3029,
+  "hotels": 634,
+  "rooms": 1220,
+  "plans": 2192
+ },
+ "most_suppliers": {
+  "suppliers": 70,
+  "offers": 97837,
+  "hotels": 634,
+  "rooms": 4725,
+  "plans": 16788
+ },
+ "busiest_hotel": {
+  "suppliers": 53,
+  "lines": 306,
+  "rooms": 8,
+  "plans": 32,
+  "names_in_its_first_room": 24
+ },
+ "live_run": {
+  "records": 904919,
+  "pairs": 989959,
+  "matches": 21850,
+  "only_the_second_look": 1920
+ }
+}

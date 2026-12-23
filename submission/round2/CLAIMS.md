@@ -79,6 +79,16 @@ Files are in `reports/models/` unless a path is given. "Points" means percentage
 | M6 | Lines an agent reads | TBO's whole Dubai answer: 3,029 offers → 2,192 rate-plan lines, 27.6 % fewer; hotel cards removed with simulated suppliers: 55.4 % (5), 87.9 % (20), 96.5 % (70); $0.167 of compute per million searches | `market_impact.json` → `figures.search_offers_to_rate_plan_lines`, `.simulated_{5,20,70}_suppliers_cards_removed`, `.search_merge_usd_per_million_searches` | One saved TBO search; suppliers beyond TBO simulated | "Lines on the page, not revenue"; the supplier figures hatched |
 | M7 | The vendors' own claims | Vervotech: "99.998% at scale", 400+ suppliers, list price $499 + $599 a month; GIATA: "99.99962%" for MultiCodes, more than 200 million supplier codes. TBO renewed with Vervotech in May 2026 | `docs/market.md` → [V1], [V15], [G1], [G3], [T1] | The vendors' own pages and a trade report, read 21 Dec 2026 through search excerpts | "The vendor's own claim; the test set is not described". Never set beside Canon's numbers as like for like |
 
+### Only in the video: what the website and the demo app show
+
+| # | Claim | Value | File → key | Measured against | Qualifier it needs |
+|---|---|---|---|---|---|
+| W1 | Dubai's listings become hotels | 5,187 listings from four open sources → 3,893 hotels | `web/static/numbers.json` → `dubai.listings`, `.hotels` | Real open data | "Real listings", as the page says |
+| W2 | Comparisons that looking only at neighbours skips | 7.5 trillion: every record of the world with every other | `web/static/numbers.json` → `world.all_pairs` | Arithmetic over H1 | "Counted, never run" |
+| W3 | The website's example search | 31 cards, 6 hotels | `web/static/data/story.json` → `search` | Real hotel names, invented rooms and prices | "The prices here are made up" |
+| W4 | The app's stress test | 97,837 offers from 70 suppliers, still 634 hotels; the hotel with the most offers: 306 lines from 53 suppliers → 8 rooms, 24 names in the first | `submission/round2/data/app_counts.json` → `most_suppliers`, `busiest_hotel` | TBO's saved Dubai answer and 69 simulated suppliers | "I simulate more suppliers", always |
+| W5 | The app's live run | 904,919 records, 989,959 pairs, 21,850 matches, 1,920 of them only by the second look | `submission/round2/data/app_counts.json` → `live_run` | Open data, on one laptop, about 8 s | "The language model read the uncertain pairs beforehand; the run looks its answers up" |
+
 ## B. Can say, say only with a qualifier, don't say
 
 Each rule names its source.

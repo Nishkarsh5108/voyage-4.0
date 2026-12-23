@@ -6,6 +6,7 @@
 2. The rendered PDF (PowerPoint's export of the deck) is read page by page. Every number that stands alone on a page must be one the register
    puts on that slide; every registered number must appear on its page.
 3. The .pptx itself: every slide has speaker notes, no text is set below 10.5 pt, and only the deck's fonts are named.
+4. The video script: every number in its "Say" column is a number of the deck, or one that the website or the demo app shows (read from their files).
 
 Writes qa/check_report.md and exits non-zero on any failure.
 Usage: .venv\\Scripts\\python.exe -X utf8 submission\\round2\\tools\\check_deck.py
@@ -144,8 +145,19 @@ with zipfile.ZipFile(DECK) as z:
                 fail.append(f"pptx: {n} sets text at {sz / 100} pt")
 log.append(f"pptx: {len(sl)} slides, each with notes; no text below {MIN_SZ / 100} pt; fonts {sorted(FONTS)}")
 
-# 4. the video script: every number it speaks is a number of the deck (slides or notes)
-known = {t for e in REG["slides"] + REG["notes"] for t in TOKEN.findall(e["text"])}
+# 4. the video script: every number it speaks is a number of the deck (slides or notes), or one the website or the app shows, rounded as it is said
+web, story = (json.loads((ROOT / "web/static" / f).read_text(encoding="utf-8")) for f in ("numbers.json", "data/story.json"))
+app = json.loads((R2 / "data/app_counts.json").read_text(encoding="utf-8"))  # written by tools/app_counts.py
+said = {"3,893": web["dubai"]["hotels"], "31": sum(len(h["offers"]) for h in story["search"]), "6": len(story["search"]), "7.5": web["world"]["all_pairs"] / 1e12,
+        "634": app["most_suppliers"]["hotels"], "70": app["most_suppliers"]["suppliers"], "98,000": app["most_suppliers"]["offers"],
+        "53": app["busiest_hotel"]["suppliers"], "306": app["busiest_hotel"]["lines"], "8": app["busiest_hotel"]["rooms"], "24": app["busiest_hotel"]["names_in_its_first_room"],
+        "900,000": app["live_run"]["records"], "21,850": app["live_run"]["matches"]}
+for t, v in said.items():
+    digits = t.replace(",", "")
+    step = 10 ** -len(digits.split(".")[1]) if "." in digits else 10 ** (len(digits) - len(digits.rstrip("0")))
+    if abs(float(digits) - v) > step / 2:
+        fail.append(f"video: {t} is said for {v!r}")
+known = {t for e in REG["slides"] + REG["notes"] for t in TOKEN.findall(e["text"])} | set(said)
 spoken = 0
 for line in (R2 / "VIDEO_SCRIPT.md").read_text(encoding="utf-8").splitlines():
     cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -153,8 +165,8 @@ for line in (R2 / "VIDEO_SCRIPT.md").read_text(encoding="utf-8").splitlines():
         for t in TOKEN.findall(cells[2]):
             spoken += 1
             if t not in known:
-                fail.append(f"video: {cells[0]} says {t!r}, which is not a number of the deck")
-log.append(f"video script: {spoken} spoken numbers, each one a number of the deck")
+                fail.append(f"video: {cells[0]} says {t!r}, which is no number of the deck, the website or the app")
+log.append(f"video script: {spoken} spoken numbers, each one a number of the deck, the website or the app")
 
 out = R2 / "qa" / "check_report.md"
 out.parent.mkdir(exist_ok=True)
