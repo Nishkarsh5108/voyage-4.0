@@ -12,7 +12,7 @@ Team Hent-AI · VoyageHack 4.0, Multi-Supplier Optimization. The deck (`Canon_Ro
 | 06 Ablations | What each part is worth, one part taken away at a time. | Algorithms and technology |
 | 07 Model index | Every model, its truth and its result; Round 1 models kept apart. | Algorithms and technology |
 | 08 Data sources and licences | Every data source, its licence and how it is used. | Feasibility; adoption risk |
-| 09 Video script | The video's shot list and narration, and what may and may not be said. | Presentation |
+| 09 Video script | The video's shot list and narration, and its key terms in plain words. | Presentation |
 | 10 Deck check | The script check of every number on the slides against its source file. | Validation |
 | 11 Claims register (xlsx) | Every number on the slides and in the notes, with its source file and key and what it was measured against. | Validation |
 | 12 Test report | The test suite, run on the day these documents were built. | Working prototype |

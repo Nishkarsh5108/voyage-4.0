@@ -8,6 +8,8 @@ About 5 min 40 s at a calm pace, around 750 words. The website leads, because it
 | 2. The demo | The app on this laptop | 2:35 – 4:07 |
 | 3. The business impact | The website's section 06, slides 8 and 9 | 4:07 – 5:42 |
 
+<!-- team only -->
+
 Need it shorter? Without the three rows marked *can go* it takes about 5 min 10 s.
 
 **Upload it to Unstop only.** Part 2 shows TBO's hotel names and photos. The video is not committed to the public repository: `submission/round2/*.mp4` is in `.gitignore`.
@@ -23,6 +25,8 @@ Need it shorter? Without the three rows marked *can go* it takes about 5 min 10 
 7. **Record part by part.** Every part begins on another page, so nobody sees the cut.
 
 In the tables, **Show** is what your hand does and **Say** is what you read out. Say the bold words slowly: they are the key terms, and the table after part 3 explains each one in plain words.
+
+<!-- /team only -->
 
 ## Part 1. The website: the problem, the method, the proof
 
@@ -80,6 +84,8 @@ In the tables, **Show** is what your hand does and **Say** is what you read out.
 | Platform play | TBO would do the work once, and every client of its API would gain from it |
 | Shadow mode | Canon runs beside the system TBO has and only reports, until TBO switches it on |
 
+<!-- team only -->
+
 ## What you can and cannot say
 
 The full list, with the file behind every rule, is section B of [CLAIMS.md](CLAIMS.md). In short:
@@ -113,5 +119,7 @@ The full list, with the file behind every rule, is section B of [CLAIMS.md](CLAI
 - That TBO's data never left the laptop. If asked: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for the blind check.
 - Any rupee or dollar figure for TBO's whole business.
 - Any saving against TBO's vendor fee, or that Canon is more accurate than Vervotech or GIATA.
+
+<!-- /team only -->
 
 Every number in the "Say" column is checked by [tools/check_deck.py](tools/check_deck.py): it has to be a number of the deck, of the website or of the app ([data/app_counts.json](data/app_counts.json)).

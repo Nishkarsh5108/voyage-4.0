@@ -1,7 +1,7 @@
 """Builds submission/round2/supporting/ and the ZIP for Unstop's "supporting documents" field, from files in the repository.
 
 Each PDF is rendered from its Markdown source by headless Microsoft Edge (or the Chromium in CANON_BROWSER), in the deck's type and colours, so the PDFs never drift from the
-documents they come from. Links to files of the repository point to the public repository on GitHub. Three pages are written here:
+documents they come from. What a document marks as "team only", such as the notes for recording the video, is left out here. Links to files of the repository point to the public repository on GitHub. Three pages are written here:
 the index, the ablations (from the three ablation result files, no number typed) and the test report (pytest, run now). The claims
 register (xlsx) is written from data/deck_numbers.json, the register the deck itself is built from.
 
@@ -56,6 +56,7 @@ table { border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; width: 
 th, td { border-bottom: 0.5pt solid #D9D4C9; padding: 3pt 5pt; vertical-align: top; text-align: left; }
 th { font-family: "Franklin Gothic Medium", Arial, sans-serif; font-weight: normal; border-bottom: 0.75pt solid #15140F; }
 blockquote { margin: 6pt 0; padding-left: 10pt; border-left: 2pt solid #FF4F00; color: #4F4B43; }
+.time { white-space: nowrap; }
 tr, li, img { break-inside: avoid; } img { display: block; max-width: 100%; margin: 6pt 0 10pt; }
 """
 
@@ -78,6 +79,7 @@ def link_fix(body: str, src: Path | None) -> str:
 
 def pdf(title: str, markdown: str, dst: Path, src: Path | None, note: str) -> None:
     body = link_fix(md.render(markdown), src)
+    body = re.sub(r"(\d+:\d\d –) (?=\d+:\d\d)", r"<span class='time'>\1</span> ", body)  # in a narrow column a time range breaks after its dash, never before it
     page = (f"<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'><title>{html.escape(title)}</title><style>{CSS}</style></head><body>"
             f"<p class='src'>Canon · VoyageHack 4.0, Round 2 · {html.escape(note)}</p>{body}</body></html>")
     with tempfile.TemporaryDirectory() as tmp:
@@ -90,9 +92,17 @@ def pdf(title: str, markdown: str, dst: Path, src: Path | None, note: str) -> No
     print(f"  {dst.relative_to(R2)}  {dst.stat().st_size:,} bytes")
 
 
+def for_judges(text: str) -> str:
+    """The document without what stands between <!-- team only --> and <!-- /team only -->, and without the marks that only those notes explain."""
+    text = re.sub(r"<!-- team only -->.*?<!-- /team only -->\s*", "", text, flags=re.S).replace(" *can go* |", " |")
+    left = [n for n in ("team only -->", "*can go*", "**Do not say:**") if n in text]
+    assert not left, f"a note to the team is still in the document: {left}"
+    return text
+
+
 def from_repo(rel: str, dst: str, note: str, drop_title: bool = False) -> None:
     src = ROOT / rel
-    text = src.read_text(encoding="utf-8")
+    text = for_judges(src.read_text(encoding="utf-8"))
     pdf(dst, text, OUT / f"{dst}.pdf", src, f"{note} Source: {rel}, as of {TODAY}.")
 
 
@@ -218,7 +228,7 @@ DOCS = [  # file, source, what it answers, judging point
     ("06 Ablations", None, "What each part is worth, one part taken away at a time.", "Algorithms and technology"),
     ("07 Model index", "reports/models/README.md", "Every model, its truth and its result; Round 1 models kept apart.", "Algorithms and technology"),
     ("08 Data sources and licences", "reports/data-sources.md", "Every data source, its licence and how it is used.", "Feasibility; adoption risk"),
-    ("09 Video script", "submission/round2/VIDEO_SCRIPT.md", "The video's shot list and narration, and what may and may not be said.", "Presentation"),
+    ("09 Video script", "submission/round2/VIDEO_SCRIPT.md", "The video's shot list and narration, and its key terms in plain words.", "Presentation"),
     ("10 Deck check", "submission/round2/qa/check_report.md", "The script check of every number on the slides against its source file.", "Validation"),
     ("13 Market and business case", "docs/market.md", "Why TBO keeps its mapping vendor and runs Canon beside it: what Vervotech and GIATA publish, where Canon differs and where it is weaker, the shadow check, and the business case with the formulas TBO can price.", "Business impact; feasibility"),
 ]
