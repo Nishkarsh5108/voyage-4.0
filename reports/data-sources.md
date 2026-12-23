@@ -53,9 +53,3 @@ Not attempted yet: Hotels-50K and Hotel-ID (images, for Round 2), Trivago RecSys
 
 - **Safe to train a shippable model on**: Overture, OpenStreetMap, Wikidata, Wikivoyage, the 515K reviews, MakeMyTrip, Goibibo. OSM and Wikivoyage carry attribution and share-alike duties for derived databases.
 - **Benchmark only**: Foursquare Location Matching, the Klook crawl, the Viator sample. Models trained on these are reported as research results and are not the shipped artefact.
-
-## Three actions for the team
-
-1. **Accept the Expedia competition rules** with the Kaggle account in use. Two minutes; unblocks ranking.
-2. **Sign up for Viator Basic Access** and, if possible, Hotelbeds evaluation keys. Ask the organisers whether a TBO sightseeing or hotel sandbox exists.
-3. **Label the 400-pair sheet** at `data/processed/city_matcher/label_sheet.csv` (see `reports/models/city_matcher.md`). The matcher's precision is currently measured against keys; a few hundred human labels make the number defensible on a slide.

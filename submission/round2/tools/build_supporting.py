@@ -42,6 +42,9 @@ md = MarkdownIt("commonmark", {"html": False, "linkify": False}).enable("table")
 CSS = """
 @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
 body { font-family: "Franklin Gothic Book", Arial, Helvetica, sans-serif; color: #15140F; font-size: 10.5pt; line-height: 1.42; }
+/* Franklin Gothic Book has no bold cut of its own: without this the browser smears the regular one */
+@font-face { font-family: "Real bold"; src: local("Franklin Gothic Demi"), local("Franklin Gothic Medium"); font-weight: bold; }
+strong, b { font-family: "Real bold", "Franklin Gothic Book", Arial, Helvetica, sans-serif; }
 h1, h2, h3, h4 { font-family: "Franklin Gothic Medium", Arial, Helvetica, sans-serif; font-weight: normal; line-height: 1.2; break-after: avoid; }
 h1 { font-size: 21pt; margin: 0 0 4pt; } h2 { font-size: 14pt; margin: 18pt 0 6pt; border-top: 0.75pt solid #15140F; padding-top: 6pt; }
 h3 { font-size: 12pt; margin: 14pt 0 4pt; } h4 { font-size: 11pt; margin: 12pt 0 4pt; }
@@ -138,7 +141,7 @@ def ablations() -> str:
     for grp in ("without features", "without a reading step"):
         for n, r in P[grp].items():
             L.append(f"| {n} | {r['average_precision']:.3f} | {pts(r['change_points'])} |")
-    L += ["", "Weighing words by rarity and repairing misspellings show no measurable effect on these pairs: say so if asked.", "",
+    L += ["", "Weighing words by rarity and repairing misspellings show no measurable effect on these pairs.", "",
           f"Whole hotels: {R['hotels_checked']:,} hotels, each grouped by models that never saw it (cross-fitting). A join is contradicted when photos or sizes speak against it.", "",
           "| Rules | Joins | Proved by photos | Contradicted | Contradicted share | Range |", "|---|---:|---:|---:|---:|---|"]
     for n, r in R["hotels"].items():

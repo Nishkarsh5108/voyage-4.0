@@ -22,7 +22,7 @@ Need it shorter? Without the three rows marked *can go* it takes about 5 min 10 
 6. **Nothing else on screen:** no editor, no terminal, no credentials.
 7. **Record part by part.** Every part begins on another page, so nobody sees the cut.
 
-In the tables, **Show** is what your hand does and **Say** is what you read out. The bold words are the buzzwords: say them slowly. The table after part 3 explains each one in plain words.
+In the tables, **Show** is what your hand does and **Say** is what you read out. Say the bold words slowly: they are the key terms, and the table after part 3 explains each one in plain words.
 
 ## Part 1. The website: the problem, the method, the proof
 
@@ -64,7 +64,7 @@ In the tables, **Show** is what your hand does and **Say** is what you read out.
 | 5:08 – 5:25 | **Slide 9.** Point at the boxes on the right, then at "40 of 40", then at "Then city by city". | And no **rip and replace**. TBO keeps its mapping vendor, and Canon runs beside it in **shadow mode**, checking every match. We planted 40 bad ones that break a rule. It caught all 40. Then TBO switches it on, city by city. |
 | 5:25 – 5:42 | **Website, click the Canon logo.** Scroll slowly once more, so that the last thing on screen is the city joining up. | Today it's Dubai and Delhi, and the same engine has already matched the world. One hotel, one room, every rate side by side. That's Canon, by Team Hent-AI. The site is live, the code is on GitHub. Go try it. Thank you. |
 
-## The buzzwords in plain words, if someone asks
+## The key terms in plain words
 
 | You say | It means |
 |---|---|
