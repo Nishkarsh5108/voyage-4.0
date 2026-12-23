@@ -147,12 +147,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def _json(self, fn, arg):
         try:
-            self._send(200, json.dumps(fn(arg), ensure_ascii=False).encode(), "application/json; charset=utf-8")
+            code, body = 200, json.dumps(fn(arg), ensure_ascii=False)
         except (KeyError, ValueError) as e:
-            self._send(400, json.dumps({"error": str(e.args[0]) if e.args else "Bad request"}).encode(), "application/json; charset=utf-8")
+            code, body = 400, json.dumps({"error": str(e.args[0]) if e.args else "Bad request"})
         except Exception as e:  # noqa: BLE001  the page shows the sentence, the console the details
             traceback.print_exc()
-            self._send(502, json.dumps({"error": f"That did not work: {type(e).__name__}. The saved search still does."}).encode(), "application/json; charset=utf-8")
+            code, body = 502, json.dumps({"error": f"That did not work: {type(e).__name__}. The saved search still does."})
+        self._send(code, body.encode(), "application/json; charset=utf-8")
 
     def _local(self) -> bool:
         """Only pages opened on this machine under its own address may talk to the server."""
