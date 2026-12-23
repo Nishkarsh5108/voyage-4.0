@@ -89,7 +89,7 @@ Pairs: shared rare photos and stated sizes as truth, held-out hotels. one part t
 | offer text stays in the name | 0.864 | -0.57 (-1.08 to -0.12) |
 | misspelt words are not repaired | 0.869 | -0.07 (-0.26 to +0.16) |
 
-Weighing words by rarity and repairing misspellings show no measurable effect on these pairs: say so if asked.
+Weighing words by rarity and repairing misspellings show no measurable effect on these pairs.
 
 Whole hotels: 3,068 hotels, each grouped by models that never saw it (cross-fitting). A join is contradicted when photos or sizes speak against it.
 
