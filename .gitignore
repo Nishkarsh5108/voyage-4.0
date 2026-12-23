@@ -21,6 +21,8 @@ kaggle/*/output/*
 *.bin
 *.pt
 *.joblib
+# the demo app's charts of Dubai and Delhi, drawn from open data by app/build_charts.py
+!app/static/map/*.bin
 
 # slide renders used only for visual checks
 submission/round1/qa/
