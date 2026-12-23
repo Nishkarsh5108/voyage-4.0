@@ -4,12 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Canon: one hotel, one room, every supplier</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M0 0h16v16H0z' fill='%23ff4f00'/%3E%3C/svg%3E">
+<link rel="preload" href="/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
+<a class="skip" href="#view">Skip to the page</a>
 <header class="top">
-  <a class="logo" href="#/search">Canon</a>
-  <nav>
+  <a class="wordmark" href="#/search"><i></i>Canon</a>
+  <nav aria-label="Pages">
     <a href="#/search" data-tab="search">Search</a>
     <a href="#/check" data-tab="check">How cases are settled</a>
     <a href="#/try" data-tab="try">Try your own names</a>
@@ -17,8 +20,9 @@
   </nav>
   <span class="status" id="status"></span>
 </header>
-<main id="view"></main>
-<aside id="why" class="why" hidden aria-label="Evidence"></aside>
-<script src="app.js"></script>
+<main id="view" tabindex="-1"></main>
+<dialog id="why" class="why" aria-label="Evidence"></dialog>
+<noscript>This demo needs JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
 </body>
 </html>

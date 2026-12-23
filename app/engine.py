@@ -17,7 +17,7 @@ import re
 import threading
 import time
 from collections import defaultdict
-from functools import lru_cache
+from functools import cached_property, lru_cache
 from pathlib import Path
 
 import lightgbm as lgb
@@ -30,13 +30,38 @@ from canon.roomgroup import split_perks
 from canon.rooms import parse_room
 from canon.scale import FEATURES, HotelIndex, veto
 from canon.serve import Catalogue, build_book, to_json
+from web.playground import read_name
 
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = {"dubai": 115936, "delhi": 130443}
+MOST = 70                                                            # suppliers the demo can simulate, TBO included
 # how simulated suppliers write the same terms: (room only, breakfast) in the meal field, or nothing there and everything in the room name
 STYLES = [("Room_Only", "BreakFast"), ("RO", "BB"), ("Without breakfast", "Bed & Breakfast"), None]
 
 _terms = lru_cache(maxsize=None)(terms)
+
+
+_PAX = re.compile(r"(?i)\b(\d)\s?(adts?|ad|pax)\b")
+_LARGE = re.compile(r"(?i)\blarge(?= (?:twin|double|single)(?: sofa)? beds?\b)")
+
+
+@lru_cache(maxsize=50_000)
+def words(name: str, hotel: str) -> list:
+    """Every word of a name as a supplier sent it, with what it says: the room, the version of it (bed, view), the offer, a check, or nothing.
+
+    The reader finds no place for words that the parser rewrites ("2ad" to "2 adults", the "large" of a large twin bed). Such a name is
+    read with those words written out, and every word is put back where it stands in the supplier's text."""
+    T = read_name(name, hotel)["tokens"]
+    if T:
+        return [[t["at"], len(t["raw"]), t["lane"], t["means"]] for t in T]
+    text, where, at = "", [], 0                                      # where[i]: the place in the supplier's text of character i of `text`
+    plain = _LARGE.sub("     ", name)
+    for m in _PAX.finditer(plain):
+        text += plain[at:m.start()] + m[1] + " adults"
+        where += [*range(at, m.start()), m.start(1), m.start(1)] + [m.start(2)] * 5 + [m.end(2) - 1]
+        at = m.end()
+    text, where = text + plain[at:], where + [*range(at, len(plain))]
+    return [[where[t["at"]], where[t["at"] + len(t["raw"]) - 1] + 1 - where[t["at"]], t["lane"], t["means"]] for t in read_name(text, hotel)["tokens"]]
 
 
 def _plain(v) -> str:
@@ -89,6 +114,9 @@ class Engine:
         self.rules = lgb.Booster(model_file=str(G / "model_rules.lgb"))
         self.lock = threading.Lock()
         self.world: dict = {}
+        self.world_pairs = np.empty((0, 4), dtype="<f4")
+        self.many: dict = {}                                         # city -> (the saved answer, what each of the simulated suppliers would answer)
+        self.seen: set = set()                                       # cities whose names have all been looked at once
         self.splits = [(cid, f, new) for cid, f, new in D.get("splits", [])]   # merges undone by the evidence, see scripts/build/room_evidence.py
         self.try_rooms("Warm up", ["Deluxe Room", "DLX KING RM", "Deluxe Suite", "Superior Twin Room"])  # compiles the pair features once
         g = np.random.default_rng(0)
@@ -120,6 +148,29 @@ class Engine:
         t = time.perf_counter()
         res = c.search_city(codes[:hotels], checkin, co, workers=4, adults=adults)
         return {"city": city, "checkin": checkin, "checkout": co, "adults": adults, "hotels_asked": min(hotels, len(codes)), "wall_s": time.perf_counter() - t, "results": res}
+
+    def suppliers(self, city: str):
+        """The saved answer of a city and what all simulated suppliers would answer. The first n of them are exactly what a run with n would give: they are invented one after the other."""
+        if city not in self.many:
+            raise ValueError(f"There is no saved search for {city}. Use a live search.")
+        return self.many[city]
+
+    def invent(self) -> None:
+        """All suppliers of both saved searches, before the first request: a search then only merges, and nothing else runs while the page shows how long that took."""
+        for city in CITIES:
+            res = self.saved(city)
+            if res:
+                self.many[city] = (res, self.simulate(res, MOST))
+        gc.collect()
+        gc.freeze()
+
+    def prepare(self) -> None:
+        """Look at every name of the saved searches once, a supplier at a time, so that the first search does not have to. A search that comes in between only waits for one supplier."""
+        for city, (res, A) in self.many.items():
+            for one in A:
+                with self.lock:
+                    self.cat.merge([one], res["adults"])
+            self.seen.add(city)
 
     @staticmethod
     def answers(res: dict):
@@ -162,9 +213,10 @@ class Engine:
                 by[B.slots[s][0]].add(n)
         return sorted(n for _, ns in sorted(by.items(), key=lambda z: (-len(z[1]), z[0]))[:rooms] for n in ns)
 
-    def merge(self, answers, guests: int = 2) -> tuple[list, float]:
+    def merge(self, answers, guests: int = 2, seen: bool = False) -> tuple[list, float]:
         with self.lock:
-            self.cat.merge(answers, guests)                          # first sight of new names; the second pass is the steady state
+            if not seen:
+                self.cat.merge(answers, guests)                      # first sight of new names; the second pass is the steady state
             t = time.perf_counter()
             cards = self.cat.merge(answers, guests)
             to_json(cards, self.cat)
@@ -181,7 +233,7 @@ class Engine:
         out["split_from"] = next((B.family_titles[new if f == family else f] for c, f, new in self.splits if c == cid and family in (f, new)), "")
         if not v:
             ns = [n for n, s in B.by_name.items() if B.slots[s][0] == family]
-            out["names"], out["parts"] = len(ns), [{"names": ns[:12], "more": max(0, len(ns) - 12), "size": 0, "photos": []}]
+            out["names"], out["parts"] = len(ns), [{"names": ns[:60], "more": max(0, len(ns) - 60), "size": 0, "photos": [], "words": [words(n, self.cat.names.get(cid, "")) for n in ns[:60]]}]
             return out
         out.update(verdict=v["verdict"], names=v["names"], entries=v["entries"], links=v["links"], against=v["against"],
                    inside=[(k, [round(x[0]), x[1]], [round(y[0]), y[1]]) for k, x, y in v["inside"]])
@@ -189,11 +241,14 @@ class Engine:
         for q in v["parts"]:
             for u in q["photos"]:
                 seen[u] += 1
+        top = 12 if len(v["parts"]) > 1 else 60
         for q in v["parts"]:
             ns = sorted(q["names"], key=lambda n: (len(n), n))
             ph = sorted(q["photos"], key=lambda u: (-seen[u], u))[:4]
-            out["parts"].append({"names": ns[:12], "more": max(0, len(ns) - 12), "size": round(q["size"]), "photos": [{"url": u, "shared": seen[u] > 1} for u in ph], "n_photos": len(q["photos"]),
+            out["parts"].append({"names": ns[:top], "more": max(0, len(ns) - top), "size": round(q["size"]), "photos": [{"url": u, "shared": seen[u] > 1} for u in ph], "n_photos": len(q["photos"]),
                                  "facts": self.facts(ns[0])})
+        for q in out["parts"]:
+            q["words"] = [words(n, self.cat.names.get(cid, "")) for n in q["names"]]
         return out
 
     @staticmethod
@@ -232,19 +287,29 @@ class Engine:
                 n[u] += 1
         return min(n, key=lambda u: (-n[u], u)) if n else ""
 
-    def examples(self, n: int = 12) -> dict:
-        """Real groups for each rule that settles a case by itself, the ones with most catalogue entries first."""
-        pick: dict = defaultdict(list)
-        split = {(c, f) for c, f, _ in self.splits} | {(c, new) for c, _, new in self.splits}
-        for cid, H in self.evidence.items():
-            for f, v in H.items():
-                k = "conflict" if (cid, f) in split else v["verdict"] if v["verdict"] != "single" else None
-                if k:
-                    pick[k].append((-v["entries"], cid, f, v))
-        return {k: [{"cid": c, "family": f, "hotel": self.cat.names.get(c, ""), "room": self.cat.books[c].family_titles[f], "names": v["names"], "entries": v["entries"]}
-                    for _, c, f, v in sorted(rows, key=lambda r: r[:3])[:n]] for k, rows in pick.items()}
+    def cases(self) -> dict:
+        """Every group of the catalogue that joins at least two names, by the verdict of its check, and every group that the rule took apart; the ones with most catalogue entries first."""
+        rows = [(v["verdict"], -v["entries"], c, f, v["names"]) for c, H in self.evidence.items() for f, v in H.items() if v["verdict"] != "single"]
+        for c, f, new in self.splits:
+            both = [v for v in (self.evidence.get(c, {}).get(k) for k in (f, new)) if v]
+            rows.append(("conflict", -sum(v["entries"] for v in both), c, f, sum(v["names"] for v in both)))
+        rows.sort()
+        hotels, kinds = {c: i for i, c in enumerate(dict.fromkeys(r[2] for r in rows))}, list(dict.fromkeys(r[0] for r in rows))
+        return {"kinds": kinds, "hotels": [[c, self.cat.names.get(c, "")] for c in hotels], "rows": [[kinds.index(k), hotels[c], f, self.cat.books[c].family_titles[f], n, -e] for k, e, c, f, n in rows]}
 
     # ------------------------------------------------------------------------------------------------ the world, now
+    def world_points(self) -> bytes:
+        """Longitude and latitude of every record of the run, in the order of the file."""
+        return pd.read_parquet(ROOT / "data/processed/world_demo.parquet", columns=["lon", "lat"]).to_numpy(dtype="<f4").tobytes()
+
+    @cached_property
+    def world_parts(self) -> dict:
+        """The two sources of the run. The file holds all of OpenStreetMap that was loaded and one part of Overture, so records of both meet only in that part: `frame` is its west, south, east and north (the records on Pacific islands aside)."""
+        D = pd.read_parquet(ROOT / "data/processed/world_demo.parquet", columns=["source", "lon", "lat"])
+        o = D[D["source"] == 0]
+        near = o[o["lon"] > o["lon"].quantile(.03) - 15]
+        return {"overture": len(o), "osm": len(D) - len(o), "frame": [round(float(x), 2) for x in (near["lon"].min(), near["lat"].quantile(.002), near["lon"].max(), near["lat"].max())]}
+
     def world_start(self) -> dict:
         """Match every real hotel record of the demo file from nothing, in the background. world() tells how far it is."""
         with self.lock:
@@ -294,6 +359,8 @@ class Engine:
             lab, _ = I.cluster(C, np.where(yes & kept, z, 0).astype("float32"), 1e-6)
             done("Held back risky merges and joined the rest", "")
             good, before = (yes & kept & cross).nonzero()[0], first & kept & cross
+            order = good[np.argsort(~before[good], kind="stable")]           # the first model's joins, then the ones only the second look found
+            self.world_pairs = np.c_[I.lon[C["a"][order]], I.lat[C["a"][order]], I.lon[C["b"][order]], I.lat[C["b"][order]]].astype("<f4")
             if R is not None:
                 won = [k for k in good if not before[k]]
                 row = dict(zip(has.tolist(), where.tolist()))
@@ -318,6 +385,6 @@ class Engine:
         for n in names:
             f, v = B.slots[B.by_name[n.lower()]]
             m, c = terms(n)
-            rooms[f][v].append({"name": n, "facts": self.facts(n), "plan": [m or NO_MEALS, c or NO_CANCEL]})
+            rooms[f][v].append({"name": n, "words": words(n, hotel), "facts": self.facts(n), "plan": [m or NO_MEALS, c or NO_CANCEL]})
         return {"ms": ms, "names": len(names), "rooms": [{"room": B.family_titles[f], "versions": [{"version": v, "names": x} for v, x in vs.items()]}
                                                          for f, vs in sorted(rooms.items(), key=lambda z: (B.family_titles[z[0]].endswith("not stated"), z[0]))]}

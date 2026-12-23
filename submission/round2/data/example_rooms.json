@@ -1,5 +1,5 @@
 {
- "source": "app/static/app.js SAMPLE, grouped by app.engine.Engine.try_rooms with data/processed/room_group (model in use)",
+ "source": "app/static/js/try.js SAMPLE, grouped by app.engine.Engine.try_rooms with data/processed/room_group (model in use)",
  "invented": true,
  "hotel": "Pearl Beach Hotel",
  "stop": 0.7,

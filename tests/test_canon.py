@@ -301,8 +301,21 @@ def test_the_simulation_does_not_feed_on_itself():
     first = E.simulate(res, 40)
     cards = E.cat.merge(first)
     assert E.simulate(res, 40) == first                                                     # the names the first search brought are not sold again
+    assert E.simulate(res, 12) == first[:12]                                                # so the demo's slider can add suppliers to the ones already on the page
     offers = [(cancel, r) for _, _, rooms in cards for _, _, plans, _ in rooms for (_, cancel), os in plans for _, _, r in os]
     assert len(offers) > 60 and all(bool(r[5]) == (cancel == "Free cancellation") for cancel, r in offers)
+
+
+def test_the_demo_colours_the_words_a_supplier_sent():
+    from app.engine import words
+    name = "Standard Room with Double or Twin Bed - 2AD | 2Pax"                              # the parser writes "2AD" out, the page shows it as it came
+    lanes = {name[a:a + n]: lane for a, n, lane, _ in words(name, "Pearl Hotel")}
+    assert lanes["Standard"] == "room" and lanes["Double"] == lanes["Twin"] == "version" and lanes["AD"] == "check"
+    for x in (name, "Deluxe Room, 1 Large Twin Bed, City View", "STD DBL RM CITY VIEW - BB - NRF", "Pearl Hotel Suite", "Room", "???", ""):
+        end = 0
+        for a, n, _, _ in words(x, "Pearl Hotel"):
+            assert end <= a and n > 0 and a + n <= len(x)                                   # inside the name, one after the other
+            end = a + n
 
 
 def test_a_hotel_without_rooms_is_left_out():
