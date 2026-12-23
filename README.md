@@ -23,14 +23,18 @@ The Round 2 submission (deck, video script, supporting documents and the scripts
 .venv\Scripts\python.exe -X utf8 app\server.py
 ```
 
-Open http://127.0.0.1:8770/. The server only answers on this computer. It starts in about 15 seconds.
+Open http://127.0.0.1:8770/. The server only answers on this computer. It starts in about 20 seconds.
 
 | Tab | What to try |
 |---|---|
-| **Search** | A saved or live search on TBO's staging API. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel: each room category once, under it one line per rate plan (meals and cancellation) with the best price; pick a bed or view, open a line to see every supplier, or switch to what the suppliers sent |
-| **How cases are settled** | Every room group has a verdict from photos and stated sizes, and a fixed rule acts on it: nothing waits for a person. The model groups by names and sees neither photos nor sizes; while grouping, sizes may only forbid a merge. Press "Look at the evidence" |
+| **Search** | A saved or live search on TBO's staging API. The city is a chart: every hotel stands on it as its cheapest price, and once in the list beside it. Drag the slider up to 70 suppliers: the extra ones are simulated, their hotels and room names are real. Open a hotel: on the left what the suppliers sent, on the right each room category once, under it one line per rate plan (meals and cancellation) with the best price; pick a bed or view, or open a line to see every supplier |
+| **How cases are settled** | Every room group has a verdict from photos and stated sizes, and a fixed rule acts on it: nothing waits for a person. The model groups by names and sees neither photos nor sizes; while grouping, sizes may only forbid a merge. Every square on the page is one room: click it to see the evidence |
 | **Try your own names** | Paste room names. Canon groups them by category, then by meals and cancellation, and shows which word gave which fact |
-| **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine, and see which matches only the second look finds. Our language model read the uncertain pairs beforehand, the run looks its answers up. Below are the benchmarks |
+| **Scale and accuracy** | Press Start to match 905,000 real hotel records on your own machine. The matches light up on the map, in amber where only the second look found them. Our language model read the uncertain pairs beforehand, the run looks its answers up. Below are the benchmarks |
+
+![The tab Try your own names: 21 supplier names on the left, a thread from each one to its room and rate plan on the right](submission/round2/figures/app_try_full.png)
+
+![The tab Scale and accuracy after a run: the matches between OpenStreetMap and Overture Maps, from Florida to Peru. Map data © OpenStreetMap contributors and Overture Maps](submission/round2/figures/app_world.png)
 
 The app needs `data/`, which is not in the repository because it holds TBO's catalogue. With access to TBO's staging API (credentials file as described
 in [canon/tbo.py](canon/tbo.py)), rebuild it in this order:
@@ -60,7 +64,7 @@ python -X utf8 scripts/build/world_second_look.py --data data/raw/global   # the
 | Folder | What it is |
 |---|---|
 | `canon/` | The library. Round 2: `scale.py` (hotels), `address.py` (what addresses say about a pair), `pair_llm.py` (the second look at uncertain hotel pairs), `rooms.py` (reads a room name), `roomgroup.py` (groups a hotel's names), `plans.py` (rate plans: meals and cancellation), `verify.py` (evidence), `serve.py` (search time), `tbo.py` (read-only API client) |
-| `app/` | The Round 2 demo app |
+| `app/` | The Round 2 demo app. `build_charts.py` draws its charts of Dubai and Delhi from open data |
 | `scripts/` | Downloads, builds, training, reports |
 | `kaggle/` | The runs that need more memory or a GPU than the laptop has |
 | `reports/` | Results, generated from the runs |
@@ -163,8 +167,8 @@ The AI judges in [reports/round2_results.md](reports/round2_results.md) were use
 
 | Data | Licence | Use |
 |---|---|---|
-| Overture Maps Places | CDLA-Permissive-2.0 | Training and testing the hotel model; the world-scale run |
-| OpenStreetMap | ODbL, © OpenStreetMap contributors | Training and testing the hotel model; the website's map of Dubai |
+| Overture Maps Places | CDLA-Permissive-2.0 | Training and testing the hotel model; the world-scale run; the demo app's charts |
+| OpenStreetMap | ODbL, © OpenStreetMap contributors | Training and testing the hotel model; the website's map of Dubai; the demo app's chart of Dubai |
 | Wikidata | CC0 | Website and Round 1 |
 | Wikivoyage | CC BY-SA | Website and Round 1 |
 | TBO's staging catalogue and searches | Given to hackathon teams by TBO | The demo app and the TBO results. Not in this repository |

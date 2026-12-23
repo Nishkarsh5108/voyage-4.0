@@ -53,7 +53,7 @@ table { border-collapse: collapse; margin: 6pt 0 10pt; font-size: 9.5pt; width: 
 th, td { border-bottom: 0.5pt solid #D9D4C9; padding: 3pt 5pt; vertical-align: top; text-align: left; }
 th { font-family: "Franklin Gothic Medium", Arial, sans-serif; font-weight: normal; border-bottom: 0.75pt solid #15140F; }
 blockquote { margin: 6pt 0; padding-left: 10pt; border-left: 2pt solid #FF4F00; color: #4F4B43; }
-tr, li { break-inside: avoid; }
+tr, li, img { break-inside: avoid; } img { display: block; max-width: 100%; margin: 6pt 0 10pt; }
 """
 
 
@@ -69,7 +69,8 @@ def link_fix(body: str, src: Path | None) -> str:
         except ValueError:
             return m.group(0)
         return f'href="{REPO}{rel}"'
-    return re.sub(r'href="([^"]+)"', fix, body)
+    body = re.sub(r'href="([^"]+)"', fix, body)
+    return body if src is None else re.sub(r'(<img src=")(?!https?:|file:)([^"]+)"', lambda m: f'{m[1]}{(src.parent / m[2]).resolve().as_uri()}"', body)  # pictures are read from the disk
 
 
 def pdf(title: str, markdown: str, dst: Path, src: Path | None, note: str) -> None:

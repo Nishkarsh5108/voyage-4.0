@@ -580,7 +580,7 @@ No revenue, conversion or saving is claimed, because none is measured. What TBO 
 | RapidFuzz | fast string similarity | the string baselines and the cheap control |
 | scikit-learn | standard machine-learning helpers | metrics and the logistic-regression baseline |
 | PyTorch, Hugging Face Transformers, PEFT | deep learning | training and running the language models; LoRA comes from PEFT |
-| pytest | runs automated tests | the 130 tests |
+| pytest | runs automated tests | the 131 tests |
 | PptxGenJS (Node.js) | builds PowerPoint files from code | the Round 2 deck |
 | Pyodide | Python compiled to run inside a web browser | the website's try-it box runs Canon's own room code in the visitor's browser |
 | Vercel | hosting for static websites | publishes the website on every push to `main` |
@@ -608,12 +608,12 @@ Kaggle runs notebooks ("kernels") on its own machines. Canon's kernels are built
 
 [`app/`](../app/) is a small web server that runs on the user's own computer and answers only there, at http://127.0.0.1:8770/. It has four tabs:
 
-- **Search**: a saved or live TBO search, with a slider up to 70 suppliers (the extra ones simulated). Each room category appears once, with one line per rate plan.
-- **How cases are settled**: the verdict for every room group and the evidence behind it.
+- **Search**: a saved or live TBO search on a chart of the city, where every hotel stands as its cheapest price, with a slider up to 70 suppliers (the extra ones simulated). A hotel's page shows what the suppliers sent on the left and each room category once on the right, with one line per rate plan and a thread from every offer to its line.
+- **How cases are settled**: the verdict for every room group, one square per room, and the evidence behind each.
 - **Try your own names**: paste room names and see them read and grouped.
-- **Scale and accuracy**: press Start to match 905,000 real open hotel records on your own machine.
+- **Scale and accuracy**: press Start to match 905,000 real open hotel records on your own machine and watch the matches light up on the map. Below it are the benchmarks.
 
-It needs `data/`, which holds TBO's catalogue and is not in the repository. It can only read from TBO: nothing in it can book.
+It needs `data/`, which holds TBO's catalogue and is not in the repository. It can only read from TBO: nothing in it can book. The charts of Dubai and Delhi are in `app/static/map/`; `app/build_charts.py` draws them from OpenStreetMap and Overture Maps.
 
 ### 12.6 The website
 
@@ -621,7 +621,7 @@ https://voyage-story-demo.vercel.app tells the story in six sections: Dubai's du
 
 ### 12.7 Tests and reproducibility
 
-- `python -m pytest -q tests` runs 130 tests covering the hotel matcher, the address and chain rules, the room parser and grouping, the evidence rules, rate plans, the search-time merge, stable IDs and the shadow check. They need no data.
+- `python -m pytest -q tests` runs 131 tests covering the hotel matcher, the address and chain rules, the room parser and grouping, the evidence rules, rate plans, the search-time merge, stable IDs and the shadow check. They need no data.
 - Reports are generated from the result files ([scripts/figures/round2_report.py](../scripts/figures/round2_report.py)), the website copies its numbers from them, and the deck reads every number from them through one register that a checker reads again.
 - [scripts/twice.py](../scripts/twice.py) runs a build twice and accepts its output only when both runs agree, which guards against silent memory errors on a faulty machine. That only works with deterministic code, so LightGBM runs in deterministic mode and sorts are stable.
 
