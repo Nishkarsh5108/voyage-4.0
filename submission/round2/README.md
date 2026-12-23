@@ -7,7 +7,7 @@ VoyageHack 4.0, Multi-Supplier Optimization, "Prototype Submission Round" (close
 | Field | File |
 |---|---|
 | Presentation (pdf or pptx) | [Canon_Round2.pdf](Canon_Round2.pdf) (fonts embedded), or [Canon_Round2.pptx](Canon_Round2.pptx) |
-| Video (mp4, optional) | Recorded from [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md). It shows TBO's hotel names and photos, so it is uploaded to Unstop only and never committed (`.gitignore`) |
+| Video (mp4, optional) | Recorded from [VIDEO_SCRIPT.md](VIDEO_SCRIPT.md): the website for the problem, the method and the proof, then the app, then the business case; slides 2, 8 and 9 come in for their numbers. It shows TBO's hotel names and photos, so it is uploaded to Unstop only and never committed (`.gitignore`) |
 | GitHub URL | https://github.com/Nishkarsh5108/voyage-4.0 |
 | Supporting documents (zip) | [Canon_Round2_supporting.zip](Canon_Round2_supporting.zip): the folder [supporting/](supporting/), index first |
 | Problem statement | Multi-Supplier Optimization |
@@ -63,9 +63,10 @@ Status is shown by form on every slide: solid = measured on real data, hatched =
 |---|---|
 | [CLAIMS.md](CLAIMS.md) | Written before any slide: the claims ledger, what may be said and with which qualifier |
 | [tools/build_deck.js](tools/build_deck.js) | Builds the deck with the Round 1 toolchain (pptxgenjs from `scripts/deck/`). Every number is read from a result file through one register; the generator stops if a key is missing, if a text holds a number that was not registered for its slide, if any text is below 10.5 pt, or if a text could overflow its box with substituted fonts. Writes [data/deck_numbers.json](data/deck_numbers.json) |
-| [tools/check_deck.py](tools/check_deck.py) | Reads every source again, checks each number as formatted, then reads the rendered PDF: every number on every page must be a registered one, and every registered one must be there. Also checks notes, sizes and fonts, and that every number in the video script is a number of the deck. Report: [qa/check_report.md](qa/check_report.md) |
+| [tools/check_deck.py](tools/check_deck.py) | Reads every source again, checks each number as formatted, then reads the rendered PDF: every number on every page must be a registered one, and every registered one must be there. Also checks notes, sizes and fonts, and that every number spoken in the video script is a number of the deck, the website or the app. Report: [qa/check_report.md](qa/check_report.md) |
 | [tools/example_rooms.py](tools/example_rooms.py) | The demo app's invented hotel, grouped by the room model in use (slide 5): [data/example_rooms.json](data/example_rooms.json) |
 | [tools/tbo_counts.py](tools/tbo_counts.py) | How TBO's Dubai room entries spread over hotels, as counts only (slide 2): [data/tbo_room_counts.json](data/tbo_room_counts.json) |
+| [tools/app_counts.py](tools/app_counts.py) | What the demo app shows in the video, as counts only, from the app's own functions: [data/app_counts.json](data/app_counts.json) |
 | [tools/build_supporting.py](tools/build_supporting.py) | Renders the supporting documents to PDF from their Markdown with headless Edge (or any Chromium named in `CANON_BROWSER`), writes the ablations page and the test report, the claims register (xlsx) and the ZIP |
 | [tools/dubai_map.py](tools/dubai_map.py) | The cover's map: Dubai's open lodging records from the website's own data, orange where Canon joins records into one hotel. Writes [figures/dubai_records.png](figures/dubai_records.png) and its counts, [data/dubai_map.json](data/dubai_map.json). Open data only |
 | [figures/](figures/) | The cover's map, and an app screenshot ("Try your own names": invented names only) that the deck no longer uses |
@@ -84,7 +85,7 @@ powershell -ExecutionPolicy Bypass -File scripts\deck\render.ps1 -Deck <full pat
 `python submission/round2/tools/dubai_map.py` redraws the cover's map from `web/static/data/landing.json`.
 
 Without PowerPoint, LibreOffice renders the PDF: `soffice --headless --convert-to pdf Canon_Round2.pptx`. Map Franklin Gothic Book and Medium to Libre Franklin (400 and 600) and Consolas to a monospaced font in fontconfig first, or LibreOffice falls back to a font of other widths. The generator measures text 8 % wider than Arial, so Libre Franklin fits. The current `Canon_Round2.pdf` was made this way; `check_deck.py` passes on it.
-The two data scripts read TBO's catalogue and the room model from `data/` (local only); run them through `scripts/twice.py` as their docstrings say.
+The three data scripts (`app_counts.py`, `example_rooms.py`, `tbo_counts.py`) read TBO's catalogue and the models from `data/` (local only); run them through `scripts/twice.py` as their docstrings say.
 
 ## Supporting documents
 
