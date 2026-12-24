@@ -1,12 +1,12 @@
 // Type or paste names; every line finds its room while you type.
-import { $, $$, api, calm, coloured, esc, fail, fitCanvas, LANES, lerp, loop, ms, plural } from "./base.js";
+import { $, $$, api, APP, calm, coloured, esc, fail, fitCanvas, LANES, lerp, loop, ms, plural } from "./base.js";
 
 const SAMPLE = ["Executive Suite with Breakfast", "EXEC STE - BB - NRF", "Executive Suite without breakfast", "Executive Suite (Refundable)", "STANDARD", "STNDRD", "STD", "Standard Room, 1 King Bed", "STD DBL RM CITY VIEW - BB - NRF", "Superior Twin Room", "SUP TWN RM W/ BREAKFAST", "SUPERIER ROOM, 2 TWIN BEDS, NON SMOKING", "Deluxe Room Sea View", "DLX KING SV",
   "Deluxe Suite", "One Bedroom Suite", "1 BR STE KING", "Two Bedroom Suite", "2BR Suite, Sea View", "Run of House", "Room"].join("\n");
 const HOTEL = "Pearl Beach Hotel", NO_BED = "bed and view not stated", LH = 29, kept = { hotel: HOTEL, names: SAMPLE };   // submission/round2/tools/example_rooms.py reads SAMPLE and HOTEL
 
 export function tryPage(view) {
-  view.innerHTML = `<article class="bench"><header class="head"><h1>Try your own names</h1><div><p>Paste room names from any suppliers, one per line. Canon reads them, groups them by category and then by meals and cancellation, and shows which word gave which fact.</p></div></header>
+  view.innerHTML = `<article class="bench"><header class="head"><h1>Try your own names</h1><div><p>Paste room names from any suppliers, one per line. Canon reads them, groups them by category and then by meals and cancellation, and shows which word gave which fact.</p>${APP.open ? `<p>Here the rules work alone, as they do for a name that is new in a search. What you type stays on this computer.</p>` : ""}</div></header>
   <div class="desk"><canvas aria-hidden="true"></canvas>
     <div class="in"><label class="own">Hotel name <small>(its own words are ignored in room names)</small><input name="hotel" value="${esc(kept.hotel)}"></label>
       <div class="pad"><div class="ghost" aria-hidden="true"></div><textarea spellcheck="false" wrap="off" aria-label="Room names, one per line">${esc(kept.names)}</textarea></div>

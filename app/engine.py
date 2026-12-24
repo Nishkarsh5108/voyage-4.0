@@ -17,60 +17,21 @@ import re
 import threading
 import time
 from collections import defaultdict
-from functools import cached_property, lru_cache
+from functools import cached_property
 from pathlib import Path
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 
+from app.core import MOST, STYLES, Core, _terms, words
 from canon.pair_llm import answers, in_band
 from canon.plans import NO_CANCEL, NO_MEALS, terms
-from canon.roomgroup import split_perks
-from canon.rooms import parse_room
 from canon.scale import FEATURES, HotelIndex, veto
-from canon.serve import Catalogue, build_book, to_json
-from web.playground import read_name
+from canon.serve import Catalogue, build_book
 
 ROOT = Path(__file__).resolve().parents[1]
 CITIES = {"dubai": 115936, "delhi": 130443}
-MOST = 70                                                            # suppliers the demo can simulate, TBO included
-# how simulated suppliers write the same terms: (room only, breakfast) in the meal field, or nothing there and everything in the room name
-STYLES = [("Room_Only", "BreakFast"), ("RO", "BB"), ("Without breakfast", "Bed & Breakfast"), None]
-
-_terms = lru_cache(maxsize=None)(terms)
-
-
-_PAX = re.compile(r"(?i)\b(\d)\s?(adts?|ad|pax)\b")
-_LARGE = re.compile(r"(?i)\blarge(?= (?:twin|double|single)(?: sofa)? beds?\b)")
-
-
-@lru_cache(maxsize=50_000)
-def words(name: str, hotel: str) -> list:
-    """Every word of a name as a supplier sent it, with what it says: the room, the version of it (bed, view), the offer, a check, or nothing.
-
-    The reader finds no place for words that the parser rewrites ("2ad" to "2 adults", the "large" of a large twin bed). Such a name is
-    read with those words written out, and every word is put back where it stands in the supplier's text."""
-    T = read_name(name, hotel)["tokens"]
-    if T:
-        return [[t["at"], len(t["raw"]), t["lane"], t["means"]] for t in T]
-    text, where, at = "", [], 0                                      # where[i]: the place in the supplier's text of character i of `text`
-    plain = _LARGE.sub("     ", name)
-    for m in _PAX.finditer(plain):
-        text += plain[at:m.start()] + m[1] + " adults"
-        where += [*range(at, m.start()), m.start(1), m.start(1)] + [m.start(2)] * 5 + [m.end(2) - 1]
-        at = m.end()
-    text, where = text + plain[at:], where + [*range(at, len(plain))]
-    return [[where[t["at"]], where[t["at"] + len(t["raw"]) - 1] + 1 - where[t["at"]], t["lane"], t["means"]] for t in read_name(text, hotel)["tokens"]]
-
-
-def _plain(v) -> str:
-    """A parsed value as a person would write it."""
-    if isinstance(v, bool):
-        return "yes" if v else "no"
-    if isinstance(v, (list, tuple, set)):
-        return ", ".join(_plain(x) for x in v)
-    return {"BB": "breakfast", "RO": "room only", "HB": "half board", "FB": "full board", "AI": "all inclusive", "partial": "partly"}.get(str(v), str(v).replace("_", " ").replace("+", " and "))
 
 
 def free_until(room: dict) -> str:
@@ -86,7 +47,7 @@ def _jl(p):
         return json.load(fh)
 
 
-class Engine:
+class Engine(Core):
     def __init__(self):
         t = time.time()
         D = pickle.load(open(ROOT / "data/processed/room_books.pkl", "rb"))
@@ -127,11 +88,8 @@ class Engine:
         gc.freeze()                                                  # the tables never change shape: keep the collector from walking them during a search
         self.loaded_s = round(time.time() - t, 1)
 
-    def remember(self) -> None:
-        """What TBO's catalogue lists, kept before the first search. The dictionaries take in every name a search brings, invented ones too, so the
-        simulation and the counts must not read them later: it would sell its own inventions again, and one search would differ from the next."""
-        self.listed = {cid: len(B.by_name) for cid, B in self.cat.books.items()}
-        self.sold = {cid: self._sold(cid) for cid in self.cat.books}
+    def status(self) -> dict:
+        return {"hotels": len(self.hotels), "pinned": sum(1 for h in self.hotels.values() if h["lat"] or h["lon"]), "canonical": len(self.codes), "names": sum(self.listed.values()), "loaded_s": self.loaded_s}
 
     # ------------------------------------------------------------------------------------------------ search
     def saved(self, city: str):
@@ -149,11 +107,16 @@ class Engine:
         res = c.search_city(codes[:hotels], checkin, co, workers=4, adults=adults)
         return {"city": city, "checkin": checkin, "checkout": co, "adults": adults, "hotels_asked": min(hotels, len(codes)), "wall_s": time.perf_counter() - t, "results": res}
 
-    def suppliers(self, city: str):
-        """The saved answer of a city and what all simulated suppliers would answer. The first n of them are exactly what a run with n would give: they are invented one after the other."""
+    def suppliers(self, city: str, n: int = MOST):
+        """The saved answer of a city and what TBO and n - 1 simulated suppliers would answer. The first n are the same whatever n is: they are invented one after the other."""
         if city not in self.many:
             raise ValueError(f"There is no saved search for {city}. Use a live search.")
-        return self.many[city]
+        res, every = self.many[city]
+        return res, every[:n]
+
+    def feeds(self, city: str) -> list:
+        """How many hotels and offers each supplier sends."""
+        return [[len(hs), sum(len(rs) for _, rs in hs)] for _, hs in self.suppliers(city)[1]]
 
     def invent(self) -> None:
         """All suppliers of both saved searches, before the first request: a search then only merges, and nothing else runs while the page shows how long that took."""
@@ -204,69 +167,6 @@ class Engine:
             out.append((sup, hs))
         return out
 
-    def _sold(self, cid, rooms: int = 8) -> list:
-        """Names of the hotel's main rooms: the `rooms` room types that TBO's catalogue lists under the most names."""
-        B = self.cat.books[cid]
-        by = defaultdict(set)
-        for n, s in B.by_name.items():
-            if not B.family_titles[B.slots[s][0]].endswith("type not stated"):
-                by[B.slots[s][0]].add(n)
-        return sorted(n for _, ns in sorted(by.items(), key=lambda z: (-len(z[1]), z[0]))[:rooms] for n in ns)
-
-    def merge(self, answers, guests: int = 2, seen: bool = False) -> tuple[list, float, float | None]:
-        """The cards of one search, how long the merge took, and how long it took the first time if the search may bring new room names: the rules read
-        a new name once. The garbage collector waits until the merge is done, as in scripts/train/serve_benchmark.py."""
-        def once():
-            t = time.perf_counter()
-            cards = self.cat.merge(answers, guests)
-            to_json(cards, self.cat)
-            return cards, 1000 * (time.perf_counter() - t)
-        with self.lock:
-            gc.disable()
-            try:
-                first = None if seen else once()[1]
-                return *once(), first
-            finally:
-                gc.enable()
-
-    # ------------------------------------------------------------------------------------------------ evidence
-    def room_evidence(self, cid, family: int) -> dict:
-        v = self.evidence.get(cid, {}).get(family)
-        B = self.cat.books.get(cid)
-        if B is None or family >= len(B.family_titles):
-            return {}
-        title = B.family_titles[family]
-        out = {"title": title, "verdict": "vague" if title.endswith("type not stated") else "unseen", "names": 0, "parts": [], "links": [], "against": [], "inside": []}
-        out["split_from"] = next((B.family_titles[new if f == family else f] for c, f, new in self.splits if c == cid and family in (f, new)), "")
-        if not v:
-            ns = [n for n, s in B.by_name.items() if B.slots[s][0] == family]
-            out["names"], out["parts"] = len(ns), [{"names": ns[:60], "more": max(0, len(ns) - 60), "size": 0, "photos": [], "words": [words(n, self.cat.names.get(cid, "")) for n in ns[:60]]}]
-            return out
-        out.update(verdict=v["verdict"], names=v["names"], entries=v["entries"], links=v["links"], against=v["against"],
-                   inside=[(k, [round(x[0]), x[1]], [round(y[0]), y[1]]) for k, x, y in v["inside"]])
-        seen = defaultdict(int)
-        for q in v["parts"]:
-            for u in q["photos"]:
-                seen[u] += 1
-        top = 12 if len(v["parts"]) > 1 else 60
-        for q in v["parts"]:
-            ns = sorted(q["names"], key=lambda n: (len(n), n))
-            ph = sorted(q["photos"], key=lambda u: (-seen[u], u))[:4]
-            out["parts"].append({"names": ns[:top], "more": max(0, len(ns) - top), "size": round(q["size"]), "photos": [{"url": u, "shared": seen[u] > 1} for u in ph], "n_photos": len(q["photos"]),
-                                 "facts": self.facts(ns[0])})
-        for q in out["parts"]:
-            q["words"] = [words(n, self.cat.names.get(cid, "")) for n in q["names"]]
-        return out
-
-    @staticmethod
-    def facts(name: str) -> list:
-        """Which words of a supplier's name gave which fact: the parser's own trace."""
-        core, perks = split_perks(name)
-        tr: list = []
-        parse_room(core, tr)
-        hits = [{"words": h["matched"], "fact": h["attr"].replace("_", " "), "value": _plain(h["value"])} for h in tr if h.get("matched")]
-        return hits + [{"words": x, "fact": "offer text", "value": "set aside"} for x in perks]
-
     def hotel_evidence(self, cid) -> dict:
         cs = self.codes.get(cid, [])
         out = {"codes": [{"code": f"TBO code {i + 1}", **{k: self.hotels[c][k] for k in ("name", "address", "lat", "lon", "phone", "web")}} for i, c in enumerate(cs)], "pairs": []}
@@ -276,33 +176,6 @@ class Engine:
             out["pairs"] = [{"a": ix[r.code_a], "b": ix[r.code_b], "metres": round(float(r.dist_m)), "p": round(float(r.p), 3), "check": "agrees" if r.agree else "differs" if r.deny else "none"}
                             for r in P.itertuples()]
         return out
-
-    def sizes(self, cid, family: int) -> list:
-        """The stated sizes of a category as [smallest, largest] in square feet; empty when nobody states one."""
-        v = self.evidence.get(cid, {}).get(family)
-        if not v:
-            return []
-        z = [q["size"] for q in v["parts"] if q["size"]] + [x[0] for _, lo, hi in v["inside"] for x in (lo, hi)]
-        return [round(min(z)), round(max(z))] if z else []
-
-    def photo(self, cid, family: int) -> str:
-        """A photo that only this category carries (hotel-wide pictures were left out when the evidence was built)."""
-        v = self.evidence.get(cid, {}).get(family)
-        n = defaultdict(int)
-        for q in v["parts"] if v else ():
-            for u in q["photos"]:
-                n[u] += 1
-        return min(n, key=lambda u: (-n[u], u)) if n else ""
-
-    def cases(self) -> dict:
-        """Every group of the catalogue that joins at least two names, by the verdict of its check, and every group that the rule took apart; the ones with most catalogue entries first."""
-        rows = [(v["verdict"], -v["entries"], c, f, v["names"]) for c, H in self.evidence.items() for f, v in H.items() if v["verdict"] != "single"]
-        for c, f, new in self.splits:
-            both = [v for v in (self.evidence.get(c, {}).get(k) for k in (f, new)) if v]
-            rows.append(("conflict", -sum(v["entries"] for v in both), c, f, sum(v["names"] for v in both)))
-        rows.sort()
-        hotels, kinds = {c: i for i, c in enumerate(dict.fromkeys(r[2] for r in rows))}, list(dict.fromkeys(r[0] for r in rows))
-        return {"kinds": kinds, "hotels": [[c, self.cat.names.get(c, "")] for c in hotels], "rows": [[kinds.index(k), hotels[c], f, self.cat.books[c].family_titles[f], n, -e] for k, e, c, f, n in rows]}
 
     # ------------------------------------------------------------------------------------------------ the world, now
     def world_points(self) -> bytes:

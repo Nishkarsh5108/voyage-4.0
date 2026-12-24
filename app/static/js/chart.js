@@ -229,7 +229,9 @@ export class Chart {
     this.ground();
     this.place();
     const c = this.ctx, { w, h } = this;
-    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, w, h);
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.c2.width, this.c2.height);
+    if (this.gl) c.drawImage(this.c1, 0, 0);                                        // the ground is copied, not laid under: without a graphics card browsers cut holes into a WebGL layer that lies under opaque boxes
+    c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const pouring = this.t <= 1, lit = pouring ? smooth((this.t - .62) / .38) : 1, dots = pouring ? ease((this.t - .12) / .7) : 1, rate = 1 - Math.exp(-dt / 90);
     let fading = false;
     c.font = FONT; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "round";

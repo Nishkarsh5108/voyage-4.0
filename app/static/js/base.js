@@ -19,8 +19,14 @@ export const dayShort = d => new Date(d + "T00:00:00").toLocaleDateString("en-GB
 export const size = z => !z.length ? "" : z[0] === z[1] ? `${n0(z[0])} sq ft (${n0(z[0] * .0929)} m²)` : `${n0(z[0])} to ${n0(z[1])} sq ft`;
 export const stars = k => k ? `<span class="stars" role="img" aria-label="${k} star${k > 1 ? "s" : ""}">${"★".repeat(k)}</span>` : "";
 
+/** The website has no server: there the same Python runs inside the page (browser.js). app/server.py serves these pages at "/", the website at "/demo/". */
+export const HOSTED = /\/demo(\/|$)/.test(location.pathname);
+/** open: real hotels from open data, invented suppliers, rooms and prices (app/open_engine.py). Otherwise TBO's catalogue. */
+export const APP = { open: HOSTED };
+
 const ask = (path, o) => fetch(path, o).catch(() => { throw new Error("The app's server does not answer. Start it again with app\\server.py, then reload this page."); });
 export async function api(path, body) {
+  if (HOSTED) return (await import("./browser.js")).ask(path, body);
   const r = await ask(path, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : undefined), j = await r.json();
   if (!r.ok) throw new Error(j.error || "The server did not answer.");
   return j;

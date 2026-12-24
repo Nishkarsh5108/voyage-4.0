@@ -21,8 +21,9 @@ kaggle/*/output/*
 *.bin
 *.pt
 *.joblib
-# the demo app's charts of Dubai and Delhi, drawn from open data by app/build_charts.py
+# the demo app's charts of Dubai and Delhi, drawn from open data by app/build_charts.py, and the website's copy
 !app/static/map/*.bin
+!web/static/demo/map/*.bin
 
 # slide renders used only for visual checks
 submission/round1/qa/
@@ -37,7 +38,7 @@ kaggle/scale/output/
 # separate environment for the language-model judge (peft, newer torch); .venv stays without torch
 .venv-llm/
 
-# Round 2: the video shows TBO hotel names and photos, so it is not published here; the font-substitution renders are rebuilt on demand
+# Round 2: videos are too large for the repository (the README links to the video); the font-substitution renders are rebuilt on demand
 *.mp4
 submission/round2/upload/
 submission/round2/qa_fonts/

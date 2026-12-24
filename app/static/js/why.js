@@ -1,5 +1,5 @@
 // The evidence sheet: why these names are one room, why these codes are one hotel.
-import { $, $$, api, coloured, esc, fail, LANES, mark, n0, pct, plural, VERDICT } from "./base.js";
+import { $, $$, api, APP, coloured, esc, fail, LANES, mark, n0, pct, plural, VERDICT } from "./base.js";
 
 const box = $("#why");
 export function closeWhy() { if (box.open) box.close(); }
@@ -59,8 +59,9 @@ export async function openWhy(cid, family, hotel) {
 export function hotelWhy(h) {
   const T = { agrees: "Their phone or website agrees.", differs: "Their phone and website differ.", none: "There is no phone or website to compare." }, C = h.match.codes;
   const col = (k, f = esc) => C.map(x => `<td>${f(x[k]) || "<span class='quiet'>none</span>"}</td>`).join("");
-  show(`<h2>${C.length} TBO codes, one hotel</h2>
-    <div class="found">${mark("facts")}<p>The model saw the names, the map pins and the postcodes. Phone and website were kept from it and are used here to check it.</p></div>
-    <ul class="pairs">${h.match.pairs.map(p => `<li><b>Code ${p.a} and code ${p.b}</b><span class="gap"><i style="width:${Math.min(100, 3 + p.metres / 5)}%"></i></span><span>${n0(p.metres)} m apart. The model is ${pct(p.p)} sure. ${T[p.check]}</span></li>`).join("")}</ul>
-    <div class="wide"><table class="codes"><tr><th></th>${C.map((_, i) => `<th scope="col">Code ${i + 1}</th>`).join("")}</tr><tr><th scope="row">Name</th>${col("name")}</tr><tr><th scope="row">Address</th>${col("address")}</tr><tr><th scope="row">Phone</th>${col("phone")}</tr><tr><th scope="row">Website</th>${col("web")}</tr></table></div>`, h.name);
+  const one = APP.open ? "Listing" : "Code", last = APP.open ? `<tr><th scope="row">Position</th>${C.map(x => `<td>${x.lat.toFixed(5)}, ${x.lon.toFixed(5)}</td>`).join("")}</tr>` : `<tr><th scope="row">Phone</th>${col("phone")}</tr>`;
+  show(`<h2>${C.length} ${APP.open ? "listings" : "TBO codes"}, one hotel</h2>
+    <div class="found">${mark("facts")}<p>${APP.open ? "These listings are real: each comes from an open list that names and places its hotels on its own. " : ""}The model saw the names, the map pins and the postcodes. Phone and website were kept from it and are used here to check it.</p></div>
+    <ul class="pairs">${h.match.pairs.map(p => `<li><b>${one} ${p.a} and ${one.toLowerCase()} ${p.b}</b><span class="gap"><i style="width:${Math.min(100, 3 + p.metres / 5)}%"></i></span><span>${n0(p.metres)} m apart. The model is ${pct(p.p)} sure${p.second ? ", too little to join them by itself: the second look or a third listing did" : ""}. ${T[p.check]}</span></li>`).join("")}</ul>
+    <div class="wide"><table class="codes"><tr><th></th>${C.map((x, i) => `<th scope="col">${one} ${i + 1}${APP.open ? `, ${esc(x.code)}` : ""}</th>`).join("")}</tr><tr><th scope="row">Name</th>${col("name")}</tr><tr><th scope="row">Address</th>${col("address")}</tr>${last}<tr><th scope="row">Website</th>${col("web")}</tr></table></div>`, h.name);
 }

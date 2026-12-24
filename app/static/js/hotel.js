@@ -1,4 +1,4 @@
-import { $, $$, api, clamp, coloured, dayShort, esc, fail, n0, plural, size, stars, usd, verdict } from "./base.js";
+import { $, $$, api, APP, clamp, coloured, dayShort, esc, fail, n0, plural, size, stars, usd, verdict } from "./base.js";
 import { Chart } from "./chart.js";
 import { Loom } from "./loom.js";
 import { S } from "./search.js";
@@ -37,7 +37,7 @@ export function hotelPage(view, cid) {
     const total = h.lines.length, plans = h.rooms.reduce((a, r) => a + r.plans.length, 0);
     $("h1", view).textContent = h.name; $(".ad", view).innerHTML = `${stars(h.stars)} ${esc(h.address)}`;
     const long = h.name.length; $("h1", view).style.setProperty("--k", long > 44 ? .56 : long > 28 ? .74 : 1);
-    $(".cat", view).innerHTML = `${h.static.names ? `TBO's catalogue lists ${plural(h.static.names, "room name")} for this hotel. Canon reads them as ${plural(h.static.rooms, "room category", "room categories")}.` : "TBO's catalogue lists no room names for this hotel. The rules read them as they come in."}${h.codes > 1 ? ` <button class="link" id="same">Why are ${h.codes} TBO codes one hotel?</button>` : ""}`;
+    $(".cat", view).innerHTML = `${!h.static.names ? "TBO's catalogue lists no room names for this hotel. The rules read them as they come in." : `${APP.open ? "The suppliers' lists hold" : "TBO's catalogue lists"} ${plural(h.static.names, "room name")} for this hotel. Canon reads them as ${plural(h.static.rooms, "room category", "room categories")}.`}${APP.open ? " The hotel is real; its rooms and prices here are invented." : ""}${h.codes > 1 ? ` <button class="link" id="same">Why are ${h.codes} ${APP.open ? "listings" : "TBO codes"} one hotel?</button>` : ""}`;
     if (h.codes > 1) $("#same", view).onclick = () => hotelWhy(h);
     $(".turn", view).innerHTML = `<button data-m="raw">As suppliers sent it<span>${plural(total, "line")}</span></button><button data-m="canon">Canon<span>${plural(h.rooms.length, "category", "categories")}, ${plural(plans, "rate plan")}</span></button>`;
 
@@ -58,7 +58,7 @@ export function hotelPage(view, cid) {
         ${r.plans.map((p, j) => fare(p, i, j)).join("")}`;
     };
     work.innerHTML = `<p class="cap">${total > 1 ? `All ${n0(total)} lines, in the order they came in.${total > 40 ? " <span>Point at one to read it.</span>" : ""}` : "The one line that came in."}</p><canvas aria-hidden="true"></canvas><div class="rooms">${h.rooms.map((r, i) => `<section class="room" data-i="${i}" style="--i:${Math.min(i, 8)}">${room(r, i)}</section>`).join("")}</div>
-      <ol class="sheet${total > 34 ? " two" : ""}">${h.lines.map(([s, name, terms, price]) => `<li><i>${s ? "supplier " + String(s + 1).padStart(2, "0") : "TBO"}</i><span title="${esc(name)}">${esc(name)}</span><em>${esc(terms)}</em><b>${n0(price)}</b></li>`).join("")}</ol>`;
+      <ol class="sheet${total > 34 ? " two" : ""}">${h.lines.map(([s, name, terms, price]) => `<li><i>${s || APP.open ? "supplier " + String(s + 1).padStart(2, "0") : "TBO"}</i><span title="${esc(name)}">${esc(name)}</span><em>${esc(terms)}</em><b>${n0(price)}</b></li>`).join("")}</ol>`;
 
     // ---------------------------------------------------------------------------------- the threads need to know where every fare stands
     let where = [];

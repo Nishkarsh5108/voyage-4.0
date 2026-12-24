@@ -65,6 +65,7 @@ canvas, svg, img { display: block; }
 .hunt { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) clamp(400px, 33vw, 600px); height: calc(100vh - var(--top)); height: calc(100dvh - var(--top)); overflow: hidden; }
 .chart { position: relative; overflow: hidden; background: var(--paper); }
 .chart > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.chart > canvas.gl { visibility: hidden; }
 .chart > canvas.ink { touch-action: none; cursor: grab; }
 .chart > canvas.drag { cursor: grabbing !important; }
 .ask { position: absolute; left: 42px; top: 38px; max-width: 300px; pointer-events: none; }
@@ -86,7 +87,8 @@ canvas, svg, img { display: block; }
 .mode input:focus-visible + span { outline: 2px solid var(--signal); outline-offset: 3px; }
 .ask, .key, .tally p, .tally table { text-shadow: 0 0 3px var(--glow), 0 0 3px var(--glow), 0 0 6px var(--glow); --glow: color-mix(in srgb, var(--sea) 45%, var(--paper)); }
 .tally p, .tally table { --glow: var(--paper); }
-.when { margin-top: 2px; color: var(--ink-2); }
+.when, .made { margin-top: 2px; color: var(--ink-2); }
+.open .city + .mode + .when { margin-top: 20px; }
 .live { display: flex; gap: 16px; margin-top: 8px; }
 .live label { font-size: var(--t1); color: var(--ink-2); }
 .live input { display: block; height: 32px; width: 64px; border: 0; border-bottom: 1px solid var(--ink); background: none; font-size: var(--t2); color: var(--ink); }
@@ -321,6 +323,7 @@ a:hover .loom .rm, a.hot .loom .rm, .call .loom .rm { stroke: var(--signal); }
 .case h2 .mk { width: 15px; height: 15px; }
 .case .lab b { display: block; margin: 7px 0 9px -.04em; font: 780 54px/.9 var(--sans); font-stretch: 88%; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
 .case .lab p { font-size: var(--t1); line-height: 1.42; color: var(--ink-2); }
+.case .lab .tbo { margin: -3px 0 7px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .case .act { font-size: var(--t2); font-weight: 600; line-height: 1.35; padding-top: 1px; }
 .case canvas { width: calc(100% + 14px); margin: -3px -7px 0; cursor: crosshair; touch-action: pan-y; }
 .case .fld ul { display: flex; flex-wrap: wrap; gap: 2px 26px; margin-top: 12px; font-size: var(--t1); color: var(--ink-2); }

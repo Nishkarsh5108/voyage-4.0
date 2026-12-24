@@ -1,6 +1,6 @@
 // What the suppliers sent on the left, what it became on the right, and one thread per line between them.
 // All lines are always in view: the ones of the room you are reading are at reading size, the rest are pressed flat, like a sheet of microfiche.
-import { clamp, fitCanvas, lerp, loop, smooth, calm, n0 } from "./base.js";
+import { APP, clamp, fitCanvas, lerp, loop, smooth, calm, n0 } from "./base.js";
 
 const INK = "#15140f", INK2 = "#4f4b43", FAINT = "#6e695f", SIGNAL = "#ff4f00", OFFER = "#b83700";
 const FS = 11.5, CW = FS * .6, READ = 16, LEFT = 40;
@@ -90,7 +90,7 @@ export class Loom {
         s = l.s;
         let gh = 0; for (let j = i; j < n && L[j].s === s; j++) gh += L[j].h;
         c.globalAlpha = (moving ? e : 1) * .5; c.fillStyle = INK; c.fillRect(0, l.y + .25, LEFT - 8, .6);
-        if (gh > 9.5) { c.globalAlpha = moving ? e : 1; c.font = `500 10px Archivo, sans-serif`; c.fillStyle = INK2; c.textAlign = "left"; c.fillText(s ? String(s + 1) : "TBO", 0, l.y + Math.min(gh / 2, 8)); }
+        if (gh > 9.5) { c.globalAlpha = moving ? e : 1; c.font = `500 10px Archivo, sans-serif`; c.fillStyle = INK2; c.textAlign = "left"; c.fillText(s || APP.open ? String(s + 1) : "TBO", 0, l.y + Math.min(gh / 2, 8)); }
       }
       if (!flat) {
         const fs = Math.min(moving ? lerp(12.5, FS, e) : FS, size * .82), cw = fs * .6, cut = Math.floor((lw - LEFT - 46) / cw);

@@ -1,5 +1,5 @@
 // The world run: every record of the demo file is a light, and every match the engine makes now turns it orange. Below it the measured figures.
-import { $, $$, api, bytes, calm, clamp, esc, fail, fitCanvas, lerp, loop, ms, n0, pct } from "./base.js";
+import { $, $$, api, APP, bytes, calm, clamp, esc, fail, fitCanvas, lerp, loop, ms, n0, pct } from "./base.js";
 import { program, rgba } from "./chart.js";
 
 const FG = "#ece7da", SIGNAL = "#ff5a14", SECOND = "#ffc233", GROUND = "#12110d", EARTH = 40_075_017;
@@ -128,7 +128,45 @@ const pick = (o, f) => Object.entries(o).filter(([, v]) => v.average_precision).
 /** One dot per method on one line; ours in the signal colour. */
 const dots = (rows, lo, hi, ticks, say, head) => { const X = v => 100 * (v - lo) / (hi - lo); return `<table class="dots"><thead><tr><th scope="col">${head[0]}</th><td class="ax">${ticks.map(t => `<i style="left:${X(t)}%">${say(t, 1)}</i>`).join("")}</td><th scope="col" class="n">${head[1]}</th></tr></thead><tbody>${rows.map(([k, v, us]) => `<tr class="${us ? "us" : ""}"><th scope="row">${esc(k)}</th><td><span class="tr">${ticks.map(t => `<i style="left:${X(t)}%"></i>`).join("")}<b style="left:${X(v)}%"></b></span></td><td class="n">${say(v)}</td></tr>`).join("")}</tbody></table>`; };
 
+/** The measured figures, from reports/models. */
+function sheets(view, on) {
+  api("/api/scale").then(s => {
+    if (!on()) return;
+    const L = s.serve, R = s.room_group, K = s.scale, J = s.pair_llm, box = $(".sheets", view), three = (v, ax) => ax ? v.toFixed(1) : v.toFixed(3), out = [];
+    const part = (h, p, body, foot = "") => out.push(`<section><div><h2>${h}</h2><p>${p}</p>${foot ? `<p class="quiet">${foot}</p>` : ""}</div><div>${body}</div></section>`);
+    if (J) {
+      const r = v => J.results[v].recall_at_threshold, d = J.against_today["student_small, with cheap"].recall_at_threshold.range_95;
+      part("The second look", `The first model is unsure about some pairs. Simple checks then compare address, brand and rival candidates, and a small language model that we trained ourselves reads both records. It runs on our own machine, offline. On ${n0(J.pairs)} test pairs:`,
+        dots([["First model alone", r("today")], ["With the simple checks", r("cheap: fields and rivals")], ["With the checks and our language model", r("student_small, with cheap"), true]], .86, .96, [.86, .88, .90, .92, .94, .96], (v, ax) => pct(v, ax ? 0 : 1), ["At 95% precision", "True matches found"]),
+        `The gain is ${(100 * d[0]).toFixed(1)} to ${(100 * d[1]).toFixed(1)} points (95% range). Most of it comes from the simple checks.`);
+    }
+    if (K) {
+      const V = K.speed.filter(x => x.total_s), top = Math.max(...V.map(x => x.total_s));
+      part("Matching the world's hotels", `${n0(K.records.total)} real hotel records from ${K.records.countries} countries, matched on ${K.machine.cpu_threads} CPU threads without a GPU.`,
+        `<table class="bars"><thead><tr><th scope="col">Records</th><th scope="col" class="n">Pairs compared</th><td></td><th scope="col" class="n">Time</th><th scope="col" class="n">Records a second</th></tr></thead><tbody>${V.map(x => `<tr class="${x.data === "real" ? "" : "sim"}"><th scope="row">${n0(x.records)}${x.data === "real" ? "" : " <small>partly simulated</small>"}${x.threads === 1 ? " <small>on one thread</small>" : ""}</th><td class="n">${n0(x.pairs)}</td><td class="tk"><i style="width:${(100 * x.total_s / top).toFixed(2)}%"></i></td><td class="n">${x.total_s < 90 ? x.total_s.toFixed(1) + " s" : (x.total_s / 60).toFixed(1) + " min"}</td><td class="n">${n0(x.records_per_s)}</td></tr>`).join("")}</tbody></table>`);
+      const B = K.embedding_baseline;
+      part("Are two records one hotel?", `${n0(K.labels.test)} pairs from parts of the world the model never saw. The answers come from phone numbers and websites, which the model is not shown.`,
+        dots(pick(K.quality, k => k !== "ours, real training pairs only"), .85, 1, [.85, .9, .95, 1], (v, ax) => ax ? v.toFixed(2) : v.toFixed(3), ["Method", "Average precision"]),
+        B?.sample_pairs ? `On ${n0(B.sample_pairs)} of these pairs a downloaded language model (multilingual-e5-small) reaches ${B["multilingual-e5-small, distance-damped"].average_precision.toFixed(3)}, ours ${B["ours on the same pairs"].average_precision.toFixed(3)}.` : "");
+    }
+    if (L) {
+      const V = [["TBO, all of Dubai", L.real_search], ["5 suppliers, 2,000 hotel answers", L.typical_2000_hotel_answers, 1], ...L.simulated.map(x => [`${x.suppliers} suppliers, whole city`, x, 1])], a = Math.log10(5), b = Math.log10(3000), X = v => 100 * (Math.log10(v) - a) / (b - a), T = [[10, "10 ms"], [100, "100 ms"], [1000, "1 s"]];
+      part("Merging at search time", `Measured on ${esc(L.cpu)}. All mappings are prepared offline, so a search only looks them up.`,
+        `<table class="dots span"><thead><tr><th scope="col">Search</th><th scope="col" class="n">Offers</th><td class="ax">${T.map(([v, t]) => `<i style="left:${X(v)}%">${t}</i>`).join("")}</td><th scope="col" class="n">Typical</th><th scope="col" class="n">Slowest 1%</th><th scope="col" class="n">Searches a second</th></tr></thead><tbody>${V.map(([k, v, sim]) => `<tr class="${sim ? "sim" : "us"}"><th scope="row">${k}</th><td class="n">${n0(v.offers)}</td><td><span class="tr">${T.map(([t]) => `<i style="left:${X(t)}%"></i>`).join("")}<u style="left:${X(v.p50_ms)}%;width:${X(v.p99_ms) - X(v.p50_ms)}%"></u><b style="left:${X(v.p50_ms)}%"></b></span></td><td class="n">${ms(v.p50_ms)} ms</td><td class="n">${ms(v.p99_ms)} ms</td><td class="n">${v.searches_per_second_per_core < 10 ? v.searches_per_second_per_core.toFixed(1) : n0(v.searches_per_second_per_core)}</td></tr>`).join("")}</tbody></table>`,
+        "Suppliers beyond TBO are simulated: hollow marks. The time axis is logarithmic; the line runs from the typical search to the slowest 1%.");
+    }
+    if (R) part("Are two room names one room?", `${n0(R.pairs.test)} pairs from hotels the model never saw. The answers come from shared photos and equal sizes, not from names, and contain some errors.`, dots(pick(R.pairwise), .4, 1, [.4, .6, .8, 1], three, ["Method", "Average precision"]));
+    box.innerHTML = out.join("");
+  }).catch(e => { if (on()) $(".sheets", view).innerHTML = fail(e); });
+}
+
 export function scalePage(view) {
+  if (APP.open) {                                                                 // the run over the world's hotels needs 905,000 records and a native engine
+    let on = true;
+    view.innerHTML = `<article class="scale"><header class="head"><h1>Measured on the full data</h1><div><p>Millions of hotel records and TBO's whole catalogue do not fit into a web page. These figures come from the runs on them. Every one is in the repository's reports, with what it was measured against.</p><p class="quiet">The live run over 905,000 hotel records is in the video of our submission.</p></div></header><div class="sheets"><p class="quiet">Loading the figures.</p></div></article>`;
+    sheets(view, () => on);
+    return () => { on = false; };
+  }
   let alive = true, W = null, clock = 0, w = null, racing = false, started = 0;
   view.innerHTML = `<article class="scale"><section class="night sky" data-view="all"><canvas class="gl" aria-hidden="true"></canvas><canvas class="ink" aria-hidden="true"></canvas>
     <div class="side"><header><h1>Match real hotels now</h1><button class="btn" id="go">Start</button></header><p class="note">Real hotel records from OpenStreetMap and Overture Maps, matched from nothing on this computer while you watch. It uses the setting at which 95% of the matches were right on test pairs. The language model read the uncertain pairs beforehand; the run looks its answers up.</p><div class="stages" aria-live="polite"></div></div>
@@ -187,34 +225,6 @@ export function scalePage(view) {
   go.onclick = () => race(true);
   race(false);
 
-  // ---------------------------------------------------------------------------------------- the measured figures
-  api("/api/scale").then(s => {
-    if (!alive) return;
-    const L = s.serve, R = s.room_group, K = s.scale, J = s.pair_llm, box = $(".sheets", view), three = (v, ax) => ax ? v.toFixed(1) : v.toFixed(3), out = [];
-    const part = (h, p, body, foot = "") => out.push(`<section><div><h2>${h}</h2><p>${p}</p>${foot ? `<p class="quiet">${foot}</p>` : ""}</div><div>${body}</div></section>`);
-    if (J) {
-      const r = v => J.results[v].recall_at_threshold, d = J.against_today["student_small, with cheap"].recall_at_threshold.range_95;
-      part("The second look", `The first model is unsure about some pairs. Simple checks then compare address, brand and rival candidates, and a small language model that we trained ourselves reads both records. It runs on our own machine, offline. On ${n0(J.pairs)} test pairs:`,
-        dots([["First model alone", r("today")], ["With the simple checks", r("cheap: fields and rivals")], ["With the checks and our language model", r("student_small, with cheap"), true]], .86, .96, [.86, .88, .90, .92, .94, .96], (v, ax) => pct(v, ax ? 0 : 1), ["At 95% precision", "True matches found"]),
-        `The gain is ${(100 * d[0]).toFixed(1)} to ${(100 * d[1]).toFixed(1)} points (95% range). Most of it comes from the simple checks.`);
-    }
-    if (K) {
-      const V = K.speed.filter(x => x.total_s), top = Math.max(...V.map(x => x.total_s));
-      part("Matching the world's hotels", `${n0(K.records.total)} real hotel records from ${K.records.countries} countries, matched on ${K.machine.cpu_threads} CPU threads without a GPU.`,
-        `<table class="bars"><thead><tr><th scope="col">Records</th><th scope="col" class="n">Pairs compared</th><td></td><th scope="col" class="n">Time</th><th scope="col" class="n">Records a second</th></tr></thead><tbody>${V.map(x => `<tr class="${x.data === "real" ? "" : "sim"}"><th scope="row">${n0(x.records)}${x.data === "real" ? "" : " <small>partly simulated</small>"}${x.threads === 1 ? " <small>on one thread</small>" : ""}</th><td class="n">${n0(x.pairs)}</td><td class="tk"><i style="width:${(100 * x.total_s / top).toFixed(2)}%"></i></td><td class="n">${x.total_s < 90 ? x.total_s.toFixed(1) + " s" : (x.total_s / 60).toFixed(1) + " min"}</td><td class="n">${n0(x.records_per_s)}</td></tr>`).join("")}</tbody></table>`);
-      const B = K.embedding_baseline;
-      part("Are two records one hotel?", `${n0(K.labels.test)} pairs from parts of the world the model never saw. The answers come from phone numbers and websites, which the model is not shown.`,
-        dots(pick(K.quality, k => k !== "ours, real training pairs only"), .85, 1, [.85, .9, .95, 1], (v, ax) => ax ? v.toFixed(2) : v.toFixed(3), ["Method", "Average precision"]),
-        B?.sample_pairs ? `On ${n0(B.sample_pairs)} of these pairs a downloaded language model (multilingual-e5-small) reaches ${B["multilingual-e5-small, distance-damped"].average_precision.toFixed(3)}, ours ${B["ours on the same pairs"].average_precision.toFixed(3)}.` : "");
-    }
-    if (L) {
-      const V = [["TBO, all of Dubai", L.real_search], ["5 suppliers, 2,000 hotel answers", L.typical_2000_hotel_answers, 1], ...L.simulated.map(x => [`${x.suppliers} suppliers, whole city`, x, 1])], a = Math.log10(5), b = Math.log10(3000), X = v => 100 * (Math.log10(v) - a) / (b - a), T = [[10, "10 ms"], [100, "100 ms"], [1000, "1 s"]];
-      part("Merging at search time", `Measured on ${esc(L.cpu)}. All mappings are prepared offline, so a search only looks them up.`,
-        `<table class="dots span"><thead><tr><th scope="col">Search</th><th scope="col" class="n">Offers</th><td class="ax">${T.map(([v, t]) => `<i style="left:${X(v)}%">${t}</i>`).join("")}</td><th scope="col" class="n">Typical</th><th scope="col" class="n">Slowest 1%</th><th scope="col" class="n">Searches a second</th></tr></thead><tbody>${V.map(([k, v, sim]) => `<tr class="${sim ? "sim" : "us"}"><th scope="row">${k}</th><td class="n">${n0(v.offers)}</td><td><span class="tr">${T.map(([t]) => `<i style="left:${X(t)}%"></i>`).join("")}<u style="left:${X(v.p50_ms)}%;width:${X(v.p99_ms) - X(v.p50_ms)}%"></u><b style="left:${X(v.p50_ms)}%"></b></span></td><td class="n">${ms(v.p50_ms)} ms</td><td class="n">${ms(v.p99_ms)} ms</td><td class="n">${v.searches_per_second_per_core < 10 ? v.searches_per_second_per_core.toFixed(1) : n0(v.searches_per_second_per_core)}</td></tr>`).join("")}</tbody></table>`,
-        "Suppliers beyond TBO are simulated: hollow marks. The time axis is logarithmic; the line runs from the typical search to the slowest 1%.");
-    }
-    if (R) part("Are two room names one room?", `${n0(R.pairs.test)} pairs from hotels the model never saw. The answers come from shared photos and equal sizes, not from names, and contain some errors.`, dots(pick(R.pairwise), .4, 1, [.4, .6, .8, 1], three, ["Method", "Average precision"]));
-    box.innerHTML = out.join("");
-  }).catch(e => { if (alive) $(".sheets", view).innerHTML = fail(e); });
+  sheets(view, () => alive);
   return () => { alive = false; clearTimeout(clock); W.destroy(); };
 }

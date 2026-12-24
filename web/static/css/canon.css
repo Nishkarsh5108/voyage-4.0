@@ -168,6 +168,9 @@ img, svg, canvas { display: block; }
 .hero-count .what b { color: var(--signal-text); font-weight: 700; }
 .hero-legend { position: absolute; left: calc(var(--gutter) + 28px); bottom: 48px; background: var(--paper); border: 1px solid var(--ink); padding: 10px 12px; }
 .hero-legend .legend { flex-direction: column; gap: 7px; margin-top: 8px; }
+/* a low window: the legend stands on the right, above the count, and leaves the text and the buttons free */
+@media (max-height: 830px) and (min-width: 861px) { .hero-legend { left: auto; right: calc(var(--gutter) + 28px); bottom: 176px; } }
+@media (max-height: 640px) and (min-width: 861px) { .hero-hint { display: none; } }
 .hero-legend .src { color: var(--ink); }
 .hero-legend .src em { font-style: normal; color: var(--ink-3); margin-left: 4px; }
 .hero-hint { position: absolute; left: 50%; bottom: 30px; transform: translateX(-50%); font: 400 11px/1 var(--mono); color: var(--ink-3); display: flex; gap: 14px; }
