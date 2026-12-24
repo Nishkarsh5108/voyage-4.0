@@ -60,7 +60,7 @@ cd voyage-4.0
 python app/server.py
 ```
 
-Then open http://127.0.0.1:8770.
+Then open http://127.0.0.1:8770. On macOS and Linux the command may be `python3`.
 
 Things to try:
 
@@ -98,7 +98,7 @@ TBO's catalogue is private, so this demo runs on open data. Its 647 hotels in Du
 To run the tests, which need no data:
 
 ```bash
-pip install -r requirements.txt pytest
+pip install -r requirements.txt duckdb pytest
 python -m pytest tests
 ```
 
