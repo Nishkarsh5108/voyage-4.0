@@ -1,6 +1,8 @@
-# The heavier judge: one page
+# The second look: results and cost
 
-Written by `scripts/train/pair_llm_page.py` from the result files. The rules were fixed before training: [pair_llm_protocol.md](pair_llm_protocol.md). What others did: [research/07-pair-llm.md](../../research/07-pair-llm.md).
+The pairs our fast hotel model is unsure about are read again by a language model. This page calls that model a "judge"; the "AI judges" are outside models that only checked Canon's decisions.
+
+Written by `scripts/train/pair_llm_page.py` from the result files. The rules were fixed before training: [pair_llm_protocol.md](pair_llm_protocol.md). What others did: [docs/second_look_research.md](../../docs/second_look_research.md).
 
 ## Answer
 
@@ -16,7 +18,7 @@ Written by `scripts/train/pair_llm_page.py` from the result files. The rules wer
 
 **Correction, 20 Dec:** this page first said 244 pairs. Canon's rules had not been asked about pairs that today's model scores below 0.5. Now they are: 16 of the 244 are forbidden by a rule and 4 are already one hotel through another code.
 
-**One sentence for a judge:** "For the 23% of pairs our fast model is unsure about, we trained our own small open model. It reads 1,511 pairs a second on a laptop, costs about 12 cents per million pairs on a rented card, and together with better address checks it lifts the true matches we find from 89% to 94% at the same precision."
+**In one sentence:** "For the 23% of pairs our fast model is unsure about, we trained our own small open model. It reads 1,511 pairs a second on a laptop, costs about 12 cents per million pairs on a rented card, and together with better address checks it lifts the true matches we find from 89% to 94% at the same precision."
 
 ## What we tried
 

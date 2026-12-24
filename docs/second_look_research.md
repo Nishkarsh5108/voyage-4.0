@@ -1,8 +1,8 @@
-# The heavier judge: what others did, and what we take
+# The second look: what others did, and what we took
 
-Read on 20 Dec 2026. Question: which open model should decide the hotel and room pairs that our small model is unsure about?
+Read on 20 Dec 2026, before the second look was built. The question: which open model should decide the hotel and room pairs that our small model is unsure about?
 
-"Read" means the page itself was opened. "Summary" means the figure comes from a machine-made summary of a long page and should be checked before it is quoted to anyone.
+"Read" means the page itself was opened. "Summary" means the figure comes from a machine-made summary of a long page and was not checked line by line.
 
 ## What the winners really did
 

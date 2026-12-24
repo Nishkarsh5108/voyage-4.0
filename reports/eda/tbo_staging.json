@@ -234,12 +234,6 @@
    "TotalTax",
    "WithTransfers"
   ],
-  "supplier_field_present": false,
-  "booking_code_tails": [
-   [
-    "N!AFF!",
-    3029
-   ]
-  ]
+  "supplier_field_present": false
  }
 }

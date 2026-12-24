@@ -30,7 +30,7 @@ Kept as a record. The website and the demo app use none of these models; the rul
 | Two real Indian OTA feeds | Stage-1 city model, no retraining | None (counts only) | 484 Goibibo hotels with a MakeMyTrip twin | `ota_matcher.md` |
 | Room / rate mapping | Attribute parser (`canon/rooms.py`), then multilingual-e5 for what the parser leaves | Real room lists of 1,484 hotels, simulated second supplier | Correct mappings: parser 95.9% at 100% precision; **parser + embedding 99.8% at 99.8%**; embedding alone 80.7%; best fuzzy 59.6% | `rooms.md`, `rooms_semantic.md` |
 | Sightseeing typed relations | Rules (`canon/activities.py`) + open LLM (Qwen2.5-7B-Instruct) | Real Klook products, simulated second supplier | In-sample (rules tuned there) 96.4%. **Held-out phrasings: rules 74.2%, LLM 87.4%, cascade 87.2%** | `activities.md`, `activities_heldout.md`, `activities_llm.md` |
-| Offer arbitration, ranking | Designed, not measured | — | No number (ranking data waits on the Expedia rules being accepted on Kaggle) | — |
+| Offer choice, ranking | Designed, not built | — | No number | — |
 
 ## Where the state of the art is, and where this sits
 
@@ -48,7 +48,8 @@ Kept as a record. The website and the demo app use none of these models; the rul
 
 ## Not measured yet
 
-- Hotel matching against human labels. Round 2 has 400 pairs judged by AI (`ai_labels_first.json`) and 117 room pairs answered by one person (`human_labels_first.json`); no person has judged hotel pairs.
-  The Round 1 sheet `data/processed/city_matcher/label_sheet.csv` (400 pairs) is not labelled.
-- Rooms and tours on a real second supplier (needs Hotelbeds / Viator keys or a TBO sandbox).
-- Ranking and offer arbitration.
+- Hotel matching against human labels. Round 2 has two sets of 400 pairs judged by AI models (`ai_labels_first.json`, `ai_labels_second.json`) and 117 room pairs answered by one person (`human_labels_first.json`); no person has judged hotel pairs.
+- Rooms across a real second supplier. TBO's search returns one merged stream, so every further supplier is simulated.
+- Hotel IDs across two real refreshes, and the shadow check on a real vendor file ([docs/market.md](../../docs/market.md)).
+- The second look on the whole world run, which used the first model alone.
+- Offer choice, ranking and sightseeing, which are not part of Round 2.

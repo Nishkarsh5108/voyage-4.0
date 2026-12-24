@@ -49,8 +49,9 @@ cents = 100 * 1e6 / T4["student_small"][1] / 3600 * PRICE
 b, e = X["p_histogram_all"]["pairs"], X["p_histogram_all"]["edges"]
 share = sum(n for n, lo in zip(b, e) if .05 <= lo < .9872) / sum(b)
 AI = json.loads((M / "pair_llm_rooms_ai.json").read_text(encoding="utf-8"))["versions"]
-L = ["# The heavier judge: one page", "", "Written by `scripts/train/pair_llm_page.py` from the result files. The rules were fixed before training: [pair_llm_protocol.md](pair_llm_protocol.md). What others did: "
-     "[research/07-pair-llm.md](../../research/07-pair-llm.md).", "", "## Answer", "",
+L = ["# The second look: results and cost", "", "The pairs our fast hotel model is unsure about are read again by a language model. This page calls that model a \"judge\"; the \"AI judges\" are outside models that only checked Canon's decisions.", "",
+     "Written by `scripts/train/pair_llm_page.py` from the result files. The rules were fixed before training: [pair_llm_protocol.md](pair_llm_protocol.md). What others did: "
+     "[docs/second_look_research.md](../../docs/second_look_research.md).", "", "## Answer", "",
      f"**Hotels: yes.** A small open model that we trained and run ourselves passes the rule we wrote before the test. On map tiles no model had seen, we find {pc(o[best]['recall_at_threshold'])} of the true pairs at 95% precision, "
      f"today {pc(o['today']['recall_at_threshold'])}: {rg(q['recall_at_threshold'])}. Average precision: {rg(q['average_precision'])}.", "",
      f"**Most of that gain needs no language model.** Comparing addresses, brands and rival candidates with simple rules brings {pc(share_cheap, 0)} of the gain in recall. The judge adds {rg(c['recall_at_threshold'])} on top: small, but above zero.", "",
@@ -60,7 +61,7 @@ L = ["# The heavier judge: one page", "", "Written by `scripts/train/pair_llm_pa
      f"The AI judges had seen {seen} of these and support all {seen}. That is few, so these pairs stay two hotels and are only listed.", "",
      f"**In Canon since 20 Dec 2026, hotels only** (`canon/pair_llm.py`, `scripts/build/tbo_hotels.py`), in the demo app's live run (`scripts/build/world_second_look.py`) and on the website's map of Dubai (`web/build_site_data.py`). On TBO's list every veto and address rule stays on top, in the other two the vetoes on names. Rooms are unchanged.", "",
      f"**Correction, 20 Dec:** this page first said {found} pairs. Canon's rules had not been asked about pairs that today's model scores below 0.5. Now they are: {held} of the {found} are forbidden by a rule and {linked} are already one hotel through another code.", "",
-     f"**One sentence for a judge:** \"For the {pc(share, 0)} of pairs our fast model is unsure about, we trained our own small open model. It reads {small:,.0f} pairs a second on a laptop, costs about {cents:.0f} cents per million pairs on a rented card, and together with "
+     f"**In one sentence:** \"For the {pc(share, 0)} of pairs our fast model is unsure about, we trained our own small open model. It reads {small:,.0f} pairs a second on a laptop, costs about {cents:.0f} cents per million pairs on a rented card, and together with "
      f"better address checks it lifts the true matches we find from {pc(o['today']['recall_at_threshold'], 0)} to {pc(o[best]['recall_at_threshold'], 0)} at the same precision.\"", "", "## What we tried", "",
      "- **As downloaded:** Qwen3-Reranker 4B and 0.6B, bge-reranker-v2-m3. On hotels none beats today's model. On rooms bge and the 0.6B stay far behind it: average precision 0.58 and 0.52 on the threshold hotels, today's model 0.87.",
      "- **Trained on open hotel data:** our old recipe (xlm-roberta-base), bge, mmBERT small and base, and the 4B with LoRA. On the development tiles the 4B was best by a little. mmBERT-small, taught by it, was level with it at 1/29 of the size.",

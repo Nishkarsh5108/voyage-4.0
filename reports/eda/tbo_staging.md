@@ -23,4 +23,4 @@ two cities only, Dubai and Delhi. Aggregates only: TBO records stay in `data/` a
 
 - Dubai, 2027-01-20 to 2027-01-22, 2 adults: 5,323 hotel codes sent the documented way, 54 requests of up to 100 codes, 4 in parallel: **29 s wall**; per request median 1.3 s, max 7.7 s.
 - 636 hotels returned rooms (3,029 rooms); rooms per hotel median 5, max 13. Staging availability is thin: few hotels answer.
-- Room fields: BeddingGroup, BookingCode, CancelPolicies, DayRates, Inclusion, IsRefundable, MealType, Name, RoomPromotion, Supplements, TotalFare, TotalTax, WithTransfers. **Supplier field present: False**; booking-code tails: [('N!AFF!', 3029)]. Search results are TBO's merged view: they do not say which supplier a rate comes from.
+- Room fields: BeddingGroup, BookingCode, CancelPolicies, DayRates, Inclusion, IsRefundable, MealType, Name, RoomPromotion, Supplements, TotalFare, TotalTax, WithTransfers. **Supplier field present: False**. Search results are TBO's merged view: they do not say which supplier a rate comes from.

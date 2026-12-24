@@ -101,13 +101,11 @@ def main() -> None:
         S = run["results"]
         lat = [c[1] for c in run["calls"]]
         keys = sorted({k for h in S for rm in h["Rooms"] for k in rm})
-        tails = collections.Counter("!".join(rm["BookingCode"].split("!TB!")[3:]) for h in S for rm in h["Rooms"])
         res["search_probe"] = {"city": run["city"], "stay": f"{run['checkin']} to {run['checkout']}, {run['adults']} adults",
                                "hotels_asked": run["hotels_asked"], "requests": len(lat), "wall_s": run["wall_s"],
                                "request_latency_s": q(lat), "hotels_with_rooms": len(S),
                                "rooms_per_hotel": q([len(h["Rooms"]) for h in S]), "rooms_total": sum(len(h["Rooms"]) for h in S),
-                               "room_fields": keys, "supplier_field_present": any("upplier" in k for k in keys),
-                               "booking_code_tails": tails.most_common(5)}
+                               "room_fields": keys, "supplier_field_present": any("upplier" in k for k in keys)}
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "tbo_staging.json").write_text(json.dumps(res, indent=1, default=str), encoding="utf-8")
@@ -147,8 +145,8 @@ def write_md(res: dict) -> None:
               f"of up to 100 codes, 4 in parallel: **{sp['wall_s']:.0f} s wall**; per request median {lt['p50']:.1f} s, max {lt['max']:.1f} s.",
               f"- {sp['hotels_with_rooms']:,} hotels returned rooms ({sp['rooms_total']:,} rooms); rooms per hotel median "
               f"{sp['rooms_per_hotel']['p50']:.0f}, max {sp['rooms_per_hotel']['max']:.0f}. Staging availability is thin: few hotels answer.",
-              f"- Room fields: {', '.join(sp['room_fields'])}. **Supplier field present: {sp['supplier_field_present']}**; "
-              f"booking-code tails: {sp['booking_code_tails']}. Search results are TBO's merged view: they do not say which supplier "
+              f"- Room fields: {', '.join(sp['room_fields'])}. **Supplier field present: {sp['supplier_field_present']}**. "
+              f"Search results are TBO's merged view: they do not say which supplier "
               "a rate comes from.", ""]
     (OUT / "tbo_staging.md").write_text("\n".join(L), encoding="utf-8")
 

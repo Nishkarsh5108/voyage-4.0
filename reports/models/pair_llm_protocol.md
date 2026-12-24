@@ -122,3 +122,7 @@ their rival features transferred less well there. Joining still needs today's ba
 **Correction:** the 244 extra pairs reported for TBO's list were counted before Canon's vetoes and address rules had been asked about pairs that today's model scores below 0.5, because the build never asked about those.
 Now every pair the judge would join or propose is put to the rules first: 16 are forbidden, 4 were already one hotel through another code, 224 are left. Of the 10 that the AI judges had seen and supported, 7 are left
 (found from the keys alone, the second set of answers was not read again). The test on open data is not touched by this: it compares scores, for every version without rules.
+
+## Added 24 Dec: where TBO's data was read
+
+The sentence above, that TBO's data does not leave the laptop, holds for every model that was trained or run here. The blind check is the exception: its two sets, one file of 400 pairs each, were read by outside AI models (the AI judges).
