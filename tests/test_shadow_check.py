@@ -5,7 +5,9 @@ import json
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
+pytest.importorskip("duckdb")                                     # the script reads its files with it; requirements.txt does without
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("shadow_check", ROOT / "scripts/build/shadow_check.py")
 sc = importlib.util.module_from_spec(spec)

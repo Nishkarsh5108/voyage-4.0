@@ -27,5 +27,5 @@ onmessage = async ({ data: { id, path, query, body } }) => {
     const answer = await ready, r = answer(path, query, body), [status, json] = r.toJs();
     r.destroy();
     postMessage({ id, status, json });
-  } catch (e) { console.error(e); postMessage({ id, status: 500, json: JSON.stringify({ error: "Canon could not start in this browser. It needs a current browser and a connection to cdn.jsdelivr.net, where Python comes from." }) }); }
+  } catch (e) { console.error(e); postMessage({ id, status: 500, json: JSON.stringify({ error: "Canon could not start in this browser. It needs a current browser and a connection to cdn.jsdelivr.net or unpkg.com, where Python comes from." }) }); }
 };

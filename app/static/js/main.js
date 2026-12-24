@@ -28,7 +28,7 @@ if (HOSTED) { $(".wordmark").href = "../"; import("./browser.js").then(m => m.st
 const status = api("/api/status").then(s => {
   APP.open = !!s.open;
   $("#status").textContent = s.open ? `${n0(s.hotels)} real hotels, ${n0(s.names)} invented room names` : `${n0(s.hotels)} TBO codes (${n0(s.pinned)} with a map pin), ${n0(s.canonical)} hotels, ${n0(s.names)} room names`;
-}).catch(() => {});
+}).catch(() => { $("#status").textContent = ""; });
 if (!HOSTED) await status;                                                        // the pages say which data they show; on the website that is known before Python is there
 if (APP.open) { document.body.classList.add("open"); S.form.suppliers = 12; }
 go();
