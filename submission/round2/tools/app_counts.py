@@ -1,4 +1,4 @@
-"""Writes submission/round2/data/app_counts.json: the counts the demo app shows in the video, so that tools/check_deck.py can check what is said.
+"""Writes submission/round2/data/app_counts.json: the counts the demo app shows, so that tools/check_deck.py can check the numbers of the guide to the video.
 
 Asks the app's own functions (app/server.py) for what its pages show: the saved Dubai answer with TBO alone and with 69 simulated suppliers beside
 it, the hotel with the most offers (the first one under "Sort: Most offers"), and the live run on open data. Counts only: no hotel code, hotel

@@ -319,6 +319,7 @@ src("srch_blocks", SV, ["real_search", "room_blocks"], "same search");
 src("srch_plans", SV, ["real_search", "rate_plans"], "same search");
 src("srch_ms", SV, ["real_search", "p50_ms"], "one laptop core (i5-13420H), median of 300 runs");
 src("srch_p99", SV, ["real_search", "p99_ms"], "same");
+src("srch_first", SV, ["real_search_first_sight_ms"], "one laptop core, the first time: the rules read every new room name; median of 5 runs");
 src("srch_sps", SV, ["real_search", "searches_per_second_per_core"], "one laptop core");
 src("cpu_busy", SV, ["cpu_load_before"], "laptop load before the run");
 for (const n of [5, 20, 70]) {
@@ -385,10 +386,10 @@ src("usd_msearch", MI, FIG("search_merge_usd_per_million_searches"), "estimate f
 src("usd_list", MI, FIG("vendor_list_price_hotel_and_room_mapping_usd_per_year"), "a vendor's list price, not TBO's; not a saving");
 must(Math.abs(REF.cycles.value * (REF.usd_rebuild.value + REF.usd_second.value) - REF.usd_year.value) < 1e-9, "the yearly compute is cycles × (rebuild + second look)");
 must(Math.abs(REF.cycles.value - 365 / REF.refresh_days.value) < 1e-9, "cycles a year follow TBO's refresh");
-mdv("v_acc", MK, /"Mapping accuracy: ([\d.]+)% at scale"/, "Vervotech's product hub [V1], read 21 Dec 2026; the test set is not described");
-mdv("g_acc", MK, /\| Accuracy \| "([\d.]+)%" for MultiCodes/, "GIATA MultiCodes [G3], read 21 Dec 2026; the test set is not described");
+mdv("v_acc", MK, /"runs at ([\d.]+)% mapping accuracy"/, "Vervotech's product hub [V1], opened 24 Dec 2026; the test set is not described");
+mdv("g_acc", MK, /\| Accuracy \| GIATA "claims to have ([\d.]+) percent mapping accuracy"/, "GIATA's claim as an industry overview of March 2023 gives it [G2]; the test set is not described");
 mdv("v_sup", MK, /; (\d+)\+ suppliers; models/, "Vervotech's product hub [V1]");
-mdv("g_codes", MK, /more than (\d+) million supplier codes connected/, "GIATA's own page [G1]");
+mdv("g_codes", MK, /properties and (\d+) million booking codes/, "GIATA's size as an industry overview of March 2023 gives it [G2]");
 mdv("v_hotel_usd", MK, /lists hotel mapping at \$(\d+) a month/, "Vervotech's pricing hub [V15]: list price");
 mdv("v_room_usd", MK, /and room mapping at \$(\d+) a month \[V15\]/, "Vervotech's pricing hub [V15]: list price");
 must(12 * (REF.v_hotel_usd.value + REF.v_room_usd.value) === REF.usd_list.value, "the list price a year is 12 × (hotel plan + room plan)");
@@ -632,7 +633,7 @@ SLIDE = 1;
     ["simulated", "“Accurate comparison of bookable options based on price, availability, cancellation policies …”",
       "Built: one line per meals and cancellation. Suppliers beyond TBO's one merged stream are simulated."],
     ["designed", "“… payment terms, and supplier reliability”", "Designed, not built: offers are sorted by price."],
-    ["designed", "Content, images, ranking, sightseeing", "Left out of Round 2: the mentor asked for one feature, done well."],
+    ["designed", "Content, images, ranking, sightseeing", "Left out of Round 2, to do one feature well."],
   ];
   lab("4 8 5 6 2");
   let sy = TOP + 0.42;
@@ -644,12 +645,12 @@ SLIDE = 1;
   }
   must(sy < BOT, `slide 2 statement column inside the content area (${sy.toFixed(2)})`);
   s.addNotes(
-    `The mentor's framing: every search goes to every supplier, TBO's guide makes de-duplication mandatory for certification, and a wrong join is a money number. ` +
+    `Every search goes to every supplier, TBO's guide makes de-duplication mandatory for certification, and a wrong join turns into a refund. ` +
     `Left, TBO's own staging catalogue for Dubai, as counts only: ${note("dxb_entries", "int")} room entries over ${note("dxb_listed", "int")} hotels. The ${note("c500_h", "int")} hotels with more than 500 entries hold ${note("share500", "pct1")} of them, ` +
     `and one hotel lists ${note("dxb_max", "int")}. No hotel has that many kinds of room (reports/eda/tbo_staging.md: "far more room types than any hotel has"). ` +
     `Hotel codes: ${note("dxb_codes", "int")} Dubai codes; a naive rule (under 150 m apart, name token-set at least 90) finds ${note("dxb_pairs", "int")} candidate pairs. Not all are duplicates: a hotel and its residences or serviced apartments are different products, which is why a matcher has to judge them. ` +
-    `Right, the statement's hotel sentences mapped to what Round 2 built. The mentor asked us to focus on one feature, so sightseeing, ranking and content enrichment are left out, and payment terms and supplier reliability are designed, not built. ` +
-    `If asked about suppliers: TBO's staging search returns one merged stream and never names a supplier, so every multi-supplier figure uses simulated suppliers, marked hatched.`
+    `Right, the statement's hotel sentences mapped to what Round 2 built. Round 2 does one feature, matching hotels and rooms: sightseeing, ranking and content enrichment are left out, and payment terms and supplier reliability are designed, not built. ` +
+    `TBO's staging search returns one merged stream and never names a supplier, so every multi-supplier figure uses simulated suppliers, marked hatched.`
   );
 }
 
@@ -721,9 +722,9 @@ SLIDE = 1;
     ob = Math.max(ob, P(s, d, x, oy + 0.3, CW2, 10.5, { max: 3 }));
   });
   arrow(s, L + CW2 + G + 0.6, TY + TH2, L + CW2 + G + 0.6, oy - 0.03, "Tables feed the look-up");
-  const m = [run("TBO's whole Dubai answer: ", { fontFace: F.head }),
-    run(`${show("srch_offers", "int")} offers → ${show("srch_cards", "int")} hotel cards, ${show("srch_blocks", "int")} room blocks, ${show("srch_plans", "int")} rate-plan lines in `),
-    run(`${show("srch_ms", "d1")} ms on one laptop core`, { fontFace: F.head, color: C.signalText }), run(", supplier wait excluded.", { color: C.ink2 })];
+  const m = [run("TBO's Dubai answer: ", { fontFace: F.head }),
+    run(`${show("srch_offers", "int")} offers → ${show("srch_cards", "int")} hotel cards, ${show("srch_blocks", "int")} room blocks, ${show("srch_plans", "int")} rate plans in `),
+    run(`${show("srch_ms", "d1")} ms on one laptop core`, { fontFace: F.head, color: C.signalText }), run(", names known, supplier wait excluded.", { color: C.ink2 })];
   const mb = P(s, m, L, ob + 0.08, R - L, 11.5, { max: 1 });
   must(mb < BOT, `slide 3 inside the content area (${mb.toFixed(2)})`);
   s.addNotes(
@@ -734,7 +735,7 @@ SLIDE = 1;
     `Rooms: the parser splits offer text from the room, reads type, class, bedrooms, beds and view, repairs misspellings; a small tree model joins different wordings; evidence from shared photos and stated sizes checks every group. ` +
     `Online: TBO's whole Dubai answer, ${note("srch_offers", "int")} offers, becomes ${note("srch_cards", "int")} cards, ${note("srch_blocks", "int")} room blocks and ${note("srch_plans", "int")} rate-plan lines in ${note("srch_ms", "d1")} ms median, ${note("srch_p99", "d1")} ms for the slowest 1%, on one laptop core. Waiting for suppliers is not included. ` +
     `Credit: grid blocking, gradient-boosted trees, union-find, cross-encoders and distillation are established techniques; ours is the system, its evaluation and the engineering. ` +
-    `Never say "caching": these are precomputed mappings of static content, and search results are never stored.`
+    `What is prepared ahead is a mapping of static content; search results are never stored.`
   );
 }
 
@@ -828,9 +829,9 @@ SLIDE = 1;
   s.addNotes(
     `The truth is phones and websites that tie one Overture record to exactly one OpenStreetMap record; no model ever reads them. The ${note("test_pairs", "int")} test pairs lie in ${note("test_tiles", "int")} map tiles never used for training or tuning, and the test's rules were written before it was opened (pair_llm_protocol.md). ` +
     `At 95% precision: fuzzy ratio ${note("rc_ratio", "pct1")}, Jaro-Winkler ${note("rc_jw", "pct1")}, fuzzy token set ${note("rc_tokenset", "pct1")}, all damped by distance on the same pairs. Canon's first model ${note("rc_first", "pct1")}. ` +
-    `The second look lifts it to ${note("rc_best", "pct1")}: ${note("gain_all", "pts1")} points (${note("gain_all_lo", "pt1")} to ${note("gain_all_hi", "pt1")}). Most of that gain is the simple checks (${note("gain_cheap", "pts1")}); the language model adds ${note("gain_lm", "pts2")} points on top (${note("gain_lm_lo", "pt2")} to ${note("gain_lm_hi", "pt2")}): small, but above zero. Say so when asked. ` +
+    `The second look lifts it to ${note("rc_best", "pct1")}: ${note("gain_all", "pts1")} points (${note("gain_all_lo", "pt1")} to ${note("gain_all_hi", "pt1")}). Most of that gain is the simple checks (${note("gain_cheap", "pts1")}); the language model adds ${note("gain_lm", "pts2")} points on top (${note("gain_lm_lo", "pt2")} to ${note("gain_lm_hi", "pt2")}): small, but above zero. ` +
     `What each part is worth (ablations, run after the decisions, nothing chosen from them): without the neighbourhood features, recall at 95% falls ${note("abl_rank", "abs1")} points; names alone lose ${note("abl_names", "abs1")}; logistic regression on the same features loses ${note("abl_logreg", "abs1")}. ` +
-    `Why map tiles: a random split would have shown ${note("abl_random", "pct1")}, which we never quote. ` +
+    `Why map tiles: a random split would have shown ${note("abl_random", "pct1")}, because neighbouring hotels leak between training and test; every result here uses the harder split. ` +
     `At 99% precision no method is ahead: almost all remaining "errors" share the same words in both names, which is label noise; so we quote 95%, and show the 99% bar beside it: there the first model finds ${note("rc99_first", "pct1")}, fuzzy ratio ${note("rc99_ratio", "pct1")}, Jaro-Winkler ${note("rc99_jw", "pct1")}, the second look ${note("rc99_best", "pct1")}. TBO's list and the world run are joined at that bar: a wrong join costs a refund, a missed one shows a hotel twice. ` +
     `The truth covers records that publish a phone or a website, which leans towards better-documented hotels; sparse records may match less well. The vetoes are rules on top of the model; they never join a flat, different numbers, or a hotel and its Residences.`
   );
@@ -912,8 +913,8 @@ SLIDE = 1;
     `The result is a hierarchy: the room (one block on the page), its version (bed and view, always shown, or "not stated"), and one line per meals and cancellation. ` +
     `A small tree model joins names that word the same room differently, but never different types, different numbers of bedrooms, or names where only one says triple, terrace or private pool. A name that does not say which room it is stays alone. ` +
     `Pair accuracy on ${note("room_test_pairs", "int")} pairs in held-out hotels, average precision: Canon ${note("ap_ours", "d3")}, Jaro-Winkler ${note("ap_jw", "d3")}, fuzzy token set ${note("ap_ts", "d3")}, a multilingual encoder as downloaded ${note("ap_e5", "d3")}. ` +
-    `Without the facts read from the name, the model falls to ${note("abl_rooms_facts", "d3")}: the reading is what carries it. Do not quote an accuracy for misspellings: weighing words by rarity and repairing misspellings show no measurable effect in the ablations. ` +
-    `Known miss, if asked: "2BR Suite, Sea View" is not read as two bedrooms, so it stays apart from "Two Bedroom Suite": a missed join shows a room twice, which is the cheap mistake.`
+    `Without the facts read from the name, the model falls to ${note("abl_rooms_facts", "d3")}: the reading is what carries it. Weighing words by rarity and repairing misspellings show no measurable effect in the ablations, so no accuracy is claimed for misspellings. ` +
+    `A known miss: "2BR Suite, Sea View" is not read as two bedrooms, so it stays apart from "Two Bedroom Suite": a missed join shows a room twice, which is the cheap mistake.`
   );
 }
 
@@ -979,13 +980,13 @@ SLIDE = 1;
   });
   must(cb < BOT, `slide 6 inside the content area (${cb.toFixed(2)})`);
   s.addNotes(
-    `The mentor asked for a way to validate every mapping, automatically, because nobody can review millions by hand. This is that mechanism. The room model reads names only; it is never shown photos or stated sizes, so those can check it. ` +
+    `Nobody can review millions of mappings by hand, so every one is validated automatically. The room model reads names only; it is never shown photos or stated sizes, so those can check it. ` +
     `Every group gets a verdict, and a fixed rule acts on it (canon/verify.py): same facts in every name, ${note("g_facts", "int")} groups; proved by shared rare photos or equal sizes, ${note("g_proved", "int")}; different wording with nothing to check, ${note("g_names_only", "int")}, joined only if the model is sure enough; ` +
     `same words but two clearly different sizes, ${note("g_two_sizes", "int")}, shown as one block with the range of sizes; and ${note("split", "int")} groups that the evidence contradicted were split in two. Nothing waits for a person. ` +
     `Checks from outside: on test hotels, ${note("ch_k", "int")} of ${note("ch_n", "int")} checkable merges are contradicted by photos or sizes, ${note("ch_share", "pct1")}, which is no more than the ${note("ch_noise", "pct1")} noise floor of names that say exactly the same words. ` +
     `Without the rules, the contradicted share of joins would rise from ${note("abl_rooms_all", "pct1")} to ${note("abl_rooms_none", "pct1")} (3,068 hotels grouped by models that never saw them). ` +
     `In TBO's list, three AI judges, one per maker, blind to Canon's decisions, judged ${note("ai_hotels_right", "int")} of ${note("ai_hotels_seen", "int")} sampled hotel joins right, and ${note("ai_rooms", "pct1")} of room joins as they occur. These are AI judges, never people. ` +
-    `Rooms did not change by more than chance between the two judged sets. If asked where TBO data went: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for this blind check. ` +
+    `Rooms did not change by more than chance between the two judged sets. Where TBO's data went: training and builds ran on the laptop; two files of 400 pairs went to outside AI models for this blind check. ` +
     `The other side, from the same judges: of ${note("ai_apart_seen", "int")} sampled close hotel pairs Canon kept apart, ${note("ai_apart_wrong", "int")} are judged one hotel (${note("ai_apart_pop", "int")} such pairs in the list); of ${note("ai_rapart_seen", "int")} close room pairs kept apart, ${note("ai_rapart_wrong", "int")} are judged one room (${note("ai_rapart_pop", "int")} such pairs). ` +
     `Joins of differently worded room names are judged right ${note("ai_rw_share", "pct1")} of the time (${note("ai_rw_right", "int")} of ${note("ai_rw_seen", "int")}). Canon leans towards showing a hotel or a room twice, the cheaper mistake. ` +
     `"Evidence" in the strict sense: only ${note("p_proved", "pct1")} of names are proved by shared photos or sizes; most groups are settled because every name states the same facts, and the rest carry the model's confidence.`
@@ -1050,18 +1051,19 @@ SLIDE = 1;
   T1(s, t20, { x: bx.X(REF.s20_offers.value) + 0.16, y: bx.Y(REF.s20_ms.value) + 0.02, w: tw(t20, 10.5) + 0.05, h: 0.22, fontSize: 10.5 });
   const t70 = `${show("s70_sup", "int")} suppliers: ${show("s70_offers", "int")}, ${show("s70_ms", "int")} ms`, w70 = tw(t70, 10.5) + 0.05;
   T1(s, t70, { x: bx.X(REF.s70_offers.value) - w70 + 0.05, y: bx.Y(REF.s70_ms.value) - 0.34, w: w70, h: 0.22, fontSize: 10.5, align: "right" });
-  P(s, [run(`${show("srch_sps", "d1")} searches a second `, { fontFace: F.head }), run(`per core for TBO's answer. A typical answer, ${show("typ_hotels", "int")} hotels from ${show("typ_sup", "int")} simulated suppliers (${show("typ_offers", "int")} offers): ${show("typ_ms", "d1")} ms.`)],
+  P(s, [run(`${show("srch_sps", "d1")} searches a second `, { fontFace: F.head }), run(`per core for TBO's answer, once its room names are known. The first time, the rules read each new name: ${show("srch_first", "int")} ms.`)],
     RX, ly, RW, 11, { max: 2 });
   must(ly + 0.5 < BOT, "slide 7 inside the content area");
   s.addNotes(
-    `The mentor's first criterion is scale: not 50,000 or one lakh hotels, but millions. Left, the offline run on the world's open hotel data: ${note("rec", "int")} real records in ${note("world_s", "d1")} s on ${note("threads", "int")} CPU threads, no GPU, ${note("world_gb", "d1")} GB of memory, ${note("world_pairs", "int")} candidate pairs. ` +
+    `The target is millions of hotels. Left, the offline run on the world's open hotel data: ${note("rec", "int")} real records in ${note("world_s", "d1")} s on ${note("threads", "int")} CPU threads, no GPU, ${note("world_gb", "d1")} GB of memory, ${note("world_pairs", "int")} candidate pairs. ` +
     `It grows with the records, not their square: 1 million took ${note("r1m_s", "d1")} s, 2 million ${note("r2m_s", "d1")} s. The work per record depends on how many hotels stand within a kilometre, not on how many exist. ` +
     `With simulated suppliers copying the real records under other names and pins: ${note("sim1_n", "int")} records in ${note("sim1_s", "d1")} s, and ${note("sim2_n", "int")} in ${note("sim2_s", "d1")} s with ${note("sim2_gb", "d1")} GB; the copies sit close to each other, so pairs per record rise. That part is simulated and hatched. ` +
     `A new supplier is matched against the existing index: ${note("inc_n", "int")} new records in ${note("inc_s", "d2")} s. Qualifier for the world run: the first model alone, at its strictest setting; the second look was not run on the world. ` +
-    `Right, search time on one laptop core: TBO's whole Dubai answer, ${note("srch_offers", "int")} offers, in ${note("srch_ms", "d1")} ms median and ${note("srch_p99", "d1")} ms for the slowest 1%, ${note("srch_sps", "d1")} searches a second per core. ` +
+    `Right, search time on one laptop core: TBO's whole Dubai answer, ${note("srch_offers", "int")} offers, in ${note("srch_ms", "d1")} ms median and ${note("srch_p99", "d1")} ms for the slowest 1%, ${note("srch_sps", "d1")} searches a second per core. That is once the room names have been seen: the rules read a new name once, and the first time this answer takes ${note("srch_first", "int")} ms. ` +
+    `A typical answer, ${note("typ_hotels", "int")} hotel answers from ${note("typ_sup", "int")} simulated suppliers with ${note("typ_offers", "int")} offers, takes ${note("typ_ms", "d1")} ms. ` +
     `Simulated suppliers on real hotels and room names: 5 suppliers, ${note("s5_offers", "int")} offers, ${note("s5_ms", "d1")} ms; 70 suppliers, ${note("s70_offers", "int")} offers, ${note("s70_ms", "d1")} ms. ` +
-    `The search path is a plain table lookup, so it copies to as many machines as the request rate needs. Never call it caching: search results are not stored. ` +
-    `If asked why the simulated points bend upward: each simulated copy sits next to its original, so every place gets denser and pairs per record rise. ${note("sim1_nx", "d1")} times the records took ${note("sim1_x", "d1")} times as long, ${note("sim2_nx", "d1")} times took ${note("sim2_x", "d1")}; on real records the time grows in a straight line. ` +
+    `The search path is a plain table lookup, so it copies to as many machines as the request rate needs. Search results are not stored. ` +
+    `Why the simulated points bend upward: each simulated copy sits next to its original, so every place gets denser and pairs per record rise. ${note("sim1_nx", "d1")} times the records took ${note("sim1_x", "d1")} times as long, ${note("sim2_nx", "d1")} times took ${note("sim2_x", "d1")}; on real records the time grows in a straight line. ` +
     `The seventy suppliers are simulated from TBO's own hotels and room names, so that run measures speed and the page, not matching. The real test of new wording: in one live TBO search of Dubai, ${note("land_nw", "pct1")} of offers carried a room name the dictionary had not seen and still landed in a known room. ` +
     `"Records" are lodging: Overture's lodging category and OpenStreetMap's hotels, hostels, guest houses, motels, apartments, resorts and chalets.`
   );
@@ -1173,10 +1175,10 @@ function hatchBar(s, x, y, w, h, name) {
   must(by < BOT, `slide 8 right column inside the content area (${by.toFixed(2)})`);
   guard(lms.map(l => l[0]).join(" "), "model names");
   s.addNotes(
-    `The evaluator found the business case thin, so this slide puts the two halves side by side: what changes for the agent, measured, and what it costs to run, estimated. No revenue, conversion or booking figure is measured, and none is claimed. ` +
+    `The business case in two halves: what changes for the agent, measured, and what it costs to run, estimated. No revenue, conversion or booking figure is measured, and none is claimed. ` +
     `On the page: TBO's whole Dubai answer, ${note("srch_offers", "int")} offers in one saved search, becomes ${note("srch_plans", "int")} rate-plan lines, ${note("lines_cut", "pct1")} fewer, in ${note("srch_blocks", "int")} room blocks on ${note("srch_cards", "int")} hotel cards. One line stands for one hotel, room, meals and cancellation, the cheapest offer first. ` +
     `TBO's stream already comes as one list, so only ${note("dup_cards", "int")} cards repeat there; the hotel-level saving shows with more suppliers, which are simulated on TBO's own hotels and room names: ${note("cards_cut_5", "pct1")} of cards removed with 5 suppliers, ${note("cards_cut_20", "pct1")} with 20, ${note("cards_cut_70", "pct1")} with 70. ` +
-    `In TBO's static list, Dubai and Delhi, ${note("tbo_codes", "int")} codes become ${note("tbo_hotels", "int")} hotels at the 99% setting: ${note("tbo_extra", "int")} extra codes. Be honest about the steps: equal names within 200 m alone find ${note("st_equal", "int")}, the model alone ${note("st_model", "int")}, the name and address rules hold back flats, towers and pages (${note("st_addr", "int")} left), and the chain rule brings the rest. Do not sell the model as beating equal names here. The second look lists ${note("listed_pairs", "int")} more likely pairs, which stay two hotels. ` +
+    `In TBO's static list, Dubai and Delhi, ${note("tbo_codes", "int")} codes become ${note("tbo_hotels", "int")} hotels at the 99% setting: ${note("tbo_extra", "int")} extra codes. Step by step: equal names within 200 m alone find ${note("st_equal", "int")}, the model alone ${note("st_model", "int")}, the name and address rules hold back flats, towers and pages (${note("st_addr", "int")} left), and the chain rule brings the rest. The model's advantage over text methods is measured on open data (slide 4). The second look lists ${note("listed_pairs", "int")} more likely pairs, which stay two hotels. ` +
     `Cost, an estimate: ${note("cycles", "d2")} refreshes a year; a world rebuild with the first model costs ${note("usd_rebuild", "usd4")} on 4 CPU threads; the second look on the world's uncertain ${note("band_share", "d1")}% of pairs costs ${note("usd_second", "usd2")} on one T4; together ${note("usd_year", "usd2")} a year. ` +
     `Its language model, mmBERT-small, costs ${note("usd_small", "usd2")} per million pairs at $${note("usd_hour", "d3")} an hour for the T4; the teacher, Qwen3-Reranker-4B, would cost ${note("usd_4b", "usd2")} and Canon never runs it. Without any GPU, the second look takes ${note("cpu_hours", "d1")} h on a laptop CPU, ${note("cpu_share", "pct1")} of a refresh. ` +
     `The point is not that compute is cheap but that compute is not the cost that decides: the engineers who run Canon decide it, and they are not costed here. ` +
@@ -1189,20 +1191,20 @@ function hatchBar(s, x, y, w, h, name) {
   SLIDE = 9; // set before the arguments are read, so their numbers register on this slide
   const s = content("TBO keeps its mapping vendor; Canon runs beside it each refresh,\nchecking every vendor join by fixed rules",
     `TBO renewed with Vervotech in ${lab("May 2026")} [T1]. Vendor figures are the vendors' own public claims; Canon's are measured.`,
-    `Sources: docs/market.md (pages read ${lab("21 Dec 2026")}); reports/models: crosswalk, stable_ids`, 9);
+    `Sources: docs/market.md (pages opened ${lab("24 Dec 2026")}); reports/models: crosswalk, stable_ids`, 9);
   const LX = 0.5, LR = 6.55, RX = 7.05;
 
   // left: the comparison, claims against measurements
-  capLabel(s, "What the vendors state, and what Canon measured", LX, TOP, LR - LX);
+  capLabel(s, "What the vendors claim, and what Canon measured", LX, TOP, LR - LX);
   hline(s, LX, LR, TOP + 0.24);
   const K0 = LX, KW = 0.95, V0 = K0 + KW + 0.1, VW = 2.6, C0 = V0 + VW + 0.15, CWD = LR - C0;
-  T1(s, "Vendors, on their own pages", { x: V0, y: TOP + 0.33, w: VW, h: 0.2, fontSize: 10.5, color: C.ink2 });
+  T1(s, "Vendors, as published", { x: V0, y: TOP + 0.33, w: VW, h: 0.2, fontSize: 10.5, color: C.ink2 });
   T1(s, "Canon, measured", { x: C0, y: TOP + 0.33, w: CWD, h: 0.2, fontSize: 10.5, color: C.ink2 });
-  lab("99 5 10 11");
+  lab("99 5 10 11 2023");
   const rows = [
-    ["Accuracy", `Vervotech “${show("v_acc", "d3")}% at scale” [V1]; GIATA “${show("g_acc", "d5")}%” [G3]; neither says on what test.`,
+    ["Accuracy", `Vervotech “${show("v_acc", "d3")}% at scale” [V1]; GIATA ${show("g_acc", "d3")}%, in a 2023 overview [G2]. Test sets not described.`,
       [run(`${show("rc_best", "pct1")}`, { fontFace: F.head }), run(` of true pairs at ${show("pr_best", "pct0")} precision, `), run(`${show("rc99_best", "pct1")}`, { fontFace: F.head, color: C.signalText }), run(" at 99%, on unseen map tiles.")]],
-    ["Reach", `${show("v_sup", "int")}+ suppliers [V1]; more than ${show("g_codes", "int")} million supplier codes [G1].`,
+    ["Reach", `${show("v_sup", "int")}+ suppliers at Vervotech [V1]; ${show("g_codes", "int")} million booking codes at GIATA [G2].`,
       [run("One real supplier, TBO; ", { fontFace: F.head }), run("the others simulated.")]],
     ["Rooms", "Room mapping; a MatchScore for each mapped rate [V8].",
       [run("A verdict per room group; ", { fontFace: F.head }), run(`a line per rate plan in ${show("srch_ms", "d1")} ms.`)]],
@@ -1218,7 +1220,7 @@ function hatchBar(s, x, y, w, h, name) {
     ty = Math.max(a, b, d) + 0.14;
   });
   hline(s, LX, LR, ty - 0.07, { color: C.hair });
-  ty = P(s, "Weaker on recall and reach, Canon checks the vendor rather than replacing it.", LX, ty + 0.04, LR - LX, 11.5, { max: 1, fontFace: F.head });
+  ty = P(s, "With one real supplier so far, Canon checks the vendor rather than replacing it.", LX, ty + 0.04, LR - LX, 11.5, { max: 1, fontFace: F.head });
 
   // left, below: hotel IDs that survive a rebuild (a simulated refresh of real records)
   ty += 0.22;
@@ -1295,14 +1297,14 @@ function hatchBar(s, x, y, w, h, name) {
     RX + 0.24, sb, R - RX - 0.24, 11, { max: 2 });
   must(sb < BOT, `slide 9 right column inside the content area (${sb.toFixed(2)})`);
   s.addNotes(
-    `The evaluator asked "why not Vervotech?". The short answer: TBO keeps Vervotech. TBO renewed with Vervotech in May 2026, the terms are not public, and at the strict setting Canon finds about half the true pairs (${note("rc99_best", "pct1")} at 99% precision on held-out open data), while the vendors claim near-total accuracy and hundreds of suppliers. A replacement pitch would ask TBO to accept lower recall to save a fee nobody outside knows. ` +
-    `So Canon runs beside the vendor, on TBO's own machines. Each refresh it reads the vendor's export and compares it with its own hotels, code by code, and a fixed rule settles every disagreement: nobody works through a queue. A join a Canon rule forbids (a flat, another number, serviced apartments, a record with no name) is split, because a wrong merge sells the wrong hotel. A join Canon cannot judge stays as the vendor has it, because Canon's recall is the weaker side. Canon's own extra joins are not served; they go back to the vendor as a file. A code the vendor has not mapped yet goes where its Canon hotel's other codes went. ` +
+    `Why not replace the vendor? TBO renewed with Vervotech in May 2026, and the vendors connect hundreds of suppliers, while Canon has matched one real supplier so far, TBO's staging stream. At its strict setting Canon joins only what it is sure of: ${note("rc99_best", "pct1")} of the true pairs at 99% precision on held-out open data, ${note("rc_best", "pct1")} at 95%. So TBO keeps its vendor. ` +
+    `Canon runs beside the vendor, on TBO's own machines. Each refresh it reads the vendor's export and compares it with its own hotels, code by code, and a fixed rule settles every disagreement: nobody works through a queue. A join a Canon rule forbids (a flat, another number, serviced apartments, a record with no name) is split, because a wrong merge sells the wrong hotel. A join Canon cannot judge stays as the vendor has it, because the vendor has seen far more suppliers. Canon's own extra joins are not served; they go back to the vendor as a file. A code the vendor has not mapped yet goes where its Canon hotel's other codes went. ` +
     `Tested on a synthetic vendor table with planted errors, built on Canon's Dubai open-data hotels: ${note("cw_rule_split", "int")} of ${note("cw_rule_planted", "int")} rule-breaking joins split, ${note("cw_free_left", "int")} of ${note("cw_free_planted", "int")} rule-free wrong joins left as the vendor has them (that is the price of trusting the vendor where no rule speaks), ${note("cw_miss_listed", "int")} of ${note("cw_miss_planted", "int")} missed joins listed, and ${note("cw_unmapped_placed", "int")} of ${note("cw_unmapped", "int")} unmapped codes placed with their hotel's other codes. ` +
     `Against a second synthetic vendor that joins only equal names within 200 m, Canon finds many joins that vendor lacks, and none is served: ${note("cw_b_not_applied", "int")} Canon joins are listed for the vendor instead, because Canon never merges two vendor properties on its own. ` +
     `Hotel IDs now survive a rebuild: after a simulated 5% refresh of Dubai's open records, ${note("id_carried", "pct2")} of codes change hotel ID (${note("id_carried_lo", "pct2")} to ${note("id_carried_hi", "pct2")} over five runs), against ${note("id_root", "pct1")} with the label Canon wrote before, and no old ID names another hotel (${note("id_carried_reuse", "int")}, against ${note("id_root_reuse", "int")}). Reading the same records in another order changes ${note("id_order_carried", "pct1")} of IDs, against ${note("id_order_root", "pct1")} before. At world size the carry-over takes ${note("id_world_s", "d1")} s. ` +
-    `Vendor figures are the vendors' own: Vervotech's hub says ${note("v_acc", "d3")}% at scale, GIATA ${note("g_acc", "d5")}%; the pages read do not say what they were measured on, so they cannot be compared with Canon's numbers. Vervotech's pricing page lists $${note("v_hotel_usd", "int")} and $${note("v_room_usd", "int")} a month for hotel and room mapping, ${note("usd_list", "usd0")} a year: a list price, not TBO's, and not a saving, because TBO keeps its vendor. ` +
+    `Vendor figures are the vendors' own claims: Vervotech's hub says ${note("v_acc", "d3")}% at scale, and an industry overview of March 2023 gives GIATA's claim as ${note("g_acc", "d3")}%. The pages do not say what they were measured on, so they cannot be compared with Canon's numbers. Vervotech's pricing page lists $${note("v_hotel_usd", "int")} and $${note("v_room_usd", "int")} a month for hotel and room mapping, ${note("usd_list", "usd0")} a year: a list price, not TBO's, and not a saving, because TBO keeps its vendor. ` +
     `Switching on is designed, not built: after the shadow check has run beside today's page for a while, TBO turns Canon's page on city by city where the numbers hold, and off again by configuration. Search changes by two lookups and nothing else; suppliers, booking and the vendor stay as they are. The working app, in the video, shows that page on TBO's own Dubai answer. ` +
-    `What we still do not claim: neither the shadow check nor the IDs has run on TBO's real vendor file or on two real refreshes. Every outside fact is in docs/market.md with its link; the pages were read through search excerpts.`
+    `Not claimed: neither the shadow check nor the IDs has run on TBO's real vendor file or on two real refreshes. Every outside fact is in docs/market.md with its link.`
   );
 }
 
@@ -1375,12 +1377,12 @@ function hatchBar(s, x, y, w, h, name) {
   T1(s, TEAM, { x: 4.6, y: 6.68, w: 8.2, h: 0.28, fontSize: 12, color: C.ink2, objectName: "Team line" });
   T1(s, [run("Coding assistant: ", { fontFace: F.head }), run("Claude Code (Anthropic), for code and documents.")], { x: 4.6, y: 6.98, w: 8.2, h: 0.26, fontSize: 11, color: C.ink2, objectName: "Help line" });
   s.addNotes(
-    `What a judge can rely on, by its form on every slide: solid is measured on real data, hatched is simulated (suppliers beyond TBO, a refresh, a vendor table), outline is designed and not built. ` +
+    `Status by form, on every slide: solid is measured on real data, hatched is simulated (suppliers beyond TBO, a refresh, a vendor table), outline is designed and not built. ` +
     `Measured: the world's open hotel data matched on CPUs; ${note("rc_best", "pct1")} of true pairs at 95% precision on held-out tiles; TBO's two cities, ${note("tbo_codes", "int")} codes to ${note("tbo_hotels", "int")} hotels; ${note("names_all", "int")} room names each with its evidence; ${note("srch_ms", "d1")} ms per search. ` +
     `Simulated: any supplier beyond TBO's single merged stream, because TBO's search does not name suppliers; hotel IDs across a simulated refresh, ${note("id_carried", "pct2")} changed against ${note("id_root", "pct1")} before; and the shadow check on a synthetic vendor table, ${note("cw_rule_split", "int")} of ${note("cw_rule_planted", "int")} rule-breaking joins split. ` +
-    `Next: TBO's own vendor file through the shadow check at every refresh; a real second supplier; room labels on the pairs the rules actually allow (only ${note("room_labels_ok", "int")} of the ${note("room_labels", "int")} labels in use are such pairs, and labels there help more than any language model did); the second look over the whole world run; then payment terms, supplier reliability, ranking, content and sightseeing, which the one-feature rule kept out of Round 2. ` +
-    `Since Round 1 (scope only, never Round 1's accuracy): Round 1 had ${note("r1_cities", "int")} city boxes and ${note("r1_listings", "int")} open listings, no TBO data, rooms tested on a simulated second supplier, a review queue and a static page. Round 2 has the world's open lodging data, TBO's staging API with its own catalogue and room lists, automatic decisions as the mentor asked, and a working app. ` +
-    `Where each of the mentor's asks is answered: the problem, slide 2; architecture and algorithms, slides 3 to 5; validation, slides 4 and 6; scale, slide 7; cost and business impact, slide 8; why TBO keeps its vendor and how Canon is switched on beside it, slide 9; the working demo, the video and the app; one feature, hotels only. ` +
+    `Next: TBO's own vendor file through the shadow check at every refresh; a real second supplier; room labels on the pairs the rules actually allow (only ${note("room_labels_ok", "int")} of the ${note("room_labels", "int")} labels in use are such pairs, and labels there help more than any language model did); the second look over the whole world run; then payment terms, supplier reliability, ranking, content and sightseeing, which were left out of Round 2 to do one feature well. ` +
+    `Since Round 1 (scope only, never Round 1's accuracy): Round 1 had ${note("r1_cities", "int")} city boxes and ${note("r1_listings", "int")} open listings, no TBO data, rooms tested on a simulated second supplier, a review queue and a static page. Round 2 has the world's open lodging data, TBO's staging API with its own catalogue and room lists, automatic decisions with no review queue, and a working app. ` +
+    `Where to find each point: the problem, slide 2; architecture and algorithms, slides 3 to 5; validation, slides 4 and 6; scale, slide 7; cost and business impact, slide 8; why TBO keeps its vendor and how Canon is switched on beside it, slide 9; the working demo, the video and the app; one feature, hotels only. ` +
     `Everything in this deck is in the repository: code, result files, the reports behind every number, and the demo app.`
   );
 }

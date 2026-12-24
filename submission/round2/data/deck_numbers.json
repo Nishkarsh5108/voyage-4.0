@@ -1849,6 +1849,15 @@
    ],
    "against": "same"
   },
+  "srch_first": {
+   "name": "srch_first",
+   "value": 256.6274000055273,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search_first_sight_ms"
+   ],
+   "against": "one laptop core, the first time: the rules read every new room name; median of 5 runs"
+  },
   "srch_sps": {
    "name": "srch_sps",
    "value": 104.7147502139126,
@@ -2451,19 +2460,19 @@
    "name": "v_acc",
    "value": 99.998,
    "file": "docs/market.md",
-   "md": "\"Mapping accuracy: ([\\d.]+)% at scale\"",
+   "md": "\"runs at ([\\d.]+)% mapping accuracy\"",
    "flags": "",
    "group": 1,
-   "against": "Vervotech's product hub [V1], read 21 Dec 2026; the test set is not described"
+   "against": "Vervotech's product hub [V1], opened 24 Dec 2026; the test set is not described"
   },
   "g_acc": {
    "name": "g_acc",
-   "value": 99.99962,
+   "value": 99.998,
    "file": "docs/market.md",
-   "md": "\\| Accuracy \\| \"([\\d.]+)%\" for MultiCodes",
+   "md": "\\| Accuracy \\| GIATA \"claims to have ([\\d.]+) percent mapping accuracy\"",
    "flags": "",
    "group": 1,
-   "against": "GIATA MultiCodes [G3], read 21 Dec 2026; the test set is not described"
+   "against": "GIATA's claim as an industry overview of March 2023 gives it [G2]; the test set is not described"
   },
   "v_sup": {
    "name": "v_sup",
@@ -2476,12 +2485,12 @@
   },
   "g_codes": {
    "name": "g_codes",
-   "value": 200,
+   "value": 124,
    "file": "docs/market.md",
-   "md": "more than (\\d+) million supplier codes connected",
+   "md": "properties and (\\d+) million booking codes",
    "flags": "",
    "group": 1,
-   "against": "GIATA's own page [G1]"
+   "against": "GIATA's size as an industry overview of March 2023 gives it [G2]"
   },
   "v_hotel_usd": {
    "name": "v_hotel_usd",
@@ -5544,78 +5553,17 @@
   },
   {
    "slide": 7,
-   "name": "typ_hotels",
-   "text": "2,000",
+   "name": "srch_first",
+   "text": "257",
    "kind": "int",
    "scale": 1,
    "decimals": 0,
-   "value": 2000,
-   "against": "simulated suppliers",
-   "source": "reports/models/serve.json → typical_2000_hotel_answers → hotel_answers",
+   "value": 256.6274000055273,
+   "against": "one laptop core, the first time: the rules read every new room name; median of 5 runs",
+   "source": "reports/models/serve.json → real_search_first_sight_ms",
    "file": "reports/models/serve.json",
    "path": [
-    "typical_2000_hotel_answers",
-    "hotel_answers"
-   ],
-   "md": null,
-   "flags": null,
-   "group": null,
-   "derived": null
-  },
-  {
-   "slide": 7,
-   "name": "typ_sup",
-   "text": "5",
-   "kind": "int",
-   "scale": 1,
-   "decimals": 0,
-   "value": 5,
-   "against": "simulated suppliers",
-   "source": "reports/models/serve.json → typical_2000_hotel_answers → suppliers",
-   "file": "reports/models/serve.json",
-   "path": [
-    "typical_2000_hotel_answers",
-    "suppliers"
-   ],
-   "md": null,
-   "flags": null,
-   "group": null,
-   "derived": null
-  },
-  {
-   "slide": 7,
-   "name": "typ_offers",
-   "text": "10,000",
-   "kind": "int",
-   "scale": 1,
-   "decimals": 0,
-   "value": 10000,
-   "against": "simulated suppliers",
-   "source": "reports/models/serve.json → typical_2000_hotel_answers → offers",
-   "file": "reports/models/serve.json",
-   "path": [
-    "typical_2000_hotel_answers",
-    "offers"
-   ],
-   "md": null,
-   "flags": null,
-   "group": null,
-   "derived": null
-  },
-  {
-   "slide": 7,
-   "name": "typ_ms",
-   "text": "29.8",
-   "kind": "d1",
-   "scale": 1,
-   "decimals": 1,
-   "value": 29.770099998131627,
-   "against": "one laptop core; suppliers simulated",
-   "source": "reports/models/serve.json → typical_2000_hotel_answers → p50_ms",
-   "file": "reports/models/serve.json",
-   "path": [
-    "typical_2000_hotel_answers",
-    "p50_ms"
+    "real_search_first_sight_ms"
    ],
    "md": null,
    "flags": null,
@@ -6311,7 +6259,7 @@
   {
    "slide": 9,
    "name": "layout",
-   "text": "21 Dec 2026",
+   "text": "24 Dec 2026",
    "kind": "label"
   },
   {
@@ -6323,7 +6271,7 @@
   {
    "slide": 9,
    "name": "layout",
-   "text": "99 5 10 11",
+   "text": "99 5 10 11 2023",
    "kind": "label"
   },
   {
@@ -6334,11 +6282,11 @@
    "scale": 1,
    "decimals": 3,
    "value": 99.998,
-   "against": "Vervotech's product hub [V1], read 21 Dec 2026; the test set is not described",
-   "source": "docs/market.md → /\"Mapping accuracy: ([\\d.]+)% at scale\"/",
+   "against": "Vervotech's product hub [V1], opened 24 Dec 2026; the test set is not described",
+   "source": "docs/market.md → /\"runs at ([\\d.]+)% mapping accuracy\"/",
    "file": "docs/market.md",
    "path": null,
-   "md": "\"Mapping accuracy: ([\\d.]+)% at scale\"",
+   "md": "\"runs at ([\\d.]+)% mapping accuracy\"",
    "flags": null,
    "group": 1,
    "derived": null
@@ -6346,16 +6294,16 @@
   {
    "slide": 9,
    "name": "g_acc",
-   "text": "99.99962",
-   "kind": "d5",
+   "text": "99.998",
+   "kind": "d3",
    "scale": 1,
-   "decimals": 5,
-   "value": 99.99962,
-   "against": "GIATA MultiCodes [G3], read 21 Dec 2026; the test set is not described",
-   "source": "docs/market.md → /\\| Accuracy \\| \"([\\d.]+)%\" for MultiCodes/",
+   "decimals": 3,
+   "value": 99.998,
+   "against": "GIATA's claim as an industry overview of March 2023 gives it [G2]; the test set is not described",
+   "source": "docs/market.md → /\\| Accuracy \\| GIATA \"claims to have ([\\d.]+) percent mapping accuracy\"/",
    "file": "docs/market.md",
    "path": null,
-   "md": "\\| Accuracy \\| \"([\\d.]+)%\" for MultiCodes",
+   "md": "\\| Accuracy \\| GIATA \"claims to have ([\\d.]+) percent mapping accuracy\"",
    "flags": null,
    "group": 1,
    "derived": null
@@ -6443,16 +6391,16 @@
   {
    "slide": 9,
    "name": "g_codes",
-   "text": "200",
+   "text": "124",
    "kind": "int",
    "scale": 1,
    "decimals": 0,
-   "value": 200,
-   "against": "GIATA's own page [G1]",
-   "source": "docs/market.md → /more than (\\d+) million supplier codes connected/",
+   "value": 124,
+   "against": "GIATA's size as an industry overview of March 2023 gives it [G2]",
+   "source": "docs/market.md → /properties and (\\d+) million booking codes/",
    "file": "docs/market.md",
    "path": null,
-   "md": "more than (\\d+) million supplier codes connected",
+   "md": "properties and (\\d+) million booking codes",
    "flags": null,
    "group": 1,
    "derived": null
@@ -9242,6 +9190,95 @@
   },
   {
    "slide": 7,
+   "name": "srch_first",
+   "text": "257",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 256.6274000055273,
+   "file": "reports/models/serve.json",
+   "path": [
+    "real_search_first_sight_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_hotels",
+   "text": "2,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 2000,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "hotel_answers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_sup",
+   "text": "5",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 5,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "suppliers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_offers",
+   "text": "10,000",
+   "kind": "int",
+   "scale": 1,
+   "decimals": 0,
+   "value": 10000,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "offers"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
+   "name": "typ_ms",
+   "text": "29.8",
+   "kind": "d1",
+   "scale": 1,
+   "decimals": 1,
+   "value": 29.770099998131627,
+   "file": "reports/models/serve.json",
+   "path": [
+    "typical_2000_hotel_answers",
+    "p50_ms"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 7,
    "name": "s5_offers",
    "text": "68,155",
    "kind": "int",
@@ -9917,6 +9954,25 @@
   },
   {
    "slide": 9,
+   "name": "rc_best",
+   "text": "94.1%",
+   "kind": "pct1",
+   "scale": 100,
+   "decimals": 1,
+   "value": 0.94088,
+   "file": "reports/models/pair_llm.json",
+   "path": [
+    "results",
+    "student_small, with cheap",
+    "recall_at_threshold"
+   ],
+   "md": null,
+   "flags": null,
+   "group": null,
+   "derived": null
+  },
+  {
+   "slide": 9,
    "name": "cw_rule_split",
    "text": "40",
    "kind": "int",
@@ -10282,7 +10338,7 @@
    "value": 99.998,
    "file": "docs/market.md",
    "path": null,
-   "md": "\"Mapping accuracy: ([\\d.]+)% at scale\"",
+   "md": "\"runs at ([\\d.]+)% mapping accuracy\"",
    "flags": null,
    "group": 1,
    "derived": null
@@ -10290,14 +10346,14 @@
   {
    "slide": 9,
    "name": "g_acc",
-   "text": "99.99962",
-   "kind": "d5",
+   "text": "99.998",
+   "kind": "d3",
    "scale": 1,
-   "decimals": 5,
-   "value": 99.99962,
+   "decimals": 3,
+   "value": 99.998,
    "file": "docs/market.md",
    "path": null,
-   "md": "\\| Accuracy \\| \"([\\d.]+)%\" for MultiCodes",
+   "md": "\\| Accuracy \\| GIATA \"claims to have ([\\d.]+) percent mapping accuracy\"",
    "flags": null,
    "group": 1,
    "derived": null

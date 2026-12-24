@@ -1,13 +1,13 @@
 """Builds submission/round2/supporting/ and the ZIP for Unstop's "supporting documents" field, from files in the repository.
 
 Each PDF is rendered from its Markdown source by headless Microsoft Edge (or the Chromium in CANON_BROWSER), in the deck's type and colours, so the PDFs never drift from the
-documents they come from. What a document marks as "team only", such as the notes for recording the video, is left out here. Links to files of the repository point to the public repository on GitHub. Three pages are written here:
-the index, the ablations (from the three ablation result files, no number typed) and the test report (pytest, run now). The claims
-register (xlsx) is written from data/deck_numbers.json, the register the deck itself is built from.
+documents they come from. Links to files of the repository point to the public repository on GitHub. Three pages are written here:
+the index (its table "Since Round 1" comes from submission/round2/README.md), the ablations (from the three ablation result files, no number typed)
+and the test report (pytest, run now). The claims register (xlsx) is written from data/deck_numbers.json, the register the deck itself is built from.
 
 Usage: .venv\\Scripts\\python.exe -X utf8 submission\\round2\\tools\\build_supporting.py [--skip-tests]
        elsewhere: CANON_BROWSER=<path to a Chromium> python submission/round2/tools/build_supporting.py (tests run with that Python)
-Output: submission/round2/supporting/*.pdf, *.xlsx, appendix/*.pdf; submission/round2/Canon_Round2_supporting.zip
+Output: submission/round2/supporting/*.pdf, *.xlsx; submission/round2/Canon_Round2_supporting.zip
 """
 import datetime as dt
 import html
@@ -29,7 +29,7 @@ R2 = ROOT / "submission/round2"
 OUT = R2 / "supporting"
 GEN = R2 / "docs"  # Markdown written by this script (index, ablations, tests)
 REPO = "https://github.com/Nishkarsh5108/voyage-4.0/blob/main/"
-# the browser that prints the PDFs: Edge on the team's Windows laptop; elsewhere set CANON_BROWSER to a Chromium (headless, no sandbox)
+# the browser that prints the PDFs: Edge on Windows; elsewhere set CANON_BROWSER to a Chromium (headless, no sandbox)
 EDGE = Path(os.environ.get("CANON_BROWSER", r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"))
 EDGE_EXTRA = [] if os.name == "nt" else ["--no-sandbox"]
 VENV_PY = ROOT / ".venv/Scripts/python.exe"
@@ -92,18 +92,9 @@ def pdf(title: str, markdown: str, dst: Path, src: Path | None, note: str) -> No
     print(f"  {dst.relative_to(R2)}  {dst.stat().st_size:,} bytes")
 
 
-def for_judges(text: str) -> str:
-    """The document without what stands between <!-- team only --> and <!-- /team only -->, and without the marks that only those notes explain."""
-    text = re.sub(r"<!-- team only -->.*?<!-- /team only -->\s*", "", text, flags=re.S).replace(" *can go* |", " |")
-    left = [n for n in ("team only -->", "*can go*", "**Do not say:**") if n in text]
-    assert not left, f"a note to the team is still in the document: {left}"
-    return text
-
-
 def from_repo(rel: str, dst: str, note: str, drop_title: bool = False) -> None:
     src = ROOT / rel
-    text = for_judges(src.read_text(encoding="utf-8"))
-    pdf(dst, text, OUT / f"{dst}.pdf", src, f"{note} Source: {rel}, as of {TODAY}.")
+    pdf(dst, src.read_text(encoding="utf-8"), OUT / f"{dst}.pdf", src, f"{note} Source: {rel}, as of {TODAY}.")
 
 
 # ------------------------------------------------------------------ ablations, from the result files
@@ -182,7 +173,7 @@ def tests(skip: bool) -> str:
     assert r.returncode == 0, f"tests failed: {last}"
     return (f"# Test report\n\nRun on {t:%d %b %Y, %H:%M} by `submission/round2/tools/build_supporting.py`: `pytest -q` in the repository root, "
             f"with {ENV_TXT}.\n\n**Result: {last}**\n\nThe tests cover the hotel matcher, the address and chain rules, "
-            "the room parser and grouping, the evidence rules, rate plans and the search-time merge (`tests/`).\n\n## Output\n\n```\n" + out[-6000:] + "\n```\n")
+            "the room parser and grouping, the evidence rules, rate plans, the search-time merge, the hotel IDs across a refresh and the shadow check of a vendor's table (`tests/`).\n\n## Output\n\n```\n" + out[-6000:] + "\n```\n")
 
 
 # ------------------------------------------------------------------ claims register
@@ -198,7 +189,7 @@ def register(dst: Path) -> None:
         "Written from submission/round2/data/deck_numbers.json, the register the deck generator (tools/build_deck.js) fills as it places each number.",
         "Source: a result file and its key, a regular expression in a generated report, or arithmetic over other registered numbers (shown as '= ...').",
         "tools/check_deck.py reads every source again, checks each number as formatted, and checks the rendered PDF: no number on a slide is missing from here.",
-        "What may be claimed and how: submission/round2/CLAIMS.md. Layout numbers (step numbers, axis ticks, dates) are left out.",
+        "Every claim with its qualifier: submission/round2/CLAIMS.md. Layout numbers (step numbers, axis ticks, dates) are left out.",
         f"Written on {TODAY}."]):
         readme.write(i, 0, t, wrap)
     for name, rows in (("On the slides", [e for e in reg["slides"] if e["kind"] != "label"]), ("In the notes", reg["notes"])):
@@ -227,10 +218,10 @@ DOCS = [  # file, source, what it answers, judging point
     ("05 Second look, results and cost", "reports/models/pair_llm.md", "What the small language model adds, what it costs per million pairs, its typical mistakes, and why it is not used for rooms.", "Performance and cost; innovation"),
     ("06 Ablations", None, "What each part is worth, one part taken away at a time.", "Algorithms and technology"),
     ("07 Model index", "reports/models/README.md", "Every model, its truth and its result; Round 1 models kept apart.", "Algorithms and technology"),
-    ("08 Data sources and licences", "reports/data-sources.md", "Every data source, its licence and how it is used.", "Feasibility; adoption risk"),
-    ("09 Video script", "submission/round2/VIDEO_SCRIPT.md", "The video's shot list and narration, and its key terms in plain words.", "Presentation"),
+    ("08 Data sources and licences", "reports/data-sources.md", "Every data source, its licence and how it is used, and where TBO's data was read.", "Feasibility; adoption risk"),
+    ("09 Guide to the video", "submission/round2/VIDEO.md", "What the video shows minute by minute, what is real in it and what is simulated, and its terms in plain words.", "Presentation; working prototype"),
     ("10 Deck check", "submission/round2/qa/check_report.md", "The script check of every number on the slides against its source file.", "Validation"),
-    ("13 Market and business case", "docs/market.md", "Why TBO keeps its mapping vendor and runs Canon beside it: what Vervotech and GIATA publish, where Canon differs and where it is weaker, the shadow check, and the business case with the formulas TBO can price.", "Business impact; feasibility"),
+    ("13 Market and business case", "docs/market.md", "Why TBO keeps its mapping vendor and runs Canon beside it: what Vervotech and GIATA publish, where Canon differs, its limits today, the shadow check, and the business case with the formulas TBO can price.", "Business impact; feasibility"),
 ]
 
 
@@ -250,10 +241,8 @@ def main() -> None:
             from_repo(rel, name, "")
     register(OUT / "11 Claims register.xlsx")
     pdf("12 Test report", (GEN / "12 Test report.md").read_text(encoding="utf-8"), OUT / "12 Test report.pdf", GEN / "12 Test report.md", f"Run on {TODAY}.")
-    # appendix: the Round 1 deck, so the change to Round 2 can be seen
-    (OUT / "appendix").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(ROOT / "submission/round1/Canon_Round1_v3.pdf", OUT / "appendix" / "A2 Round 1 deck.pdf")
-    print("  appendix/A2 Round 1 deck.pdf (copied)")
+    since = re.search(r"^## Since Round 1\n(.*?)(?=^## )", (R2 / "README.md").read_text(encoding="utf-8"), re.S | re.M)
+    assert since and since[1].count("|") > 12, "README.md has no table 'Since Round 1'"
     # the index
     idx = ["# Canon, Round 2: supporting documents", "",
            "Team Hent-AI · VoyageHack 4.0, Multi-Supplier Optimization. The deck (`Canon_Round2.pdf`) is the summary; these documents are the evidence behind it. "
@@ -264,8 +253,8 @@ def main() -> None:
         ("12 Test report", "The test suite, run on the day these documents were built.", "Working prototype")]
     idx += [f"| {n} | {w} | {j} |" for n, w, j in sorted(rows)]
     idx += [
-            "| appendix / A2 Round 1 deck | What we submitted in Round 1, so the change to Round 2 can be seen. | Context |", "",
-            "**What is real and what is simulated.** Hotel matching is measured on real open data (Overture, OpenStreetMap) and on TBO's staging catalogue for Dubai and Delhi. "
+            "", "## Since Round 1", "", since[1].strip(), "", "Round 1's deck is in the repository, `submission/round1/`.", "", "## What is real and what is simulated", "",
+            "Hotel matching is measured on real open data (Overture, OpenStreetMap) and on TBO's staging catalogue for Dubai and Delhi. "
             "TBO's search returns one merged stream and never names a supplier, so every figure with more than one supplier uses simulated suppliers, and says so. "
             "TBO's data appears in these documents as counts only."]
     (GEN / "00 Index.md").write_text("\n".join(idx) + "\n", encoding="utf-8")
