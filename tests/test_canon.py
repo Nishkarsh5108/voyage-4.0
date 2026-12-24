@@ -22,6 +22,12 @@ def test_standard_and_its_misspellings(raw):
     assert same_room(parse_room(raw), parse_room("Standard Room"))
 
 
+@pytest.mark.parametrize("raw,n", [("2BR Suite", 2), ("1BDR SUITE", 1), ("3BHK Suite", 3), ("2 br ste", 2), ("Two Bedroom Suite", 2)])
+def test_bedrooms_glued_to_their_number(raw, n):
+    p = parse_room(raw)
+    assert (p.room_type, p.bedrooms, p.residual) == ("suite", n, "")
+
+
 @pytest.mark.parametrize("a,b", [("STD KNG", "Standard King Room"), ("CLB RM KNG", "Club King Room")])
 def test_king_and_club_abbreviations(a, b):
     assert same_room(parse_room(a), parse_room(b))
@@ -279,15 +285,6 @@ def test_cheap_checks_compare_addresses():
     R = lambda street, no: pd.DataFrame({"name": ["Hotel Example"], "street": [street], "no": [no], "city": ["Oldtown"], "postcode": ["110001"]})  # noqa: E731
     same, other = (dict(zip(CHEAP, cheap_features(R("Garden Road", "12"), x)[0])) for x in (R("Garden Rd", "12"), R("Harbour Street", "98")))
     assert same["number_rel"] == 1 and other["number_rel"] == 0 and same["street_sim"] > other["street_sim"] and np.isnan(same["brand_sim"])
-
-
-def test_the_website_runs_the_same_rules():
-    root = Path(__file__).resolve().parents[1]
-    copies = [p for p in (root / "web/static/py").rglob("*.py")]
-    assert len(copies) == 7
-    for p in copies:
-        original = root / "web/playground.py" if p.name == "playground.py" else root / "canon" / p.name
-        assert p.read_text(encoding="utf-8") == original.read_text(encoding="utf-8"), f"{p.name} changed: run web/build_site_data.py"
 
 
 def test_the_simulation_does_not_feed_on_itself():

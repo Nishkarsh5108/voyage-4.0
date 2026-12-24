@@ -84,6 +84,8 @@ def normalise(text: str) -> str:
     s = re.sub(r"[^a-z0-9 ]+", " ", s)
     # occupancy codes glued to their number, as in TBO room lists: "2ad", "2pax", "3adt" -> "2 adults"
     s = re.sub(r"\b(\d)\s?(ad|adt|adts|adults?|pax)\b", r"\1 adults", s)
+    # bedrooms glued to their number: "2BR", "1bdr", "3BHK" -> "2 bedroom"
+    s = re.sub(r"\b(\d)(brs?|bdrs?|bdrms?|bhk)\b", r"\1 bedroom", s)
     s = " ".join(ABBREV.get(t, t) for t in map(repair, s.split()))
     # "2 Large Twin Beds" in TBO's live answers is the size of the bed; "Large Double Room" is a larger room
     return re.sub(r"\blarge ((?:twin|double|single)(?: sofa)? beds?)\b", r"\1", s) if "large " in s else s

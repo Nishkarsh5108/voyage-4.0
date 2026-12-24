@@ -484,18 +484,18 @@
        ]
       }
      ]
-    }
-   ]
-  },
-  {
-   "room": "2Br Suite",
-   "versions": [
+    },
     {
      "version": "sea view",
      "names": [
       {
        "name": "2BR Suite, Sea View",
        "facts": [
+        {
+         "words": "2 bedroom",
+         "fact": "bedrooms",
+         "value": "2"
+        },
         {
          "words": "sea view",
          "fact": "view",

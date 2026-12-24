@@ -41,6 +41,8 @@ def _align(text):
         s, org = _sub(re.escape(old), new, s, org)
     s, org = _sub(r"non[\s-]*a\s*c\b", "nonac", s, org)
     s, org = _sub(r"[^a-z0-9 ]+", " ", s, org)
+    s, org = _sub(r"(?<=\b\d)\s?(ad|adt|adts|adults?|pax)\b", " adults", s, org)
+    s, org = _sub(r"(?<=\b\d)(brs?|bdrs?|bdrms?|bhk)\b", " bedroom", s, org)
     groups, words, pos = [], [], 0
     for m in re.finditer(r"\S+", s):
         seg, w0 = org[m.start():m.end()], repair(m.group(0))
