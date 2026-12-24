@@ -1,6 +1,6 @@
 """Builds one self-contained Kaggle script (the repo's own modules are embedded) and pushes it as a private kernel of the account whose token is set.
 
-Usage: python kaggle/pair_llm/push.py export.py --title canon-pair-export --embed canon/scale.py --source canon-scale [--gpu] [--env SMOKE=1] [--no-push]
+Usage: python kaggle/pair_llm/push.py export.py --user <kaggle user> --title canon-pair-export --embed canon/scale.py --source canon-scale [--gpu] [--env SMOKE=1] [--no-push]
 The built folder is data/interim/pair_llm/push/<title>/, which is not committed. KAGGLE_API_TOKEN must be set by the caller and is never printed.
 """
 import argparse
@@ -19,7 +19,7 @@ ap.add_argument("--dataset", action="append", default=[])
 ap.add_argument("--env", action="append", default=[])
 ap.add_argument("--gpu", action="store_true")
 ap.add_argument("--jobs", default="", help="job file of run_jobs.py, for example kaggle/pair_llm/jobs/zero.json")
-ap.add_argument("--user", default="anujchaubey")
+ap.add_argument("--user", required=True, help="Kaggle user name of the account whose token is set")
 ap.add_argument("--timeout", type=int, default=0)
 ap.add_argument("--no-push", action="store_true")
 a = ap.parse_args()

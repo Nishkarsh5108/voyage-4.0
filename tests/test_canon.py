@@ -1,4 +1,4 @@
-"""Behaviour the pitch relies on. Run: .venv\\Scripts\\python.exe -m pytest -q tests"""
+"""Behaviour Canon relies on. Run: .venv\\Scripts\\python.exe -m pytest -q tests"""
 import sys
 from pathlib import Path
 
@@ -18,7 +18,7 @@ from canon.verify import check_hotel, split  # noqa: E402
 
 # ---------------------------------------------------------------- rooms
 @pytest.mark.parametrize("raw", ["STANDARD", "STNDRD", "STD", "Standrd Room", "stnadard"])
-def test_the_mentors_standard_example(raw):
+def test_standard_and_its_misspellings(raw):
     assert same_room(parse_room(raw), parse_room("Standard Room"))
 
 

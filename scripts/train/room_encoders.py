@@ -6,7 +6,7 @@ pair model on top learns how far the encoder can be trusted on new hotels. Thres
 Output: data/interim/room_emb.npz          baselines as downloaded, names of the labelled pairs
         data/interim/room_vec_{0,1,2}.npy   fine-tuned vectors of every room name (float16, order of data/interim/room_vec_names.parquet)
         data/processed/room_group/encoder_{0,1,2}/  the three encoders
-Usage : C:\\Users\\nishk\\anaconda3\\envs\\torch_gpu\\python.exe -X utf8 scripts\\train\\room_encoders.py
+Usage : python -X utf8 scripts/train/room_encoders.py   (in an environment with torch, transformers and a GPU)
 """
 import hashlib
 import random

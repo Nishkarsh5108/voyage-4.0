@@ -5,7 +5,7 @@ runs scripts/train/scale_benchmark.py on each release (no simulated suppliers, n
 scripts/train/stable_ids_releases.py on the two builds. Output: /kaggle/working/metrics_stable_ids_releases.json (counts only)
 and each build's scale_<release>.json.
 
-Usage: python kaggle/stable_ids/build.py [--releases OLD NEW]   then   kaggle kernels push -p kaggle/stable_ids
+Usage: python kaggle/stable_ids/build.py [--releases OLD NEW], put your Kaggle user name into kernel-metadata.json, then   kaggle kernels push -p kaggle/stable_ids
 Without --releases the kernel takes the two newest releases it finds on Overture's S3 bucket.
 """
 import argparse

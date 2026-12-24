@@ -1,7 +1,7 @@
 """Assemble the single-file Kaggle script from the repo's own modules, so the kernel runs exactly the committed code.
 
 Only open data is used: the kernel downloads Overture and OpenStreetMap itself. No TBO data leaves the local machine.
-Usage: python kaggle/scale/build.py  then  kaggle kernels push -p kaggle/scale
+Usage: python kaggle/scale/build.py, put your Kaggle user name into kernel-metadata.json, then  kaggle kernels push -p kaggle/scale
 """
 from pathlib import Path
 

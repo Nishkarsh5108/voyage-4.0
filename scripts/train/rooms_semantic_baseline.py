@@ -1,6 +1,6 @@
 """Room mapping: neural-embedding matchers on the same synthetic second supplier as rooms_benchmark.py.
 
-The question a reviewer asks first: would an off-the-shelf multilingual sentence embedding do what the attribute parser
+The first question: would an off-the-shelf multilingual sentence embedding do what the attribute parser
 does? This script scores the exact 50,310 renamed strings that rooms_benchmark.py generated (saved to
 data/interim/rooms_bench_queries.parquet) with:
   * zero-shot embedding matchers (multilingual-e5-small, multilingual-e5-base): nearest room of the same hotel by cosine,
@@ -8,7 +8,7 @@ data/interim/rooms_bench_queries.parquet) with:
   * the cascade the architecture proposes: the parser first, the embedding only where the parser abstains.
 Thresholds are picked on a 20% split of hotels and reported on the other 80%, so no number is tuned on what it reports.
 
-GPU env: C:\\Users\\nishk\\anaconda3\\envs\\torch_gpu\\python.exe -X utf8 scripts\\train\\rooms_semantic_baseline.py
+Usage  : python -X utf8 scripts/train/rooms_semantic_baseline.py   (in an environment with torch, transformers and a GPU)
 Output : reports/models/rooms_semantic.{md,json}
 """
 import json

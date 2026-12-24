@@ -2,7 +2,7 @@
 
 Model: intfloat/multilingual-e5-small (MIT licence, 384 dimensions). Runs on a GPU if one is free, else CPU.
 Needs torch + transformers, which the project venv does not carry; run with an environment that has them, e.g.
-    C:\\Users\\nishk\\anaconda3\\envs\\torch_gpu\\python.exe -I scripts/build/embed_names.py
+    <that environment's python> -I scripts/build/embed_names.py
 
 Input : data/interim/listings.parquet
 Output: data/interim/name_emb/strings.parquet (string, row) and data/interim/name_emb/e5_small.npy (float16, L2-normalised)
