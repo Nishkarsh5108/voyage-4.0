@@ -138,7 +138,8 @@ Files are in `reports/models/` unless a path is given. "Points" means percentage
 ## C. What the public deck and this repository show
 
 - **TBO's catalogue: counts only.** No TBO hotel names, addresses, phone numbers, photos or room-name lists from TBO's data. The rule is the website's: "Of TBO's catalogue the page shows counts only."
-- **App screenshots:** only the tabs without TBO records: "Try your own names" (invented hotel and names) and "Scale and accuracy" (open data). The search and hotel pages show TBO names and photos, so they appear only in the video.
+- **App screenshots:** none with TBO records. The README shows the live demo and the live run, both on open data. The search and hotel pages with TBO's names and photos appear only in the video.
+- **The live demo** (https://voyage-story-demo.vercel.app/demo/) runs on open data: 647 real hotels in Dubai from Overture, OpenStreetMap, Wikidata and Wikivoyage. Its suppliers, room names, sizes and prices are invented, and the pages say so. No claim is measured on it.
 - **Open data examples** (Overture, OpenStreetMap) may be shown with credit (ODbL, CDLA-Permissive-2.0).
 - **Maps:** open data only, with its credit, as on the cover (`figures/dubai_records.png`, from the website's own data by `tools/dubai_map.py`). Never a map of TBO's pins.
 - **Room and price examples** are invented and say so, as on the website.

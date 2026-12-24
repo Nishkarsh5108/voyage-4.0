@@ -1,17 +1,21 @@
 # Canon, Round 2: supporting documents
 
-Team Hent-AI · VoyageHack 4.0, Multi-Supplier Optimization. The deck (`Canon_Round2.pdf`) is the summary; these documents are the evidence behind it. Every one is also in the public repository: https://github.com/Nishkarsh5108/voyage-4.0
+Team Hent-AI · VoyageHack 4.0, Multi-Supplier Optimization. The deck (`Canon_Round2.pdf`) is the summary; these documents are the evidence behind it.
+
+- Live demo, in your browser: [voyage-story-demo.vercel.app/demo](https://voyage-story-demo.vercel.app/demo/)
+- Video, 7 minutes: [youtu.be/zYxz0RzNBjU](https://youtu.be/zYxz0RzNBjU)
+- Code, and each of these documents: [github.com/Nishkarsh5108/voyage-4.0](https://github.com/Nishkarsh5108/voyage-4.0)
 
 | Document | What it answers | Judging point |
 |---|---|---|
-| 01 Overview and how to run | What Canon is, how to run the demo app and rebuild every result, and the licence of every library, model, font and dataset. | Working prototype; feasibility |
+| 01 Overview and how to run | What Canon is, how it works, its results and limits, and where to open the live demo or run it yourself. | Working prototype; feasibility |
 | 02 Architecture | How each part works, the trade-offs we made, and what we do not claim. | Algorithms and technology; feasibility |
 | 03 Results | Every Round 2 result with what it was measured against: scale, accuracy, rooms, evidence, search time, independent judges. | Scalability; validation |
 | 04 Second look, test protocol | The rules for testing the language model, written before the test was opened. | Validation |
 | 05 Second look, results and cost | What the small language model adds, what it costs per million pairs, its typical mistakes, and why it is not used for rooms. | Performance and cost; innovation |
 | 06 Ablations | What each part is worth, one part taken away at a time. | Algorithms and technology |
 | 07 Model index | Every model, its truth and its result; Round 1 models kept apart. | Algorithms and technology |
-| 08 Data sources and licences | Every data source, its licence and how it is used, and where TBO's data was read. | Feasibility; adoption risk |
+| 08 Data sources and licences | Every data source, library, model and font with its licence and use, and where TBO's data was read. | Feasibility; adoption risk |
 | 09 Guide to the video | What the video shows minute by minute, what is real in it and what is simulated, and its terms in plain words. | Presentation; working prototype |
 | 10 Deck check | The script check of every number on the slides against its source file. | Validation |
 | 11 Claims register (xlsx) | Every number on the slides and in the notes, with its source file and key and what it was measured against. | Validation |

@@ -2056,8 +2056,8 @@
   },
   "ex_rooms": {
    "name": "ex_rooms",
-   "value": 10,
-   "derived": "10",
+   "value": 9,
+   "derived": "9",
    "against": "the app's invented example: rooms in example_rooms.json"
   },
   "map_records": {
@@ -4051,19 +4051,19 @@
   {
    "slide": 5,
    "name": "ex_rooms",
-   "text": "10",
+   "text": "9",
    "kind": "int",
    "scale": 1,
    "decimals": 0,
-   "value": 10,
+   "value": 9,
    "against": "the app's invented example: rooms in example_rooms.json",
-   "source": "= 10",
+   "source": "= 9",
    "file": null,
    "path": null,
    "md": null,
    "flags": null,
    "group": null,
-   "derived": "10"
+   "derived": "9"
   },
   {
    "slide": 5,

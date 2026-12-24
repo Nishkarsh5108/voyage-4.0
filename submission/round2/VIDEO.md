@@ -2,7 +2,7 @@
 
 About 7 min 20 s, recorded on one laptop. The website tells the problem, the method and the proof. Then the demo app runs. The business case closes it.
 
-The video is handed in with the submission and is not in this repository, because the app's pages show TBO's hotel names and photos.
+Watch it: https://youtu.be/zYxz0RzNBjU. To try the app yourself, open the live demo: https://voyage-story-demo.vercel.app/demo/. It is the same app on open data.
 
 | From | On screen | What it shows | Numbers on screen |
 |---|---|---|---|

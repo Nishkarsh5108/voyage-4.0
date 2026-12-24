@@ -10,7 +10,9 @@ Team Hent-AI (Nishkarsh Singhal, Hirak Biswas) · VoyageHack 4.0, Multi-Supplier
 | [VIDEO.md](VIDEO.md) | A guide to the video: what it shows minute by minute, what is real in it and what is simulated |
 | [CLAIMS.md](CLAIMS.md) | Every claim on the slides and in the video, with its source file, its truth and its qualifier |
 
-The website: https://voyage-story-demo.vercel.app. The demo app: [README.md, "The demo app"](../../README.md#the-demo-app).
+- **The live demo**, in your browser: https://voyage-story-demo.vercel.app/demo/. It is the demo app on open data. How to run it on your own computer: [README.md, "The demo app"](../../README.md#the-demo-app)
+- **The video**, with the app on TBO's catalogue: https://youtu.be/zYxz0RzNBjU
+- **The website**: https://voyage-story-demo.vercel.app
 
 ## Since Round 1
 
@@ -36,7 +38,7 @@ Round 1's accuracy figures are not compared with Round 2's: the truth and the da
 | Performance and cost | Slides 7 and 8 |
 | Business impact | Slide 8: the lines an agent reads, the compute bill, the formula TBO can price with its own numbers |
 | Canon beside a mapping vendor | Slide 9: TBO keeps its vendor, and Canon checks it at every refresh. Sources in [docs/market.md](../../docs/market.md) |
-| Feasibility, and a working demo | Slides 3 and 9, the video and the app |
+| Feasibility, and a working demo | Slides 3 and 9, the video and the live demo |
 | Room names such as STANDARD, STNDRD, STD | Slide 5, the app's "Try your own names" and the website's try-it box |
 | No manual review | Slide 6 |
 

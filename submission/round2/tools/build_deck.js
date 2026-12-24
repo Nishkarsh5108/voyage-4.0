@@ -548,7 +548,7 @@ SLIDE = 1;
   y = P(s, "Overture and OpenStreetMap records standing in for supplier lists. First model alone, at its strictest setting.", X, y + 0.06, W, 11, { max: 2, color: C.ink2 });
   T1(s, TEAM, { x: X, y: 5.78, w: W, h: 0.3, fontSize: 13, fontFace: F.head, color: C.ink, objectName: "Team line" });
   must(y < 5.72, `the proof ends above the team line (${y.toFixed(2)})`);
-  const rows = [["Code", LINK, href(LINK), true], ["Website", SITE, href(SITE), true], ["Demo", "in the video  ·  to run it: README", href(LINK), false]];
+  const rows = [["Code", LINK, href(LINK), true], ["Website", SITE, href(SITE), true], ["Live demo", `${SITE}/demo`, href(`${SITE}/demo/`), true]];
   rows.forEach(([h, t, u, isLink], i) => {
     const ry = 6.2 + i * 0.28;
     T1(s, h, { x: X, y: ry, w: 0.85, h: 0.24, fontFace: F.head, fontSize: 11.5, color: C.ink2 });
@@ -562,7 +562,7 @@ SLIDE = 1;
     `Qualifier: this run is the first model alone at its strictest setting; the second look was not run on the world. ` +
     `The map is open data only, the same records the website shows: ${note("map_records", "int")} lodging records of Dubai from Overture, OpenStreetMap, Wikidata and Wikivoyage. ` +
     `Canon joins ${note("map_multi_rec", "int")} of them into ${note("map_multi", "int")} hotels that have more than one record, drawn in orange; the rest stand alone. Nothing on it comes from TBO. ` +
-    `TBO's own data appears in this deck as counts only. The demo is in the video; the app runs on a laptop from the repository (README, "The demo app"); the website tells the same story with open data.`
+    `TBO's own data appears in this deck as counts only. The live demo is the app on open data: it runs in any browser, with real hotels and invented suppliers, rooms and prices. The video shows the app on TBO's catalogue. The website tells the same story with open data.`
   );
 }
 
@@ -1369,7 +1369,7 @@ function hatchBar(s, x, y, w, h, name) {
   must(sb < 5.64, `slide 10 Round 1 line above the close (${sb.toFixed(2)})`);
   hline(s, L, R, 5.72, { color: C.ink });
   T1(s, "Thank you", { x: L, y: 5.92, w: 3.5, h: 0.55, fontFace: F.head, fontSize: 30 });
-  const links = [["Code, reports and the demo app", LINK], ["Website", SITE]];
+  const links = [["Code and reports", LINK], ["Live demo", `${SITE}/demo`]];
   links.forEach(([h, u], i) => {
     const r = [run(h + "   ", { fontFace: F.head }), run(u, { color: C.signalText, hyperlink: { url: href(u), tooltip: `Open ${u}` } })];
     T1(s, r, { x: 4.6, y: 5.93 + i * 0.36, w: 8.2, h: 0.3, fontSize: 13 });
