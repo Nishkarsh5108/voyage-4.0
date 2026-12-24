@@ -572,7 +572,7 @@ No revenue, conversion or saving is claimed, because none is measured. What TBO 
 
 | Tool | What it is | What Canon uses it for |
 |---|---|---|
-| Python 3.13 | the main programming language | the library, the scripts and the app's server |
+| Python 3.12 | the main programming language | the library, the scripts and the app's server |
 | NumPy, pandas, PyArrow | arrays, tables, and the Parquet file format | data moves between scripts as Parquet files, a compressed column-wise table format |
 | Numba | compiles Python loops into machine code | blocking and pair features over millions of records |
 | LightGBM | gradient-boosted trees | the hotel model, the room model and the stackers |
@@ -580,9 +580,9 @@ No revenue, conversion or saving is claimed, because none is measured. What TBO 
 | RapidFuzz | fast string similarity | the string baselines and the cheap control |
 | scikit-learn | standard machine-learning helpers | metrics and the logistic-regression baseline |
 | PyTorch, Hugging Face Transformers, PEFT | deep learning | training and running the language models; LoRA comes from PEFT |
-| pytest | runs automated tests | the 131 tests |
+| pytest | runs automated tests | the 145 tests |
 | PptxGenJS (Node.js) | builds PowerPoint files from code | the Round 2 deck |
-| Pyodide | Python compiled to run inside a web browser | the website's try-it box runs Canon's own room code in the visitor's browser |
+| Pyodide | Python compiled to run inside a web browser | the live demo and the website's try-it box run Canon's own code in the visitor's browser |
 | Vercel | hosting for static websites | publishes the website on every push to `main` |
 | Kaggle | free cloud notebooks with CPUs and GPUs | the world run and the language-model training |
 
@@ -606,14 +606,18 @@ Kaggle runs notebooks ("kernels") on its own machines. Canon's kernels are built
 
 ### 12.5 The demo app
 
-[`app/`](../app/) is a small web server that runs on the user's own computer and answers only there, at http://127.0.0.1:8770/. It has four tabs:
+[`app/`](../app/) runs in two versions. The live demo at https://voyage-story-demo.vercel.app/demo/ works on open data and runs entirely in the visitor's browser. The full app is a small web server on the user's own computer that answers only there, at http://127.0.0.1:8770/, and works on TBO's catalogue. Both have four tabs:
 
 - **Search**: a saved or live TBO search on a chart of the city, where every hotel stands as its cheapest price, with a slider up to 70 suppliers (the extra ones simulated). A hotel's page shows what the suppliers sent on the left and each room category once on the right, with one line per rate plan and a thread from every offer to its line.
 - **How cases are settled**: the verdict for every room group, one square per room, and the evidence behind each.
 - **Try your own names**: paste room names and see them read and grouped.
-- **Scale and accuracy**: press Start to match 905,000 real open hotel records on your own machine and watch the matches light up on the map. Below it are the benchmarks.
+- **Scale and accuracy**: the benchmarks. In the full app, press Start to match 905,000 real open hotel records on your own machine and watch the matches light up on the map.
 
-It needs `data/`, which holds TBO's catalogue and is not in the repository. It can only read from TBO: nothing in it can book. The charts of Dubai and Delhi are in `app/static/map/`; `app/build_charts.py` draws them from OpenStreetMap and Overture Maps.
+The full app needs `data/`, which holds TBO's catalogue and is not in the repository. It can only read from TBO: nothing in it can book.
+
+Without `data/` the same command, `python app/server.py`, starts the version on open data. Its 647 hotels in Dubai are real and come from Overture Maps, OpenStreetMap, Wikidata and Wikivoyage. The suppliers, their room names, room sizes and prices are invented, and the pages say so. Their room dictionaries were built by Canon's own code ([`app/build_open.py`](../app/build_open.py)). In the browser, Python itself is loaded through Pyodide and runs the same files.
+
+The charts of Dubai and Delhi are in `app/static/map/`; `app/build_charts.py` draws them from OpenStreetMap and Overture Maps.
 
 ### 12.6 The website
 
@@ -621,7 +625,7 @@ https://voyage-story-demo.vercel.app tells the story in six sections: Dubai's du
 
 ### 12.7 Tests and reproducibility
 
-- `python -m pytest -q tests` runs 131 tests covering the hotel matcher, the address and chain rules, the room parser and grouping, the evidence rules, rate plans, the search-time merge, stable IDs and the shadow check. They need no data.
+- `python -m pytest -q tests` runs 145 tests covering the hotel matcher, the address and chain rules, the room parser and grouping, the evidence rules, rate plans, the search-time merge, stable IDs, the shadow check and the demo on open data. They need no data.
 - Reports are generated from the result files ([scripts/figures/round2_report.py](../scripts/figures/round2_report.py)), the website copies its numbers from them, and the deck reads every number from them through one register that a checker reads again.
 - [scripts/twice.py](../scripts/twice.py) runs a build twice and accepts its output only when both runs agree, which guards against silent memory errors on a faulty machine. That only works with deterministic code, so LightGBM runs in deterministic mode and sorts are stable.
 
@@ -716,7 +720,7 @@ One correction was published openly: the second look's extra pairs in TBO's list
 
 **Why not replace Vervotech?** TBO renewed with Vervotech in May 2026, and the vendor connects hundreds of suppliers, while Canon has matched one real supplier so far. So Canon checks the vendor's joins by fixed rules and adds the room layer.
 
-**Is any TBO data public?** Counts only. TBO's catalogue is not in the repository, training and builds on it ran on the team's laptop, and two files of 400 pairs went to outside AI models for the blind check.
+**Is any TBO data public?** The repository, the slides, the website and the live demo show counts only. The video shows the app on TBO's answer for Dubai, hotel names and photos included. TBO's catalogue is not in the repository, training and builds on it ran on the team's laptop, and two files of 400 pairs went to outside AI models for the blind check.
 
 **Which AI tools helped build it?** Canon itself calls no outside AI service. The code, reports and submission documents were written with help from Claude Code (Anthropic), and outside AI models served only as the blind judges of section 4.5.
 
@@ -759,7 +763,8 @@ One correction was published openly: the second look's extra pairs in TBO's list
 
 | To learn about | Read |
 |---|---|
-| How to run the app and rebuild every result | [README.md](../README.md) |
+| How to run the app | [README.md](../README.md#the-demo-app) |
+| How to rebuild every result | [docs/rebuild.md](rebuild.md) |
 | The architecture in short | [docs/architecture.md](architecture.md) |
 | Every Round 2 result, with what it was measured against | [reports/round2_results.md](../reports/round2_results.md) |
 | The second look, its protocol and its costs | [reports/models/pair_llm.md](../reports/models/pair_llm.md), [pair_llm_protocol.md](../reports/models/pair_llm_protocol.md) |
