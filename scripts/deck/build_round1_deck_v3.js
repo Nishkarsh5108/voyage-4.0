@@ -1,6 +1,6 @@
 /* Round 1 deck, v3 design: cover + two content slides + thank-you (the rules allow two content slides).
  *
- * Content discipline as in build_round1_deck.js: every number is read from submission/round1/numbers.json, and every example
+ * Every number is read from submission/round1/numbers.json, and every example
  * detail (pin distances, name similarity, the room string, the tour relations) from submission/round1/demo/data.js, so nothing is typed by hand.
  * Look: paper-white, near-black ink, one signal orange. Franklin Gothic (ships with Office on Windows and Mac) for headings and
  * canonical values, Consolas for raw supplier strings, Arial for the Arabic name. Status is shown by form, never by colour:
@@ -592,7 +592,7 @@ pres.addSection({ title: "Close" });
   const s = pres.addSlide({ masterName: "CANON_CLOSE", sectionTitle: "Close" });
   s.addText("Thank you", { placeholder: "title" });
   T1(s, "What Round 2 adds, marked by where each part stands today", { x: 0.6, y: 1.85, w: 7.9, h: 0.35, fontSize: 18, color: C.ink });
-  // Round 2 leads with experiences: hotel and room mapping are products TBO already buys (research/06-market-gap.md)
+  // the plan as of 20 Nov 2026
   const NEXT = [
     ["simulated", "Tours matched across a second, real supplier, option by option"],
     ["designed", "Operator identity: one tour bought through several suppliers, shown once"],
