@@ -1,7 +1,7 @@
 # data is never committed; only the download scripts are
 data/
 
-# credentials live outside the repo (C:\Users\nishk\.tbo\hackathon.env); these patterns are a second guard
+# credentials live outside the repository; these patterns are a second guard
 .env
 *.env
 secrets/
@@ -37,13 +37,9 @@ kaggle/scale/output/
 # separate environment for the language-model judge (peft, newer torch); .venv stays without torch
 .venv-llm/
 
-# private working notes, kept on this machine only: the build log, the hackathon notes, the Round 2 brief and storyboard
-PROGRESS.md
-research/01-hackathon-intel.md
-submission/round2/BRIEF.md
-submission/round2/STORYBOARD.md
-
-# Round 2: the video shows TBO hotel names and photos, so it goes to Unstop only; the font-substitution copy is rebuilt on demand
-submission/round2/*.mp4
-submission/round2/qa_fonts/*.pptx
+# Round 2: the video shows TBO hotel names and photos, so it is not published here; the font-substitution renders are rebuilt on demand
+*.mp4
+submission/round2/upload/
+submission/round2/qa_fonts/
+~$*.pptx
 !submission/round2/data/
