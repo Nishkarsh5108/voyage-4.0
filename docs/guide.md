@@ -45,7 +45,7 @@ Two kinds of data are involved:
 - **Static content** is what a supplier says about a hotel: its name, address, map pin, photos and list of rooms. It changes slowly. TBO's guide says to download it and refresh it every 15 days.
 - **Search results** are prices and availability for given dates. They are fetched live at every search.
 
-Canon is Team Hent-AI's entry to VoyageHack 4.0, TBO's hackathon, for the problem statement "Multi-Supplier Optimization". Round 1, on 20 Nov 2026, was an idea round. Round 2, the working prototype, closes on 24 Dec 2026. For Round 2, TBO's mentor narrowed the scope to hotels and rooms, ruled out any queue of matches waiting for a person to review, and asked for a working demo, scale to millions of hotels, validation, performance and cost.
+Canon is Team Hent-AI's entry to VoyageHack 4.0, TBO's hackathon, for the problem statement "Multi-Supplier Optimization". Round 1, on 20 Nov 2026, was an idea round. Round 2, the working prototype, closes on 24 Dec 2026. Round 2 does one feature, hotels and rooms, with no queue of matches waiting for a person to review. What it has to show is a working demo, scale to millions of hotels, validation, performance and cost.
 
 ## 2. What Canon does
 
@@ -115,7 +115,7 @@ Round 1 also used benchmarks whose terms allow research use only, such as the Fo
 
 ### 4.1 No labels, and no reviewers
 
-Nobody has labelled millions of hotel pairs, and the mentor ruled out people reviewing matches, since at TBO's scale nobody could. So the labels have to come from somewhere else, and every decision Canon makes has to be settled by a fixed rule.
+Nobody has labelled millions of hotel pairs, and at TBO's scale nobody could review the matches by hand. So the labels have to come from somewhere else, and every decision Canon makes has to be settled by a fixed rule.
 
 ### 4.2 Labels from evidence the model never sees
 
@@ -474,7 +474,7 @@ On one core of a laptop (Intel i5-13420H), merging and writing the first page of
 | 20 suppliers, whole city (simulated) | 272,205 | 6,596 | 23,961 | 63,757 | 437.0 ms |
 | 70 suppliers, whole city (simulated) | 952,410 | 6,596 | 33,246 | 92,059 | 1,272.8 ms |
 
-The laptop was 18 % busy with other work just before the timing.
+These are the times once the room names of an answer have been seen. The rules read a new name once: the first time, when every new name still has to be read, TBO's Dubai answer takes 257 ms. The laptop was 18 % busy with other work just before the timing.
 
 ### 9.3 Do live offers land in the dictionary?
 
@@ -520,7 +520,7 @@ The full page is [docs/market.md](market.md), with a source for every outside fa
 
 ### 11.1 Why TBO would run Canon at all
 
-Hotel mapping is sold by specialist vendors, and TBO renewed its hotel-mapping partnership with Vervotech in May 2026. Vervotech's own pages claim "99.998% at scale" and 400+ suppliers; GIATA's claim "99.99962%" for its MultiCodes product and more than 200 million supplier codes. Those are the vendors' own claims, and the pages read do not say what the figures were measured against, so they cannot be set beside Canon's numbers. On Canon's side: at the strict setting it finds about half of the true pairs (48.5 % with the second look), it has seen one real supplier, and it has no content team by design.
+Hotel mapping is sold by specialist vendors, and TBO renewed its hotel-mapping partnership with Vervotech in May 2026. Vervotech's own pages claim "99.998% at scale" and 400+ suppliers; an industry overview of March 2023 gives GIATA's claim as 99.998 % and its size as about 124 million booking codes. Those are the vendors' own claims, and the pages do not say what the figures were measured against, so they cannot be set beside Canon's numbers. On Canon's side: at the strict setting it finds about half of the true pairs (48.5 % with the second look), it has seen one real supplier, and it has no content team by design.
 
 So Canon runs beside the vendor: it checks the vendor's joins at every refresh and adds the room and rate-plan layer at search time.
 
@@ -564,7 +564,7 @@ No revenue, conversion or saving is claimed, because none is measured. What TBO 
 | `app/` | the demo app |
 | `web/` | the public website |
 | `tests/` | automated tests |
-| `docs/`, `research/` | architecture, market, this guide, and the research from before the build |
+| `docs/` | architecture, market, TBO's API, what others did for the second look, and this guide |
 | `submission/` | what was handed in for each round, with the code that builds it |
 | `data/` | local only and never committed: downloads, intermediate files and TBO's catalogue |
 
@@ -627,7 +627,7 @@ https://voyage-story-demo.vercel.app tells the story in six sections: Dubai's du
 
 ### 12.8 The submission
 
-[submission/round2/](../submission/round2/README.md) holds the 10-slide deck, the video script and the supporting documents, all built by code. [CLAIMS.md](../submission/round2/CLAIMS.md) lists every claim that may be made, with its source file and the qualifier it needs. The deck generator stops if a number is not registered, and `check_deck.py` reads every number again from its source and from the rendered PDF.
+[submission/round2/](../submission/round2/README.md) holds the 10-slide deck and the supporting documents, both built by code, and a guide to the video. [CLAIMS.md](../submission/round2/CLAIMS.md) lists every claim on the slides and in the video, with its source file and the qualifier it carries. The deck generator stops if a number is not registered, and `check_deck.py` reads every number again from its source and from the rendered PDF.
 
 ## 13. How the project was built
 
@@ -635,19 +635,19 @@ https://voyage-story-demo.vercel.app tells the story in six sections: Dubai's du
 
 | Date (2026) | What happened |
 |---|---|
-| 4 Nov | Research on the candidate statements; Multi-Supplier Optimization chosen ([research/README.md](../research/README.md)) |
-| 14 Nov | Public datasets tried and downloaded, some found gated or blocked ([reports/data-sources.md](../reports/data-sources.md)) |
+| 4 Nov | Research on the problem statements; Multi-Supplier Optimization chosen |
+| 14 Nov | Public datasets tried and downloaded ([reports/data-sources.md](../reports/data-sources.md)) |
 | 20 Nov | Round 1 handed in: a two-slide deck, a video and a validation demo, on open data in 12 city boxes (327,856 listings), covering hotels, rooms and tours |
-| Round 2 | TBO's mentor set the scope: hotels and rooms only, no manual review queue, a working demo, scale to millions, validation, performance and cost |
+| Round 2 | The scope: hotels and rooms only, no manual review queue, a working demo, scale to millions, validation, performance and cost |
 | 14 Dec | TBO's API documentation read, with the staging access TBO gave the teams ([docs/tbo_api.md](tbo_api.md)) |
 | 16 Dec | Canon's decisions as of this day drawn for the first blind AI-judge set (400 pairs) |
 | 19 Dec | Rules fixed against the kinds of mistakes the judges showed. A second blind set of 400 new pairs was then drawn from the corrected Canon |
-| 20 Dec | The second look: protocol written, judges trained on Kaggle, test opened once, added to Canon. The mentor confirmed: no manual review |
+| 20 Dec | The second look: protocol written, judges trained on Kaggle, test opened once, added to Canon |
 | 21 Dec | Market work: the vendors' public claims, stable hotel IDs, the shadow check, the business-impact file |
 | 22 Dec | Round 2 deck redesigned with the market work |
 | 24 Dec | Round 2 closes |
 
-The repository's git history starts on 20 Dec 2026; the earlier work is recorded in the documents named above.
+The repository's git history starts on 3 Nov 2026 and shows each of these steps.
 
 ### 13.2 How the work was done
 
@@ -708,13 +708,13 @@ One correction was published openly: the second look's extra pairs in TBO's list
 
 **Why join TBO's list at 99 % precision and not 95 %?** Nobody reviews the joins, and a wrong merge sells the wrong hotel. The 95 % setting is used to compare methods, not to merge without a person.
 
-**Why does nothing wait for a person?** With millions of hotels nobody could keep up, and the mentor ruled out a review queue. Every case is settled by a fixed rule from the evidence.
+**Why does nothing wait for a person?** With millions of hotels nobody could keep up with a review queue. Every case is settled by a fixed rule from the evidence.
 
 **What happens to a room name Canon has never seen?** The rules read it at search time; it joins a known room if its facts match and is shown under its own name otherwise, and the next offline run learns it.
 
-**Does any of this slow down a search?** The merge for TBO's whole Dubai answer takes 9.9 ms on one laptop core, with no model and no network call.
+**Does any of this slow down a search?** The merge for TBO's whole Dubai answer takes 9.9 ms on one laptop core, with no model and no network call. The very first time it takes 257 ms, because the rules read each new room name once.
 
-**Why not replace Vervotech?** TBO renewed with Vervotech in May 2026, and Canon's recall at the strict setting is about half. So Canon checks the vendor's joins by fixed rules and adds the room layer.
+**Why not replace Vervotech?** TBO renewed with Vervotech in May 2026, and the vendor connects hundreds of suppliers, while Canon has matched one real supplier so far. So Canon checks the vendor's joins by fixed rules and adds the room layer.
 
 **Is any TBO data public?** Counts only. TBO's catalogue is not in the repository, training and builds on it ran on the team's laptop, and two files of 400 pairs went to outside AI models for the blind check.
 
@@ -767,5 +767,5 @@ One correction was published openly: the second look's extra pairs in TBO's list
 | Data sources and licences | [reports/data-sources.md](../reports/data-sources.md) |
 | TBO's API, as Canon uses it | [docs/tbo_api.md](tbo_api.md) |
 | The market, vendors and the business case | [docs/market.md](market.md) |
-| What may be claimed, and how | [submission/round2/CLAIMS.md](../submission/round2/CLAIMS.md) |
-| The research from before the build | [research/README.md](../research/README.md) |
+| Every claim, its source and its qualifier | [submission/round2/CLAIMS.md](../submission/round2/CLAIMS.md) |
+| What others did, read before the second look was built | [docs/second_look_research.md](second_look_research.md) |

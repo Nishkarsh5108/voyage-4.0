@@ -5,7 +5,15 @@
 Every supplier describes the same hotel and the same room in its own words. Canon works out when they mean the same thing, shows each hotel
 and room once with all suppliers' offers underneath, and shows the evidence for every merge.
 
-New to the project? [docs/guide.md](docs/guide.md) explains all of it in one document: the problem, the data, every model and rule, how each was tested, the software, and how it was built.
+**Where to start**
+
+| If you want | Open |
+|---|---|
+| The summary, in 10 slides | [Canon_Round2.pdf](submission/round2/Canon_Round2.pdf) |
+| The story with moving pictures, and a box to try room names | https://voyage-story-demo.vercel.app |
+| Every result, with what it was measured against | [reports/round2_results.md](reports/round2_results.md) |
+| Everything in one document: the problem, the data, every model and rule, how each was tested, the software | [docs/guide.md](docs/guide.md) |
+| The deck, the supporting documents and the scripts that build and check them | [submission/round2/](submission/round2/README.md) |
 
 **Round 2 is hotels only**, in two parts:
 
@@ -13,9 +21,6 @@ New to the project? [docs/guide.md](docs/guide.md) explains all of it in one doc
 |---|---|---|
 | **Prepare** | offline, on static content | Matches hotels across suppliers, lets a small language model of our own read the uncertain pairs again, and turns each hotel's room names into a room dictionary: room, version (bed, view), offer |
 | **Merge** | at every search | Looks up hotel codes and room names, groups the offers, reads a name it has never seen with rules. No model call, no network call |
-
-Results, each with what it was measured against: [reports/round2_results.md](reports/round2_results.md).
-The Round 2 submission (deck, video script, supporting documents and the scripts that build and check them): [submission/round2/](submission/round2/README.md).
 
 ## The demo app
 
@@ -68,11 +73,12 @@ python -X utf8 scripts/build/world_second_look.py --data data/raw/global   # the
 | `scripts/` | Downloads, builds, training, reports |
 | `kaggle/` | The runs that need more memory or a GPU than the laptop has |
 | `reports/` | Results, generated from the runs |
-| `docs/`, `research/` | The architecture, the market, the one-document guide (`docs/guide.md`), and the research from before the build |
+| `docs/` | The architecture, the market, TBO's API as Canon uses it, what others did for the second look, and the one-document guide (`docs/guide.md`) |
+| `ps/` | The problem statement |
 | `data/` | Local only, never committed: `raw/` (downloads), `interim/` (what scripts pass to each other), `processed/` (what the app and the reports read), `archive/` (old backups and logs that nothing reads) |
 | `web/` | The public story website. Described below |
-| `submission/round2/` | The Round 2 submission: the 10-slide deck (pptx and pdf), the video script, the supporting documents and their ZIP, and the scripts that build and check them |
-| `submission/round1/` | What was handed in for Round 1. Not used any more, except for its map outline of Dubai |
+| `submission/round2/` | The Round 2 submission: the 10-slide deck (pptx and pdf), a guide to the video, the supporting documents and their ZIP, and the scripts that build and check them |
+| `submission/round1/` | What was handed in for Round 1, as a record. Of it, only the map outline of Dubai is still used |
 
 ## The website
 
@@ -115,8 +121,8 @@ The architecture is in [docs/architecture.md](docs/architecture.md). What TBO's 
 | What you see | What to do |
 |---|---|
 | "Could not load site data" | Start `web\serve.py`; do not open `web/static/index.html` from disk |
-| The demo app says that a file is missing | `data/` is not in the repository: copy it from a teammate, or run the commands above in that order |
-| "the judge cannot run, missing" | Create `.venv-llm` from `requirements-judge.txt`, or get the model folder `data/processed/pair_llm` from a teammate. Only the hotel builds and the website's data need it, not the app and not the finished website |
+| The demo app says that a file is missing | `data/` is not in the repository, because it holds TBO's catalogue: run the commands above in that order |
+| "the judge cannot run, missing" | Create `.venv-llm` from `requirements-judge.txt`, and train the model with `kaggle/pair_llm/` (it goes to `data/processed/pair_llm`). Only the hotel builds and the website's data need it, not the app and not the finished website |
 | Odd characters in a Windows console | Keep `-X utf8`; hotel names include Arabic, Thai and Hindi |
 
 ## Licences
