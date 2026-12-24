@@ -213,14 +213,21 @@ class Engine:
                 by[B.slots[s][0]].add(n)
         return sorted(n for _, ns in sorted(by.items(), key=lambda z: (-len(z[1]), z[0]))[:rooms] for n in ns)
 
-    def merge(self, answers, guests: int = 2, seen: bool = False) -> tuple[list, float]:
-        with self.lock:
-            if not seen:
-                self.cat.merge(answers, guests)                      # first sight of new names; the second pass is the steady state
+    def merge(self, answers, guests: int = 2, seen: bool = False) -> tuple[list, float, float | None]:
+        """The cards of one search, how long the merge took, and how long it took the first time if the search may bring new room names: the rules read
+        a new name once. The garbage collector waits until the merge is done, as in scripts/train/serve_benchmark.py."""
+        def once():
             t = time.perf_counter()
             cards = self.cat.merge(answers, guests)
             to_json(cards, self.cat)
             return cards, 1000 * (time.perf_counter() - t)
+        with self.lock:
+            gc.disable()
+            try:
+                first = None if seen else once()[1]
+                return *once(), first
+            finally:
+                gc.enable()
 
     # ------------------------------------------------------------------------------------------------ evidence
     def room_evidence(self, cid, family: int) -> dict:

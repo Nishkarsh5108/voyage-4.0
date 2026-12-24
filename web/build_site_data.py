@@ -307,7 +307,7 @@ numbers = {
     "judges": {"pairs": report("ai_labels_second")["answers"], "judges": J2["judges"], "hotels_before": joins(J1, HOT), "hotels_after": joins(J2, HOT), "rooms_before": all_joins(J1, "rooms"), "rooms_after": all_joins(J2, "rooms"),
                "agree_low": min(x["agree"] for x in A2), "agree_high": max(x["agree"] for x in A2)},
     "search": {"rows": [{"suppliers": x["suppliers"], "offers": x["offers"], "ms": x["p50_ms"], "hotels": x["cards"], "rooms": x["room_blocks"], "plans": x["rate_plans"], "real": x is SV["real_search"]} for x in [SV["real_search"], *SV["simulated"]]],
-               "typical_ms": SV["typical_2000_hotel_answers"]["p50_ms"], "typical_offers": SV["typical_2000_hotel_answers"]["offers"]},
+               "typical_ms": SV["typical_2000_hotel_answers"]["p50_ms"], "typical_offers": SV["typical_2000_hotel_answers"]["offers"], "first_ms": SV["real_search_first_sight_ms"]},
     "dubai": {"listings": n, "hotels": len(cent), "hotels_first": int(before.max() + 1), "pairs": len(A), "held": int((why != "").sum())},
 }
 write("numbers.json", numbers)

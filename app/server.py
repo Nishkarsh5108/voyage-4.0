@@ -68,9 +68,9 @@ def search(q: dict) -> dict:
     else:
         (res, every), seen = E.suppliers(city), city in E.seen
         answers = every[:n]
-    cards, ms = E.merge(answers, res["adults"], seen)
+    cards, ms, first = E.merge(answers, res["adults"], seen)
     feeds = [[len(hs), sum(len(rs) for _, rs in hs)] for _, hs in answers]
-    out = {"city": city, "suppliers": n, "merge_ms": ms, "before": {"hotel_answers": sum(f[0] for f in feeds), "offers": sum(f[1] for f in feeds)},
+    out = {"city": city, "suppliers": n, "merge_ms": ms, "first_ms": first, "before": {"hotel_answers": sum(f[0] for f in feeds), "offers": sum(f[1] for f in feeds)},
            "after": {"hotels": len(cards), "rooms": sum(len(c[2]) for c in cards), "plans": sum(len(r[2]) for c in cards for r in c[2])}}
     if q.get("light"):
         return {**out, "prices": {str(c[1]): c[0] for c in cards}}

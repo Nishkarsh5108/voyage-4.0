@@ -124,6 +124,8 @@ On one core of this laptop (Intel i5-13420H), merging and writing the first page
 | 20 suppliers, whole city | 272,205 | 6,596 | 23,961 | 63,757 | 437.0 | 471.7 | 2.3 |
 | 70 suppliers, whole city | 952,410 | 6,596 | 33,246 | 92,059 | 1272.8 | 1349.6 | 0.8 |
 
+**These are the times once the room names of an answer have been seen.** The rules read a new name once. The first time, when every new name still has to be read, TBO's Dubai answer takes 257 ms. Reading the JSON of that answer is not included in either; it takes 53 ms.
+
 **Where do live offers land?** The dictionaries are built from static content before any search. One saved live search per city; "known room" means the name states the same room facts as a room in the dictionary.
 
 | City | Offers | Known room, known wording | Known room, new wording | New room | No room type stated | Hotel without a room list |

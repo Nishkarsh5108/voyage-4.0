@@ -106,13 +106,14 @@ export function searchPage(view) {
   // ------------------------------------------------------------------------------------------ the count
   function count(r, t = 1) {
     const L = smooth((t - LANDS) / (1 - LANDS)), done = t >= 1, now = Math.round(lerp(r.before.offers, r.after.hotels, L)), W = v => `width:${(100 * v / r.before.offers).toFixed(2)}%`;
-    if (tally.dataset.k !== String(r.suppliers) + r.city || !$(".what", tally) || done) {
-      tally.dataset.k = String(r.suppliers) + r.city;
+    const key = [r.city, r.suppliers, r.before.offers, r.after.plans].join();
+    if (tally.dataset.k !== key || !$(".what", tally) || done) {
+      tally.dataset.k = key;
       tally.innerHTML = `<b></b><p class="what"></p><table class="shrink">${[["offers", r.before.offers], ["rate plans", r.after.plans], ["rooms", r.after.rooms], ["hotels", r.after.hotels]].map(([k, v]) => `<tr><th scope="row">${k}</th><td>${n0(v)}</td><td><i style="${W(v)}"></i></td></tr>`).join("")}<tr><td colspan="3" class="how"></td></tr></table>`;
     }
     const big = tally.firstChild; big.textContent = n0(now); big.style.fontStretch = [96, 96, 96, 96, 96, 80, 66][big.textContent.length] + "%";
     $(".what", tally).textContent = done ? `hotels, each shown once` : L > 0 ? "lines left" : "offers coming in";
-    $(".how", tally).textContent = done ? `${plural(r.before.hotel_answers, "hotel answer")} merged in ${ms(r.merge_ms)} ms on one core.` : `Replayed slowly. The merge took ${ms(r.merge_ms)} ms.`;
+    $(".how", tally).textContent = done ? `${plural(r.before.hotel_answers, "hotel answer")} merged in ${ms(r.merge_ms)} ms on one core${r.first_ms ? `, ${ms(r.first_ms)} ms the first time, when the rules read its new room names` : ""}.` : `Replayed slowly. The merge took ${ms(r.merge_ms)} ms.`;
     tally.classList.toggle("run", !done);
   }
 

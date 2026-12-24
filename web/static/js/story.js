@@ -240,7 +240,7 @@ function searchBeat(N) {
   root.innerHTML = `<div class="sch"><div class="sch-f"><div>${box("Offline, when a catalogue arrives", ["Which codes are one hotel", "Which names are one room", "Photos and sizes check it"])}</div>
       <div class="arrow"><span>two plain tables</span></div><div class="on">${box("Online, at every search", ["Look up the hotel", "Look up the room", "Add the offer to its rate plan, sort by price"])}</div></div>
     <div class="sch-b">${R.map(r => `<div class="sb"><span><b>${r.suppliers} supplier${r.suppliers > 1 ? "s" : ""}</b><small>${fmt.int(r.offers)} offers${r.real ? ", a real search" : ""}</small></span><span class="t ${r.real ? "" : "sim"}"><i data-w="${r.ms / mx * 100}"></i></span><b class="num">${fmt.ms(r.ms)}</b></div>`).join("")}</div>
-    <p class="tiny">Median, from all suppliers' answers to a finished first page. Waiting for the suppliers is not included. Hatched: suppliers beyond TBO are simulated with real hotels and room names.</p></div>`;
+    <p class="tiny">Median, from all suppliers' answers to a finished first page. Waiting for the suppliers is not included. The rules read a new room name once: the first time, the real search takes ${fmt.ms(N.search.first_ms)}. Hatched: suppliers beyond TBO are simulated with real hotels and room names.</p></div>`;
   const show = v => $$(".sb i", root).forEach((b, i) => { b.style.width = (reduced() ? 1 : ease(clamp(v * 2.6 - i * .22))) * b.dataset.w + "%"; });
   return { progress: show, enter() { show(0); } };
 }
